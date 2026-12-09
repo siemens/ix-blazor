@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2025 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -8,6 +8,7 @@
 //  -----------------------------------------------------------------------
 
 namespace SiemensIXBlazor.Enums.DateDropdown;
+
 public enum DateDropdownVariant
 {
     primary,

@@ -25,14 +25,18 @@ function createHarness({ setOption = () => {} } = {}) {
   };
   const interop = createEChartsInterop({
     window: {
-      addEventListener: (...args) => calls.push(["window.addEventListener", ...args]),
-      removeEventListener: (...args) => calls.push(["window.removeEventListener", ...args]),
+      addEventListener: (...args) =>
+        calls.push(["window.addEventListener", ...args]),
+      removeEventListener: (...args) =>
+        calls.push(["window.removeEventListener", ...args]),
     },
-    getElementOrThrow: id => ({ id }),
-    loadECharts: async () => ({ init: (...args) => {
-      calls.push(["echarts.init", ...args]);
-      return chart;
-    } }),
+    getElementOrThrow: (id) => ({ id }),
+    loadECharts: async () => ({
+      init: (...args) => {
+        calls.push(["echarts.init", ...args]);
+        return chart;
+      },
+    }),
     registerTheme: () => calls.push("registerTheme"),
     resolveEChartThemeName: () => "light",
     themeSwitcher: {
@@ -48,28 +52,39 @@ function createHarness({ setOption = () => {} } = {}) {
 test("ECharts initialization disposes its chart and rethrows setOption errors", async () => {
   const failure = new Error("invalid chart options");
   const { calls, chart, interop } = createHarness({
-    setOption: () => { throw failure; },
+    setOption: () => {
+      throw failure;
+    },
   });
 
-  await assert.rejects(interop.initializeChart("chart", "{}"), error => error === failure);
+  await assert.rejects(
+    interop.initializeChart("chart", "{}"),
+    (error) => error === failure,
+  );
 
   assert.equal(chart.isDisposed(), true);
-  assert.deepEqual(calls.filter(call => call === "chart.dispose"), ["chart.dispose"]);
+  assert.deepEqual(
+    calls.filter((call) => call === "chart.dispose"),
+    ["chart.dispose"],
+  );
   assert.doesNotThrow(() => interop.disposeChart("chart"));
 });
 
 test("ECharts successful initialization registers and disposes its chart", async () => {
   const { calls, interop } = createHarness();
 
-  await interop.initializeChart("chart", "{\"title\":{\"text\":\"Ready\"}}");
+  await interop.initializeChart("chart", '{"title":{"text":"Ready"}}');
   interop.disposeChart("chart");
 
-  assert.deepEqual(calls.map(call => Array.isArray(call) ? call[0] : call), [
-    "registerTheme",
-    "echarts.init",
-    "window.addEventListener",
-    "theme.dispose",
-    "window.removeEventListener",
-    "chart.dispose",
-  ]);
+  assert.deepEqual(
+    calls.map((call) => (Array.isArray(call) ? call[0] : call)),
+    [
+      "registerTheme",
+      "echarts.init",
+      "window.addEventListener",
+      "theme.dispose",
+      "window.removeEventListener",
+      "chart.dispose",
+    ],
+  );
 });

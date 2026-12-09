@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -16,19 +16,19 @@ using System.Text.Json;
 namespace SiemensIXBlazor.Components
 {
     public partial class SelectItem
-	{
-		[Parameter, EditorRequired]
-		public string Id { get; set; } = string.Empty;
-		[Parameter]
-		public string? Label { get; set; }
-		[Parameter]
-		public bool Selected { get; set; } = false;
-		[Parameter]
-		public bool Disabled { get; set; } = false;
-		[Parameter]
-		public string? Value { get; set; }
-		[Parameter]
-		public EventCallback<string> ItemClickEvent { get; set; }
+    {
+        [Parameter, EditorRequired]
+        public string Id { get; set; } = string.Empty;
+        [Parameter]
+        public string? Label { get; set; }
+        [Parameter]
+        public bool Selected { get; set; } = false;
+        [Parameter]
+        public bool Disabled { get; set; } = false;
+        [Parameter]
+        public string? Value { get; set; }
+        [Parameter]
+        public EventCallback<string> ItemClickEvent { get; set; }
 
         private BaseInterop? _interop;
 

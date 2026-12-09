@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -29,7 +29,7 @@ public class EventListItemTest : TestContextBase
             .Add(p => p.ItemColor, "--si-sys-color-background-danger")
             .Add(p => p.Disabled, false)
             .Add(p => p.Selected, true)
-            .Add(p=>p.Variant,Enums.EventList.EventListVariant.outline)
+            .Add(p => p.Variant, Enums.EventList.EventListVariant.outline)
             .Add(p => p.ItemClickEvent, EventCallback.Factory.Create(this, () => { })));
 
 

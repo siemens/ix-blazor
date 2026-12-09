@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -23,7 +23,7 @@ namespace SiemensIXBlazor.Components.MenuCategory
         public int? Notifications { get; set; }
         [Parameter]
         public string? TooltipText { get; set; }
-    [Parameter]
-    public bool DisableTooltip { get; set; }
+        [Parameter]
+        public bool DisableTooltip { get; set; }
     }
 }

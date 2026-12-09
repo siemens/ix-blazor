@@ -15,10 +15,10 @@ namespace SiemensIXBlazor.Components
 {
     public partial class ProgressIndicator
     {
-    /// <summary>
-    /// The id attribute for the progress indicator.
-    /// </summary>
-    [Parameter]
+        /// <summary>
+        /// The id attribute for the progress indicator.
+        /// </summary>
+        [Parameter]
         public string? Id { get; set; }
 
         /// <summary>
@@ -81,15 +81,15 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public ProgressIndicatorType Type { get; set; } = ProgressIndicatorType.linear;
 
-         /// <summary>
-    /// The value of the progress indicator.
-    /// </summary>
-    [Parameter]
-    public double Value { get; set; }
+        /// <summary>
+        /// The value of the progress indicator.
+        /// </summary>
+        [Parameter]
+        public double Value { get; set; }
 
 
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
+        [Parameter]
+        public RenderFragment? ChildContent { get; set; }
 
-  }
+    }
 }

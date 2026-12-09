@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -23,8 +23,8 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public string? AriaLabelSearchIconButton { get; set; }
         [Parameter]
-        public string? AriaLabelSearchInput { get; set; }   
-        [Parameter] 
+        public string? AriaLabelSearchInput { get; set; }
+        [Parameter]
         public string? Icon { get; set; }
         [Parameter]
         public string Placeholder { get; set; } = "Enter text here";

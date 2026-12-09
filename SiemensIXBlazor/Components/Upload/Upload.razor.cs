@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -111,7 +111,7 @@ namespace SiemensIXBlazor.Components
 
                 ixFiles.Add(ixFile);
             }
-            
+
             return ixFiles;
         }
 

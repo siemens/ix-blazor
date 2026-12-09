@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -103,5 +103,5 @@ namespace SiemensIXBlazor.Components
         {
             await MenuToggleEvent.InvokeAsync(expanded);
         }
-}
+    }
 }

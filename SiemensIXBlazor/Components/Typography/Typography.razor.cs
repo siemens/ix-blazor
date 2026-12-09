@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -13,16 +13,16 @@ namespace SiemensIXBlazor.Components;
 
 public partial class Typography
 {
-	[Parameter]
-	public string? Id { get; set; } = string.Empty;
-	[Parameter]
-	public bool Bold { get; set; } = false;
-	[Parameter]
-	public TypographyFormat? Format { get; set; }
-	[Parameter]
-	public TypographyColor? TextColor { get; set; }
-	[Parameter]
-	public TextDecoration TextDecoration { get; set; } = Enums.Typography.TextDecoration.None;
-	[Parameter]
-	public RenderFragment? ChildContent { get; set; }
+    [Parameter]
+    public string? Id { get; set; } = string.Empty;
+    [Parameter]
+    public bool Bold { get; set; } = false;
+    [Parameter]
+    public TypographyFormat? Format { get; set; }
+    [Parameter]
+    public TypographyColor? TextColor { get; set; }
+    [Parameter]
+    public TextDecoration TextDecoration { get; set; } = Enums.Typography.TextDecoration.None;
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 }

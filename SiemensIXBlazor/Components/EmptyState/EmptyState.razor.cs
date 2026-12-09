@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,8 +14,8 @@ using SiemensIXBlazor.Interops;
 
 namespace SiemensIXBlazor.Components
 {
-	public partial class EmptyState
-	{
+    public partial class EmptyState
+    {
         [Parameter, EditorRequired]
         public string Id { get; set; }
         [Parameter]
@@ -24,7 +24,7 @@ namespace SiemensIXBlazor.Components
         /// Optional empty state action
         /// </summary>
         [Parameter]
-		public string? Action { get; set; }
+        public string? Action { get; set; }
         /// <summary>
         /// Empty state header
         /// </summary>

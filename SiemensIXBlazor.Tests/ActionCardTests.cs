@@ -11,9 +11,9 @@ using Bunit;
 using SiemensIXBlazor.Components;
 using SiemensIXBlazor.Enums.ActionCard;
 
-namespace SiemensIXBlazor.Tests 
+namespace SiemensIXBlazor.Tests
 {
-    public class ActionCardTests: TestContextBase
+    public class ActionCardTests : TestContextBase
     {
         [Fact]
         public void ComponentRendersWithoutCrashing()

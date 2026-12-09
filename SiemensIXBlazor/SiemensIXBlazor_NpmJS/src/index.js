@@ -21,98 +21,103 @@ import { projectEventDetail } from "../../wwwroot/js/siemens-ix/interops/eventUt
 let echartsPromise;
 
 function loadECharts() {
-    if (!echartsPromise) {
-        echartsPromise = import("echarts").then((echarts) => {
-            window.echarts = echarts;
-            return echarts;
-        }, (error) => {
-            echartsPromise = undefined;
-            throw error;
-        });
-    }
+  if (!echartsPromise) {
+    echartsPromise = import("echarts").then(
+      (echarts) => {
+        window.echarts = echarts;
+        return echarts;
+      },
+      (error) => {
+        echartsPromise = undefined;
+        throw error;
+      },
+    );
+  }
 
-    return echartsPromise;
+  return echartsPromise;
 }
 
 function getElement(id) {
-    return document.getElementById(id);
+  return document.getElementById(id);
 }
 
 function getElementOrThrow(id) {
-    const element = getElement(id);
-    if (!element) {
-        throw new Error(`Element with id '${id}' not found`);
-    }
-    return element;
+  const element = getElement(id);
+  if (!element) {
+    throw new Error(`Element with id '${id}' not found`);
+  }
+  return element;
 }
 
 const chartInterop = createEChartsInterop({
-    window,
-    getElementOrThrow,
-    loadECharts,
-    registerTheme,
-    resolveEChartThemeName,
-    themeSwitcher,
+  window,
+  getElementOrThrow,
+  loadECharts,
+  registerTheme,
+  resolveEChartThemeName,
+  themeSwitcher,
 });
 
 window.siemensIXInterop = {
-    async initialize() {
-        await ixIconsDefineCustomElements(window, {
-            resourcesUrl: "./_content/Siemens.IX.Blazor/"
-        });
+  async initialize() {
+    await ixIconsDefineCustomElements(window, {
+      resourcesUrl: "./_content/Siemens.IX.Blazor/",
+    });
 
-        await defineCustomElements();
+    await defineCustomElements();
+  },
+  modal: {
+    ...modalInterop,
+    showLoading(options) {
+      return showModalLoading(options);
     },
-    modal: {
-        ...modalInterop,
-        showLoading(options) {
-            return showModalLoading(options);
-        },
+  },
+
+  modalHeader: {
+    attach(id, dotnetReference) {
+      const el = getElementOrThrow(id);
+
+      this.detach(id);
+      const closeClick = (event) =>
+        dotnetReference.invokeMethodAsync(
+          "CloseClick",
+          projectEventDetail(event.detail),
+        );
+      el.addEventListener("closeClick", closeClick);
+      el.__siemensIxModalHeaderListeners = { closeClick };
     },
+    detach(id) {
+      const el = getElement(id);
+      const listeners = el?.__siemensIxModalHeaderListeners;
+      if (!el || !listeners) {
+        return;
+      }
 
-    modalHeader: {
-        attach(id, dotnetReference) {
-            const el = getElementOrThrow(id);
-
-            this.detach(id);
-            const closeClick = (event) =>
-                dotnetReference.invokeMethodAsync('CloseClick', projectEventDetail(event.detail));
-            el.addEventListener('closeClick', closeClick);
-            el.__siemensIxModalHeaderListeners = { closeClick };
-        },
-        detach(id) {
-            const el = getElement(id);
-            const listeners = el?.__siemensIxModalHeaderListeners;
-            if (!el || !listeners) {
-                return;
-            }
-
-            el.removeEventListener('closeClick', listeners.closeClick);
-            delete el.__siemensIxModalHeaderListeners;
-        },
+      el.removeEventListener("closeClick", listeners.closeClick);
+      delete el.__siemensIxModalHeaderListeners;
     },
+  },
 
-    initializeChart: chartInterop.initializeChart,
-    disposeChart: chartInterop.disposeChart,
+  initializeChart: chartInterop.initializeChart,
+  disposeChart: chartInterop.disposeChart,
 
-    setTheme(theme, colorSchema) {
-        themeSwitcher.setTheme(theme, colorSchema);
-    },
+  setTheme(theme, colorSchema) {
+    themeSwitcher.setTheme(theme, colorSchema);
+  },
 
-    setColorSchema(colorSchema) {
-        themeSwitcher.setColorSchema(colorSchema);
-    },
+  setColorSchema(colorSchema) {
+    themeSwitcher.setColorSchema(colorSchema);
+  },
 
-    toggleTheme() {
-        themeSwitcher.toggleMode();
-    },
+  toggleTheme() {
+    themeSwitcher.toggleMode();
+  },
 
-    toggleSystemTheme(useSystemTheme) {
-        setSystemThemeMode(themeSwitcher, useSystemTheme);
-    },
-
+  toggleSystemTheme(useSystemTheme) {
+    setSystemThemeMode(themeSwitcher, useSystemTheme);
+  },
 };
 
 (async () => {
-    await siemensIXInterop.initialize();
+  await siemensIXInterop.initialize();
 })();

@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace SiemensIXBlazor.Tests
 {
-    public class BlindTests: TestContextBase
+    public class BlindTests : TestContextBase
     {
         [Fact]
         public void ComponentRendersWithoutCrashing()

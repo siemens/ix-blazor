@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -114,7 +114,7 @@ namespace SiemensIXBlazor.Tests
             // Act
             var cut = Render<Pane>(parameters => parameters
                 .Add(p => p.Id, "testPane")
-                .Add(p => p.HeaderContent, builder => 
+                .Add(p => p.HeaderContent, builder =>
                 {
                     builder.AddContent(0, expectedHeaderContent);
                 }));
@@ -129,7 +129,8 @@ namespace SiemensIXBlazor.Tests
         public void PaneDoesNotRenderHeaderSlotWhenNull()
         {
             // Arrange & Act
-            var cut = Render<Pane>(parameters => {
+            var cut = Render<Pane>(parameters =>
+            {
                 parameters.Add(p => p.Id, "testPane");
                 parameters.Add(p => p.Heading, "Test Heading");
             });

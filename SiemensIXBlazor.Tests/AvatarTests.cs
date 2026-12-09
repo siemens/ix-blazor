@@ -18,7 +18,8 @@ namespace SiemensIXBlazor.Tests
         public void AvatarRendersWithoutCrashing()
         {
             // Arrange
-            var cut = Render<Avatar>(parameters => {
+            var cut = Render<Avatar>(parameters =>
+            {
                 parameters.Add(p => p.Image, "testImage");
                 parameters.Add(p => p.TooltipText, "testTooltipText");
                 parameters.Add(p => p.Initials, "testInitials");
@@ -26,7 +27,7 @@ namespace SiemensIXBlazor.Tests
                 parameters.Add(p => p.AriaLabelTooltip, "testAriaLabelTooltip");
 
             });
-        
+
             // Assert
             cut.MarkupMatches("<ix-avatar image='testImage' tooltip-text='testTooltipText' initials='testInitials' aria-label='testAriaLabel' aria-label-tooltip='testAriaLabelTooltip'></ix-avatar>");
         }

@@ -23,7 +23,8 @@ namespace SiemensIXBlazor.Tests
         public void ApplicationRendersWithoutCrashing()
         {
             // Arrange
-            var cut = Render<Application>(parameters => {
+            var cut = Render<Application>(parameters =>
+            {
                 parameters.Add(p => p.Id, "testId");
                 parameters.Add(p => p.ForceBreakpoint, Enums.ForceBreakpoint.lg);
                 parameters.Add(p => p.Theme, "testTheme");

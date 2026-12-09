@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -13,8 +13,8 @@ using SiemensIXBlazor.Enums.ActionCard;
 
 namespace SiemensIXBlazor.Components
 {
-	public partial class ActionCard
-	{
+    public partial class ActionCard
+    {
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
 
@@ -22,7 +22,7 @@ namespace SiemensIXBlazor.Components
         public string? AriaLabelCard { get; set; }
 
         [Parameter]
-        public string? AriaLabelIcon { get; set; }  
+        public string? AriaLabelIcon { get; set; }
         /// <summary>
         /// Card heading
         /// </summary>

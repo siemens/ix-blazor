@@ -25,7 +25,7 @@ namespace SiemensIXBlazor.Components.Input
         public string Id { get; set; } = string.Empty;
 
         [Parameter]
-        public string? Placeholder {  get; set; }
+        public string? Placeholder { get; set; }
 
         [Parameter]
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0007", Justification = "The setter preserves the existing null-to-empty value normalization.")]

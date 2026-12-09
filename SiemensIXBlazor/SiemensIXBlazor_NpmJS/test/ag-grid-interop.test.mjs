@@ -76,7 +76,7 @@ test("toSerializable projects supported values and removes cycles", () => {
     name: "row",
     value: 42n,
     created: new Date("2026-01-02T03:04:05Z"),
-    callback() { },
+    callback() {},
     api: { shouldNotLeak: true },
     first: repeated,
     second: repeated,
@@ -149,15 +149,15 @@ test("cell renderer adapter returns false when no refresh implementation exists"
 test("cell renderer adapter validates renderer contracts", () => {
   assert.throws(
     () => createCellRendererComponent(),
-    /requires a create function/
+    /requires a create function/,
   );
   assert.throws(
     () => registerCellRenderer({}, "statusRenderer", {}),
-    /requires a renderer component/
+    /requires a renderer component/,
   );
   assert.throws(
-    () => registerCellRenderer({}, "", class Renderer { }),
-    /requires a renderer name/
+    () => registerCellRenderer({}, "", class Renderer {}),
+    /requires a renderer name/,
   );
 
   const browser = new Window({ url: "https://localhost/" });
@@ -167,16 +167,13 @@ test("cell renderer adapter validates renderer contracts", () => {
       return document.createTextNode("not an element");
     },
   });
-  assert.throws(
-    () => new Renderer().init({}),
-    /must return an HTMLElement/
-  );
+  assert.throws(() => new Renderer().init({}), /must return an HTMLElement/);
   browser.close();
 });
 
 test("registerCellRenderer adds a named component without mutating options", () => {
-  const existing = class ExistingRenderer { };
-  const renderer = class StatusRenderer { };
+  const existing = class ExistingRenderer {};
+  const renderer = class StatusRenderer {};
   const options = {
     rowData: [{ name: "Motor" }],
     components: { existing },
@@ -186,7 +183,10 @@ test("registerCellRenderer adds a named component without mutating options", () 
 
   assert.notEqual(configured, options);
   assert.equal(configured.rowData, options.rowData);
-  assert.deepEqual(configured.components, { existing, statusRenderer: renderer });
+  assert.deepEqual(configured.components, {
+    existing,
+    statusRenderer: renderer,
+  });
   assert.deepEqual(options.components, { existing });
 });
 
@@ -245,7 +245,10 @@ test("controller invokes the API, returns selected rows, and destroys once", asy
     remove: [],
   });
   assert.deepEqual(await controller.invoke("echo", [{ id: 2 }]), { id: 2 });
-  await assert.rejects(() => controller.invoke("missing", []), /does not exist/);
+  await assert.rejects(
+    () => controller.invoke("missing", []),
+    /does not exist/,
+  );
   assert.deepEqual(api.updatedOptions, { pagination: true });
   assert.deepEqual(api.rowData, [{ id: 2 }]);
   assert.deepEqual(api.columnDefs, [{ field: "id" }]);
@@ -262,15 +265,18 @@ test("controller invokes the API, returns selected rows, and destroys once", asy
 test("transaction results contain row data rather than AG Grid RowNodes", () => {
   const internal = { circular: null };
   internal.circular = internal;
-  assert.deepEqual(projectTransactionResult({
-    add: [{ data: { id: 1 }, internal }],
-    update: [{ data: { id: 2 }, internal }],
-    remove: [{ data: { id: 3 }, internal }],
-  }), {
-    add: [{ id: 1 }],
-    update: [{ id: 2 }],
-    remove: [{ id: 3 }],
-  });
+  assert.deepEqual(
+    projectTransactionResult({
+      add: [{ data: { id: 1 }, internal }],
+      update: [{ data: { id: 2 }, internal }],
+      remove: [{ data: { id: 3 }, internal }],
+    }),
+    {
+      add: [{ id: 1 }],
+      update: [{ id: 2 }],
+      remove: [{ id: 3 }],
+    },
+  );
 });
 
 test("controller projects row, focus, and visibility APIs for Blazor", () => {
@@ -278,14 +284,16 @@ test("controller projects row, focus, and visibility APIs for Blazor", () => {
   const api = createApi(listeners);
   const controller = new AgGridController(api, {}, "grid-projection-api", null);
 
-  assert.deepEqual(controller.getSelectedNodes(), [{
-    id: "1",
-    rowIndex: 0,
-    rowPinned: null,
-    data: { id: 1, name: "Motor" },
-    selected: true,
-    expanded: false,
-  }]);
+  assert.deepEqual(controller.getSelectedNodes(), [
+    {
+      id: "1",
+      rowIndex: 0,
+      rowPinned: null,
+      data: { id: 1, name: "Motor" },
+      selected: true,
+      expanded: false,
+    },
+  ]);
   assert.equal(controller.getDisplayedRowCount(), 1);
   assert.deepEqual(controller.getDisplayedRowAtIndex(0), {
     id: "1",
@@ -316,7 +324,12 @@ test("controller projects row, focus, and visibility APIs for Blazor", () => {
 test("controller projects rendered columns and row expansion helpers", () => {
   const listeners = new Map();
   const api = createApi(listeners);
-  const controller = new AgGridController(api, {}, "grid-community-helpers", null);
+  const controller = new AgGridController(
+    api,
+    {},
+    "grid-community-helpers",
+    null,
+  );
 
   assert.deepEqual(controller.getRenderedNodes(), [
     {
@@ -345,13 +358,17 @@ test("extension event projection is used and receives the resolved column id", a
   const api = createApi(listeners);
   const controller = new AgGridController(
     api,
-    { async invokeMethodAsync(...arguments_) { calls.push(arguments_); } },
+    {
+      async invokeMethodAsync(...arguments_) {
+        calls.push(arguments_);
+      },
+    },
     "grid-projection",
     {
       projectAgGridEvent(name, event) {
         return { projected: name, data: event.data };
       },
-    }
+    },
   );
   controller.addEventSubscriptions(["cellClicked"]);
 
@@ -360,11 +377,13 @@ test("extension event projection is used and receives the resolved column id", a
     column: { getColId: () => "equipment" },
   });
 
-  assert.deepEqual(calls, [[
-    "DispatchEventAsync",
-    "cellClicked",
-    { projected: "cellClicked", data: { id: 7 }, columnId: "equipment" },
-  ]]);
+  assert.deepEqual(calls, [
+    [
+      "DispatchEventAsync",
+      "cellClicked",
+      { projected: "cellClicked", data: { id: 7 }, columnId: "equipment" },
+    ],
+  ]);
   await controller.destroy();
 });
 
@@ -375,7 +394,7 @@ test("createAgGrid renders and destroys a real Community grid", async () => {
   host.style.width = "800px";
   host.style.height = "400px";
   document.body.append(host);
-  const dotNetReference = { async invokeMethodAsync() { } };
+  const dotNetReference = { async invokeMethodAsync() {} };
 
   const controller = await createAgGrid(
     host,
@@ -393,7 +412,7 @@ test("createAgGrid renders and destroys a real Community grid", async () => {
       autoSizeStrategy: { type: "fitProvidedWidth", width: 800 },
     },
     dotNetReference,
-    { instanceId: "integration-grid", eventSubscriptions: [] }
+    { instanceId: "integration-grid", eventSubscriptions: [] },
   );
   await browser.happyDOM.whenAsyncComplete();
 
@@ -401,9 +420,11 @@ test("createAgGrid renders and destroys a real Community grid", async () => {
   assert.match(host.textContent, /Motor/);
   assert.match(host.textContent, /Pump/);
 
-  await controller.invoke("setFilterModel", [{
-    name: { filterType: "text", type: "equals", filter: "Pump" },
-  }]);
+  await controller.invoke("setFilterModel", [
+    {
+      name: { filterType: "text", type: "equals", filter: "Pump" },
+    },
+  ]);
   await browser.happyDOM.whenAsyncComplete();
   assert.doesNotMatch(host.textContent, /Motor/);
   assert.match(host.textContent, /Pump/);
@@ -451,8 +472,8 @@ test("createAgGrid hosts an ICellRendererComp adapter", async () => {
       columnDefs: [{ field: "status", cellRenderer: StatusRenderer }],
       rowData: [{ status: "Normal" }, { status: "Warning" }],
     },
-    { async invokeMethodAsync() { } },
-    { instanceId: "cell-renderer-grid", eventSubscriptions: [] }
+    { async invokeMethodAsync() {} },
+    { instanceId: "cell-renderer-grid", eventSubscriptions: [] },
   );
   await browser.happyDOM.whenAsyncComplete();
 
@@ -490,8 +511,8 @@ test("real Community API supports pagination, state, export, and projections", a
       paginationPageSize: 2,
       paginationPageSizeSelector: [2],
     },
-    { async invokeMethodAsync() { } },
-    { instanceId: "community-api-grid", eventSubscriptions: [] }
+    { async invokeMethodAsync() {} },
+    { instanceId: "community-api-grid", eventSubscriptions: [] },
   );
   await browser.happyDOM.whenAsyncComplete();
 
@@ -546,7 +567,7 @@ test("createAgGrid bridges the infinite row model to .NET", async () => {
       instanceId: "infinite-grid",
       hasInfiniteDataSource: true,
       eventSubscriptions: [],
-    }
+    },
   );
   await browser.happyDOM.whenAsyncComplete();
 
@@ -561,18 +582,26 @@ test("createAgGrid bridges the infinite row model to .NET", async () => {
 
 test("infinite datasource invokes the failure callback when .NET rejects", async () => {
   const datasource = createInfiniteDataSource(
-    { async invokeMethodAsync() { throw new Error("backend unavailable"); } },
-    "failing-grid"
+    {
+      async invokeMethodAsync() {
+        throw new Error("backend unavailable");
+      },
+    },
+    "failing-grid",
   );
   let failures = 0;
   const originalError = console.error;
-  console.error = () => { };
+  console.error = () => {};
   try {
     await datasource.getRows({
       startRow: 0,
       endRow: 100,
-      successCallback() { assert.fail("success callback should not run"); },
-      failCallback() { failures += 1; },
+      successCallback() {
+        assert.fail("success callback should not run");
+      },
+      failCallback() {
+        failures += 1;
+      },
     });
   } finally {
     console.error = originalError;
@@ -587,13 +616,14 @@ test("createAgGrid rejects unsupported extension module protocols", async () => 
   const host = document.createElement("div");
 
   await assert.rejects(
-    () => createAgGrid(
-      host,
-      { columnDefs: [] },
-      { async invokeMethodAsync() { } },
-      { javaScriptModule: "data:text/javascript,export default {}" }
-    ),
-    /Unsupported AG Grid extension module protocol/
+    () =>
+      createAgGrid(
+        host,
+        { columnDefs: [] },
+        { async invokeMethodAsync() {} },
+        { javaScriptModule: "data:text/javascript,export default {}" },
+      ),
+    /Unsupported AG Grid extension module protocol/,
   );
 
   await browser.close();

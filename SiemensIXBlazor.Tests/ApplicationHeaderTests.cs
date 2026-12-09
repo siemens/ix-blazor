@@ -19,7 +19,8 @@ namespace SiemensIXBlazor.Tests
         public void ApplicationHeaderRendersWithoutCrashing()
         {
             // Arrange
-            var cut = Render<ApplicationHeader>(parameters => {
+            var cut = Render<ApplicationHeader>(parameters =>
+            {
                 parameters.Add(p => p.Name, "testName");
                 parameters.Add(p => p.NameSuffix, "testSuffix");
                 parameters.Add(p => p.CompanyLogo, "logo.png");
@@ -45,7 +46,7 @@ namespace SiemensIXBlazor.Tests
 
             // Act
             var cut = Render<ApplicationHeader>(parameters => parameters
-                .Add(p => p.ChildContent, builder => 
+                .Add(p => p.ChildContent, builder =>
                 {
                     builder.AddContent(0, expectedContent);
                 }));
@@ -62,7 +63,7 @@ namespace SiemensIXBlazor.Tests
 
             // Act
             var cut = Render<ApplicationHeader>(parameters => parameters
-                .Add(p => p.Secondary, builder => 
+                .Add(p => p.Secondary, builder =>
                 {
                     builder.AddContent(0, expectedSecondaryContent);
                 }));
@@ -90,7 +91,8 @@ namespace SiemensIXBlazor.Tests
         public void ApplicationHeaderDoesNotRenderSecondarySlotWhenNull()
         {
             // Arrange & Act
-            var cut = Render<ApplicationHeader>(parameters => {
+            var cut = Render<ApplicationHeader>(parameters =>
+            {
                 parameters.Add(p => p.Name, "testName");
             });
 

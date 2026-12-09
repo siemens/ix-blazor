@@ -15,7 +15,7 @@ test("system theme selection follows the OS schema and can be frozen to the curr
   const calls = [];
   const themeSwitcher = {
     getMode: () => "dark",
-    setColorSchema: schema => calls.push(schema),
+    setColorSchema: (schema) => calls.push(schema),
   };
 
   toggleSystemTheme(themeSwitcher, true);

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -26,7 +26,7 @@ public partial class Select
     [Parameter]
     public bool AllowClear { get; set; } = false;
     [Parameter]
-    public string? AriaLabelClearIconButton { get; set; }   
+    public string? AriaLabelClearIconButton { get; set; }
     [Parameter]
     public string AriaLabelAddItem { get; set; } = "Add item";
     [Parameter]

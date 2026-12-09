@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,13 +14,14 @@ using SiemensIXBlazor.Components.Avatar;
 
 namespace SiemensIXBlazor.Tests
 {
-    public class ContentHeaderTests: TestContextBase
+    public class ContentHeaderTests : TestContextBase
     {
         [Fact]
         public void ContentHeaderRendersWithoutCrashing()
         {
             // Arrange
-            var cut = Render<ContentHeader>(parameters => {
+            var cut = Render<ContentHeader>(parameters =>
+            {
                 parameters.Add(p => p.Id, "testId");
                 parameters.Add(p => p.HasBackButton, true);
                 parameters.Add(p => p.HeaderSubTitle, "testHeaderSubTitle");

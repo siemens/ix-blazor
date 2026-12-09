@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -13,7 +13,7 @@ using SiemensIXBlazor.Components.MenuCategory;
 
 namespace SiemensIXBlazor.Tests.Menu
 {
-	public class MenuCategoryTests : TestContextBase
+    public class MenuCategoryTests : TestContextBase
     {
         [Fact]
         public void MenuCategoryRendersCorrectly()

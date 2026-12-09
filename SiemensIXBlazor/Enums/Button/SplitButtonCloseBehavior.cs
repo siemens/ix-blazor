@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -11,9 +11,9 @@ namespace SiemensIXBlazor.Enums.Button;
 
 public enum CloseBehavior
 {
-	Both,
-	Inside,
-	Outside,
-	True,
-	False
+    Both,
+    Inside,
+    Outside,
+    True,
+    False
 }

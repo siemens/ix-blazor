@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -17,7 +17,7 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public string? AriaLabelButton { get; set; }
         [Parameter]
-        public string? AriaLabelIcon { get; set; }  
+        public string? AriaLabelIcon { get; set; }
         [Parameter]
         public string? Label { get; set; }
         [Parameter]

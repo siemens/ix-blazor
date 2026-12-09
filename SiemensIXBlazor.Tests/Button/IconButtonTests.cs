@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,7 +14,7 @@ using SiemensIXBlazor.Enums.Button;
 
 namespace SiemensIXBlazor.Tests
 {
-    public class IconButtonTests: TestContextBase
+    public class IconButtonTests : TestContextBase
     {
         [Fact]
         public void UsesNewDefaultSize()
@@ -38,7 +38,8 @@ namespace SiemensIXBlazor.Tests
         public void IconButtonRendersWithoutCrashing()
         {
             // Arrange
-            var cut = Render<IconButton>(parameters => {
+            var cut = Render<IconButton>(parameters =>
+            {
                 parameters.Add(p => p.IconColor, "--si-sys-color-text-accent");
                 parameters.Add(p => p.Disabled, true);
                 parameters.Add(p => p.Icon, "testIcon");

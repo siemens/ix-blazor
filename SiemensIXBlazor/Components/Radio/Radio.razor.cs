@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using SiemensIXBlazor.Interops;
 using System.Text.Json;
@@ -41,7 +41,7 @@ namespace SiemensIXBlazor.Components.Radio
         public EventCallback<bool> CheckedChangeEvent { get; set; }
 
         [Parameter]
-        public EventCallback IxBlurEvent {  get; set; }
+        public EventCallback IxBlurEvent { get; set; }
 
         [Parameter]
         public EventCallback<string> ValueChangeEvent { get; set; }

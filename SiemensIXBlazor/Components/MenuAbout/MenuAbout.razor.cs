@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -15,7 +15,7 @@ using SiemensIXBlazor.Objects;
 
 namespace SiemensIXBlazor.Components.MenuAbout
 {
-	public partial class MenuAbout : IXBaseComponent
+    public partial class MenuAbout : IXBaseComponent
     {
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
@@ -48,7 +48,7 @@ namespace SiemensIXBlazor.Components.MenuAbout
         public EventCallback<MenuCloseEvent> ClosedEvent { get; set; }
         [Parameter]
         public EventCallback<string> TabChangedEvent { get; set; }
-        
+
         private BaseInterop? _interop;
 
         protected async override Task OnAfterRenderAsync(bool firstRender)

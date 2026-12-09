@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,7 +14,7 @@ using SiemensIXBlazor.Objects;
 
 namespace SiemensIXBlazor.Tests.MenuAbout
 {
-	public class MenuAboutItemTest: TestContextBase
+    public class MenuAboutItemTest : TestContextBase
     {
         [Fact]
         public void ComponentRendersWithoutCrashing()

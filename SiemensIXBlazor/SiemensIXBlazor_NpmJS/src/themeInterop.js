@@ -8,6 +8,6 @@
 // -----------------------------------------------------------------------
 
 export function toggleSystemTheme(themeSwitcher, useSystemTheme) {
-    const colorSchema = useSystemTheme ? "system" : themeSwitcher.getMode();
-    themeSwitcher.setColorSchema(colorSchema);
+  const colorSchema = useSystemTheme ? "system" : themeSwitcher.getMode();
+  themeSwitcher.setColorSchema(colorSchema);
 }

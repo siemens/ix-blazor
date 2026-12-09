@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,7 +14,7 @@ using SiemensIXBlazor.Objects;
 
 namespace SiemensIXBlazor.Tests.MenuSettings
 {
-	public class MenuSettingsItemTests : TestContextBase
+    public class MenuSettingsItemTests : TestContextBase
     {
         [Fact]
         public void MenuSettingsItemRendersCorrectly()
@@ -32,24 +32,24 @@ namespace SiemensIXBlazor.Tests.MenuSettings
             );
 
             // Assert
-			cut.MarkupMatches("<ix-menu-settings-item label=\"Test Label\">Simple Text</ix-menu-settings-item>");
-		}
+            cut.MarkupMatches("<ix-menu-settings-item label=\"Test Label\">Simple Text</ix-menu-settings-item>");
+        }
 
-		[Fact]
-		public async Task RendersTabKeyAndForwardsLabelChange()
-		{
-			MenuLabelChangeEvent? changed = null;
-			var cut = Render<MenuSettingsItem>(parameters => parameters
-				.Add(p => p.Id, "settings-general")
-				.Add(p => p.TabKey, "general")
-				.Add(p => p.Label, "General")
-				.Add(p => p.LabelChangedEvent, EventCallback.Factory.Create<MenuLabelChangeEvent>(this, value => changed = value)));
-			var expected = new MenuLabelChangeEvent { Name = "settings-general", OldLabel = "Old", NewLabel = "General" };
+        [Fact]
+        public async Task RendersTabKeyAndForwardsLabelChange()
+        {
+            MenuLabelChangeEvent? changed = null;
+            var cut = Render<MenuSettingsItem>(parameters => parameters
+                .Add(p => p.Id, "settings-general")
+                .Add(p => p.TabKey, "general")
+                .Add(p => p.Label, "General")
+                .Add(p => p.LabelChangedEvent, EventCallback.Factory.Create<MenuLabelChangeEvent>(this, value => changed = value)));
+            var expected = new MenuLabelChangeEvent { Name = "settings-general", OldLabel = "Old", NewLabel = "General" };
 
-			await cut.Instance.LabelChanged(expected);
+            await cut.Instance.LabelChanged(expected);
 
-			Assert.Contains("tab-key=\"general\"", cut.Markup);
-			Assert.Same(expected, changed);
-		}
-	}
+            Assert.Contains("tab-key=\"general\"", cut.Markup);
+            Assert.Same(expected, changed);
+        }
+    }
 }

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -12,8 +12,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace SiemensIXBlazor.Components
 {
-	public partial class KeyValueList
-	{
+    public partial class KeyValueList
+    {
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
 

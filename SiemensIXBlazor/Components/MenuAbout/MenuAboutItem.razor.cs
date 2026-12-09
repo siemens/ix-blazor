@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,7 +14,7 @@ using SiemensIXBlazor.Objects;
 
 namespace SiemensIXBlazor.Components.MenuAbout
 {
-	public partial class MenuAboutItem
+    public partial class MenuAboutItem
     {
         /// <summary>
         /// About Item label. Default value is null.
