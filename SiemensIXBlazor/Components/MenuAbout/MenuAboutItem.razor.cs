@@ -14,6 +14,7 @@ using SiemensIXBlazor.Objects;
 
 namespace SiemensIXBlazor.Components.MenuAbout
 {
+    [Obsolete("Deprecated since iX 5.0. Use TabItem instead.")]
     public partial class MenuAboutItem
     {
         /// <summary>

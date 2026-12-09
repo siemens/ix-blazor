@@ -12,6 +12,9 @@ using Microsoft.AspNetCore.Components;
 using SiemensIXBlazor.Components.MenuSettings;
 using SiemensIXBlazor.Objects;
 
+// These tests exercise the deprecated wrapper for compatibility.
+#pragma warning disable CS0618
+
 namespace SiemensIXBlazor.Tests.MenuSettings
 {
     public class MenuSettingsItemTests : TestContextBase
@@ -53,3 +56,4 @@ namespace SiemensIXBlazor.Tests.MenuSettings
         }
     }
 }
+#pragma warning restore CS0618

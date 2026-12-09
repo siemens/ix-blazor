@@ -319,6 +319,8 @@ Application skip links are enabled by default. Set `SkipLinkMainTarget` to a sel
 
 ## About and Legal
 
+`MenuAboutItem` is deprecated since iX 5.0. Use `TabItem` for new menu tabs. `MenuAbout.ActiveTabKey` remains available for legacy items and is also deprecated.
+
 ```razor
 <BasicNavigation>
   <span slot="logo">Application</span>
@@ -343,6 +345,8 @@ await menu.ToggleAboutAsync(true);
 ```
 
 ## Menu Settings
+
+`MenuSettingsItem` is deprecated since iX 5.0. Use `TabItem` for new menu tabs. `MenuSettings.ActiveTabKey` remains available for legacy items and is also deprecated.
 
 ```razor
 <BasicNavigation>

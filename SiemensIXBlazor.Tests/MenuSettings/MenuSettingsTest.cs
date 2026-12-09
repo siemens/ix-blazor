@@ -18,12 +18,14 @@ public class MenuSettingsTest : TestContextBase
     [Fact]
     public void RendersCurrentPublicProperties()
     {
+#pragma warning disable CS0618
         var cut = Render<Components.MenuSettings.MenuSettings>(parameters => parameters
             .Add(p => p.Id, "settings")
             .Add(p => p.ActiveTabKey, "general")
             .Add(p => p.SuppressLegacyTabs, true)
             .Add(p => p.AriaLabelCloseButton, "Close")
             .Add(p => p.Label, "Settings"));
+#pragma warning restore CS0618
 
         Assert.Contains("active-tab-key=\"general\"", cut.Markup);
         Assert.Contains("slot=\"ix-menu-settings\"", cut.Markup);

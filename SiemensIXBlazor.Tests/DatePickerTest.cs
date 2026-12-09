@@ -80,10 +80,13 @@ public class DatePickerTest : TestContextBase
     {
         var dateChanges = new List<DatePickerResponse>();
         var rangeChanges = new List<DatePickerResponse>();
+        // This test checks the deprecated callback remains compatible through iX 6.
+#pragma warning disable CS0618
         var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Id, "date-picker")
             .Add(p => p.DateChangeEvent, EventCallback.Factory.Create<DatePickerResponse>(this, value => dateChanges.Add(value)))
             .Add(p => p.DateRangeChangeEvent, EventCallback.Factory.Create<DatePickerResponse>(this, value => rangeChanges.Add(value))));
+#pragma warning restore CS0618
 
         await cut.Instance.DateChange(JsonSerializer.SerializeToElement(new { from = "2026/08/01" }));
         await cut.Instance.DateRangeChange(JsonSerializer.SerializeToElement(new { from = "2026/08/01", to = "2026/08/07" }));

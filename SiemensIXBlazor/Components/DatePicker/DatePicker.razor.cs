@@ -19,6 +19,7 @@ namespace SiemensIXBlazor.Components;
 public partial class DatePicker
 {
     private BaseInterop? _interop;
+    private EventCallback<DatePickerResponse> _dateRangeChangeEvent;
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
@@ -48,7 +49,12 @@ public partial class DatePicker
     [Parameter] public bool EnableTopLayer { get; set; }
     [Parameter] public EventCallback<DatePickerResponse> DateChangeEvent { get; set; }
     [Obsolete("Use DateChangeEvent instead.")]
-    [Parameter] public EventCallback<DatePickerResponse> DateRangeChangeEvent { get; set; }
+    [Parameter]
+    public EventCallback<DatePickerResponse> DateRangeChangeEvent
+    {
+        get => _dateRangeChangeEvent;
+        set => _dateRangeChangeEvent = value;
+    }
     [Parameter] public EventCallback<DatePickerResponse> DateSelectEvent { get; set; }
 
     [Inject] private IJSRuntime JSRuntime { get; set; } = default!;
@@ -94,7 +100,7 @@ public partial class DatePicker
         var response = data.Deserialize<DatePickerResponse>(JsonOptions);
         if (response != null)
         {
-            await DateRangeChangeEvent.InvokeAsync(response);
+            await _dateRangeChangeEvent.InvokeAsync(response);
         }
     }
 

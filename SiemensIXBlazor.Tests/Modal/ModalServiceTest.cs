@@ -93,7 +93,7 @@ public class ModalServiceTest : TestContextBase
 
         var instance = await service.OpenAsync<string>(config);
         host.Render();
-        var allowed = await host.Instance.BeforeDismiss(host.Find("ix-modal").Id, JsonDocument.Parse("\"blocked\"").RootElement);
+        var allowed = await host.Instance.BeforeDismiss(GetRequiredId(host.Find("ix-modal")), JsonDocument.Parse("\"blocked\"").RootElement);
 
         Assert.False(allowed);
         Assert.True(wasCalled);
@@ -113,7 +113,7 @@ public class ModalServiceTest : TestContextBase
             Content = builder => builder.AddContent(0, "Close content"),
         });
         host.Render();
-        await host.Instance.DialogClose(host.Find("ix-modal").Id, JsonDocument.Parse("\"saved\"").RootElement);
+        await host.Instance.DialogClose(GetRequiredId(host.Find("ix-modal")), JsonDocument.Parse("\"saved\"").RootElement);
 
         Assert.Equal("saved", await closed.Closed);
         host.Render();
@@ -123,7 +123,7 @@ public class ModalServiceTest : TestContextBase
             Content = builder => builder.AddContent(0, "Dismiss content"),
         });
         host.Render();
-        await host.Instance.DialogDismiss(host.Find("ix-modal").Id, JsonDocument.Parse("42").RootElement);
+        await host.Instance.DialogDismiss(GetRequiredId(host.Find("ix-modal")), JsonDocument.Parse("42").RootElement);
 
         Assert.Equal(42, await dismissed.Dismissed);
     }
@@ -170,8 +170,8 @@ public class ModalServiceTest : TestContextBase
         host.Render();
         var elements = host.FindAll("ix-modal");
         Assert.Equal(2, elements.Count);
-        var firstId = elements[0].Id;
-        var secondId = elements[1].Id;
+        var firstId = GetRequiredId(elements[0]);
+        var secondId = GetRequiredId(elements[1]);
         Assert.NotEqual(firstId, secondId);
         Assert.False(await host.Instance.BeforeDismiss(firstId, null));
         Assert.True(await host.Instance.BeforeDismiss(secondId, null));
@@ -179,11 +179,14 @@ public class ModalServiceTest : TestContextBase
         Assert.Equal(42, await second.Closed);
         Assert.False(first.Closed.IsCompleted);
         host.Render();
-        Assert.Equal(firstId, host.Find("ix-modal").Id);
+        Assert.Equal(firstId, GetRequiredId(host.Find("ix-modal")));
         await host.Instance.DialogClose(secondId, null);
         Assert.False(first.Closed.IsCompleted);
         await host.Instance.DialogDismiss(firstId, JsonDocument.Parse("\"dismissed\"").RootElement);
         Assert.Equal("dismissed", await first.Dismissed);
         await Assert.ThrowsAsync<InvalidOperationException>(() => first.CloseAsync("stale"));
     }
+
+    private static string GetRequiredId(AngleSharp.Dom.IElement element) =>
+        element.Id ?? throw new InvalidOperationException("The rendered modal must have an ID.");
 }

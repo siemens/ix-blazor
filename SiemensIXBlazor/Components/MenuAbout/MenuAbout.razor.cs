@@ -17,6 +17,8 @@ namespace SiemensIXBlazor.Components.MenuAbout
 {
     public partial class MenuAbout : IXBaseComponent
     {
+        private string? _activeTabKey;
+
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
         [Parameter, EditorRequired]
@@ -25,7 +27,12 @@ namespace SiemensIXBlazor.Components.MenuAbout
         /// Active tab. Default value is null.
         /// </summary>
         [Parameter]
-        public string? ActiveTabKey { get; set; }
+        [Obsolete("Only used for legacy MenuAboutItem integrations. Use TabItem.Selected for current tab state.")]
+        public string? ActiveTabKey
+        {
+            get => _activeTabKey;
+            set => _activeTabKey = value;
+        }
         /// <summary>
         /// Aria label for close button. Default value is: 'Close About'
         /// </summary>
