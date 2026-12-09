@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "build": "webpack --config webpack.config.cjs --mode production",
-    "check": "tsc --noEmit --allowJs --checkJs --skipLibCheck --moduleResolution bundler --module preserve --target es2022 src/ag-grid-interop.js",
+    "check": "tsc --noEmit --allowJs --checkJs --skipLibCheck --moduleResolution bundler --module preserve --target es2022 --strict false src/ag-grid-interop.js",
     "test": "node --test test/*.test.mjs"
   },
   "keywords": [],
@@ -17,13 +17,13 @@
     "@siemens/ix-aggrid": "6.0.1",
     "@siemens/ix-echarts": "5.0.0",
     "@siemens/ix-icons": "4.0.1",
-    "ag-grid-community": "35.2.0",
+    "ag-grid-community": "36.3.0",
     "echarts": "6.1.0"
   },
   "devDependencies": {
-    "happy-dom": "20.11.2",
-    "typescript": "^5.9.3",
-    "webpack": "5.109.2",
-    "webpack-cli": "7.2.2"
+    "happy-dom": "21.0.4",
+    "typescript": "7.0.2",
+    "webpack": "5.113.0",
+    "webpack-cli": "7.3.3"
   }
 }

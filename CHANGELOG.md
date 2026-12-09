@@ -16,6 +16,7 @@ SPDX-License-Identifier: MIT
 
 - Component parameters, defaults, variants, slots and event payloads now follow iX 6 across content, navigation, overlays, forms and date/time controls.
 - The wrappers now support typed list selection and reordering, committed date/time selection events and Theme methods for choosing the color schema.
+- The AG Grid wrapper adds typed Community options and APIs for generated columns, continuous sizing, pagination panels, pinned rows, selection and CSV export.
 - Modal handling supports independent instances and exposes each modal's result.
 
 ### Runtime and behavior improvements
@@ -33,7 +34,7 @@ SPDX-License-Identifier: MIT
 ### Runtime dependencies
 
 - iX packages: `@siemens/ix` 6.1.0, `@siemens/ix-aggrid` 6.0.1, `@siemens/ix-echarts` 5.0.0 and `@siemens/ix-icons` 4.0.1.
-- Runtime packages: AG Grid Community 35.2.0, ECharts 6.1.0 and Siemens.IX.Blazor 6.0.0.
+- Runtime packages: AG Grid Community 36.3.0, ECharts 6.1.0 and Siemens.IX.Blazor 6.0.0.
 
 ## 1.0.0 - 2026-09-22
 

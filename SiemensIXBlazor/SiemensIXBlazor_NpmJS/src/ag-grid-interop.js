@@ -303,6 +303,31 @@ class AgGridController {
     return this.api.getRenderedNodes().map(projectRowNode);
   }
 
+  getAllRowNodes() {
+    this.ensureActive();
+    const nodes = [];
+    this.api.forEachNode((node) => nodes.push(projectRowNode(node)));
+    return nodes;
+  }
+
+  getCellValue(rowIndex, columnKey, options = {}) {
+    this.ensureActive();
+    const rowNode = this.api.getDisplayedRowAtIndex(rowIndex);
+    const column = this.api.getColumn(columnKey);
+    if (!rowNode || !column) return null;
+    return toSerializable(
+      this.api.getCellValue({ rowNode, colKey: column, ...options }),
+    );
+  }
+
+  setDisplayedRowSelected(rowIndex, selected, clearSelection) {
+    this.ensureActive();
+    const rowNode = this.api.getDisplayedRowAtIndex(rowIndex);
+    if (!rowNode) return false;
+    rowNode.setSelected(Boolean(selected), Boolean(clearSelection));
+    return true;
+  }
+
   getAllDisplayedColumnIds() {
     this.ensureActive();
     return this.api.getAllDisplayedColumns().map((column) => column.getColId());

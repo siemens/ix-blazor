@@ -40,6 +40,9 @@ public sealed class AgGridApi<TData>
     public ValueTask<IReadOnlyList<AgGridRowNode<TData>>?> GetRenderedNodesAsync() =>
         InvokeControllerAsync<IReadOnlyList<AgGridRowNode<TData>>?>("getRenderedNodes");
 
+    public ValueTask<IReadOnlyList<AgGridRowNode<TData>>?> GetAllRowNodesAsync() =>
+        InvokeControllerAsync<IReadOnlyList<AgGridRowNode<TData>>?>("getAllRowNodes");
+
     public ValueTask<int> GetFirstDisplayedRowIndexAsync() =>
         InvokeAsync<int>("getFirstDisplayedRowIndex");
 
@@ -63,11 +66,33 @@ public sealed class AgGridApi<TData>
     public ValueTask<AgGridCellPosition?> GetFocusedCellAsync() =>
         InvokeControllerAsync<AgGridCellPosition?>("getFocusedCell");
 
+    public ValueTask<JsonElement?> GetCellValueAsync(int displayedRowIndex, string columnKey) =>
+        InvokeControllerAsync<JsonElement?>("getCellValue", displayedRowIndex, columnKey);
+
+    public ValueTask<JsonElement?> GetCellValueAsync(AgGridGetCellValueParameters parameters) =>
+        InvokeControllerAsync<JsonElement?>(
+            "getCellValue",
+            parameters.DisplayedRowIndex,
+            parameters.ColumnKey,
+            parameters.ToDictionary());
+
+    public ValueTask<bool> SetDisplayedRowSelectedAsync(
+        int displayedRowIndex,
+        bool selected,
+        bool clearSelection = false) =>
+        InvokeControllerAsync<bool>("setDisplayedRowSelected", displayedRowIndex, selected, clearSelection);
+
     public ValueTask<AgGridTransactionResult<TData>?> RemoveSelectedRowsAsync() =>
         InvokeControllerAsync<AgGridTransactionResult<TData>?>("removeSelectedRows");
 
     public ValueTask SetRowDataAsync(IReadOnlyList<TData>? rows) =>
         InvokeControllerVoidAsync("setRowData", rows ?? []);
+
+    public ValueTask SetPinnedTopRowDataAsync(IReadOnlyList<TData>? rows) =>
+        SetGridOptionAsync("pinnedTopRowData", rows ?? []);
+
+    public ValueTask SetPinnedBottomRowDataAsync(IReadOnlyList<TData>? rows) =>
+        SetGridOptionAsync("pinnedBottomRowData", rows ?? []);
 
     public ValueTask SetColumnDefinitionsAsync(IReadOnlyList<IAgGridColumnDefinition> columns) =>
         InvokeControllerVoidAsync(
@@ -109,10 +134,16 @@ public sealed class AgGridApi<TData>
     public ValueTask SetGridOptionAsync(string key, object? value) =>
         InvokeVoidAsync("setGridOption", key, value);
     public ValueTask SizeColumnsToFitAsync() => InvokeVoidAsync("sizeColumnsToFit");
+    public ValueTask SizeColumnsToFitAsync(AgGridSizeColumnsToFitParameters parameters) =>
+        InvokeVoidAsync("sizeColumnsToFit", parameters.ToDictionary());
     public ValueTask AutoSizeAllColumnsAsync(bool skipHeader = false) =>
         InvokeVoidAsync("autoSizeAllColumns", skipHeader);
+    public ValueTask AutoSizeAllColumnsAsync(AgGridAutoSizeColumnsParameters parameters) =>
+        InvokeVoidAsync("autoSizeAllColumns", parameters.ToDictionary());
     public ValueTask AutoSizeColumnsAsync(IReadOnlyList<string> columnKeys, bool skipHeader = false) =>
         InvokeVoidAsync("autoSizeColumns", columnKeys, skipHeader);
+    public ValueTask AutoSizeColumnsAsync(AgGridAutoSizeColumnsParameters parameters) =>
+        InvokeVoidAsync("autoSizeColumns", parameters.ToDictionary());
     public ValueTask SetColumnsVisibleAsync(IReadOnlyList<string> columnKeys, bool visible) =>
         InvokeVoidAsync("setColumnsVisible", columnKeys, visible);
     public ValueTask SetColumnsPinnedAsync(IReadOnlyList<string> columnKeys, object? pinned) =>
@@ -169,15 +200,30 @@ public sealed class AgGridApi<TData>
             : InvokeVoidAsync("setState", state, propertiesToIgnore);
     public ValueTask<string?> GetDataAsCsvAsync(object? parameters = null) =>
         parameters is null ? InvokeAsync<string?>("getDataAsCsv") : InvokeAsync<string?>("getDataAsCsv", parameters);
+    public ValueTask<string?> GetDataAsCsvAsync(AgGridCsvExportParameters parameters) =>
+        InvokeAsync<string?>("getDataAsCsv", parameters.ToDictionary());
     public ValueTask RefreshHeaderAsync() => InvokeVoidAsync("refreshHeader");
     public ValueTask FlashCellsAsync(object? parameters = null) =>
         parameters is null ? InvokeVoidAsync("flashCells") : InvokeVoidAsync("flashCells", parameters);
     public ValueTask ResetColumnStateAsync() => InvokeVoidAsync("resetColumnState");
     public ValueTask ResetColumnGroupStateAsync() => InvokeVoidAsync("resetColumnGroupState");
     public ValueTask<JsonElement> GetColumnGroupStateAsync() => InvokeAsync<JsonElement>("getColumnGroupState");
+    public ValueTask<IReadOnlyList<AgGridColumnGroupState>?> GetTypedColumnGroupStateAsync() =>
+        InvokeAsync<IReadOnlyList<AgGridColumnGroupState>?>("getColumnGroupState");
+    public ValueTask SetColumnGroupStateAsync(IReadOnlyList<AgGridColumnGroupState> state) =>
+        InvokeVoidAsync("setColumnGroupState", state);
+    public ValueTask SetColumnGroupOpenedAsync(string groupId, bool opened) =>
+        InvokeVoidAsync("setColumnGroupOpened", groupId, opened);
     public ValueTask<IReadOnlyList<string>?> GetAllDisplayedColumnIdsAsync() =>
         InvokeControllerAsync<IReadOnlyList<string>?>("getAllDisplayedColumnIds");
     public ValueTask SetColumnWidthsAsync(object widths) => InvokeVoidAsync("setColumnWidths", widths);
+    public ValueTask SetColumnWidthsAsync(
+        IReadOnlyList<AgGridColumnWidth> widths,
+        bool finished = true,
+        string? source = null) =>
+        source is null
+            ? InvokeVoidAsync("setColumnWidths", widths, finished)
+            : InvokeVoidAsync("setColumnWidths", widths, finished, source);
     public ValueTask SetGridAriaPropertyAsync(string property, string? value) =>
         InvokeVoidAsync("setGridAriaProperty", property, value);
     public ValueTask UndoCellEditingAsync() => InvokeVoidAsync("undoCellEditing");
@@ -194,6 +240,8 @@ public sealed class AgGridApi<TData>
             : InvokeVoidAsync("setRowCount", rowCount, maxRowFound);
     public ValueTask ExportDataAsCsvAsync(object? parameters = null) =>
         parameters is null ? InvokeVoidAsync("exportDataAsCsv") : InvokeVoidAsync("exportDataAsCsv", parameters);
+    public ValueTask ExportDataAsCsvAsync(AgGridCsvExportParameters parameters) =>
+        InvokeVoidAsync("exportDataAsCsv", parameters.ToDictionary());
     public ValueTask SetLoadingAsync(bool loading) => InvokeControllerVoidAsync("setLoading", loading);
     public ValueTask ShowLoadingOverlayAsync() => SetLoadingAsync(true);
     public ValueTask ShowNoRowsOverlayAsync() => InvokeVoidAsync("showNoRowsOverlay");

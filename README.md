@@ -391,7 +391,7 @@ await menu.ToggleSettingsAsync(true);
 
 ## AG Grid
 
-`AGGrid<TData>` wraps AG Grid Community for Blazor. It registers the Community modules, applies the Siemens IX theme, and loads the JavaScript bundle automatically. Refer to the official [AG Grid documentation](https://www.ag-grid.com/javascript-data-grid/) for the underlying grid options and behavior.
+`AGGrid<TData>` wraps AG Grid Community 36.3.0 for Blazor. It registers the Community modules, applies the Siemens IX theme, and loads the JavaScript bundle automatically. Refer to the official [AG Grid documentation](https://www.ag-grid.com/javascript-data-grid/) for the underlying grid options and behavior.
 
 Set `AgGridOptions.StripedRows` to enable the optional alternating-row styling supplied by `@siemens/ix-aggrid`:
 
@@ -459,7 +459,36 @@ private async Task ReadGridAsync()
 }
 ```
 
-The typed surface covers common selection, pagination, editing, state, column state, row visibility, overlays, CSV export, and infinite-row operations. Common component events include cell and row interaction, selection, filtering, sorting, pagination, editing, column changes, scrolling, and lifecycle events.
+The typed surface covers common selection, pagination, editing, state, column groups, sizing, pinned rows, row visibility, overlays, CSV export and infinite-row operations. Common component events include cell and row interaction, selection, filtering, sorting, pagination, editing, column changes, pinned rows, scrolling and lifecycle events.
+
+AG Grid 36 can generate columns from row data when the data shape is not known in advance. Pass an empty `ColumnDefinitions` list and configure `AutoGenerateColumnDefs`:
+
+```csharp
+private readonly AgGridOptions options = new()
+{
+    AutoGenerateColumnDefs = new AgGridAutoGenerateColumnDefsOptions
+    {
+        ObjectValues = AgGridObjectValuesHandling.Flatten,
+    },
+};
+```
+
+For continuous column sizing and numbered pagination controls, use the typed options below. Pinned rows are passed through the `PinnedTopRowData` and `PinnedBottomRowData` component parameters, using the same `TData` type as `RowData`:
+
+```csharp
+private readonly AgGridOptions options = new()
+{
+    Pagination = true,
+    PaginationPanels =
+    [
+        new(AgGridPaginationPanelType.PageSize),
+        new(AgGridPaginationPanelType.PageNumbers),
+        new(AgGridPaginationPanelType.PageSummary, SuppressPageInput: true),
+    ],
+    AutoSizeStrategy = new("fitCellContents", Continuous: true),
+    DefaultCsvExportParams = new() { OnlySelected = true, FileName = "equipment.csv" },
+};
+```
 
 ### JSON extension points
 
@@ -479,7 +508,11 @@ System.Text.Json.JsonElement filterModel = await gridApi.GetFilterModelAsync();
 await gridApi.SetFilterModelAsync(filterModel);
 ```
 
-Filter models, grid state, column groups, CSV parameters, cache state, and other filter-specific structures remain `JsonElement`/`object` because their shapes vary by AG Grid feature.
+Filter models, saved grid state, cache state and filter-specific structures remain `JsonElement`/`object` because their shapes vary by AG Grid feature. JavaScript callbacks also stay in the extension module because AG Grid invokes them synchronously.
+
+`GetAllRowNodesAsync` returns the nodes currently known to the active row model. With the Infinite Row Model, this includes only rows already loaded into the cache.
+
+Use `GetCellValueAsync(AgGridGetCellValueParameters)` to choose between the formatted cell value and live, batch or committed data.
 
 ### Events and custom cell renderers
 
@@ -542,6 +575,8 @@ The module receives `createCellRendererComponent` and `registerCellRenderer` hel
 
 - Use a non-zero host height; the grid cannot render correctly in a zero-height container.
 - Do not add AG Grid CDN assets, theme classes, manual `createGrid` calls, or `ix-aggrid.css`; the wrapper provides the Community bundle and Siemens IX theme.
+- AG Grid 36 disables `content-visibility: auto` by default. Set `EnableContentVisibilityAuto` when many grids remain mounted off-screen and you want that rendering optimization.
+- AG Grid 36 omits `ValidationModule` from `AllCommunityModule`; call `agGrid.enableDevValidations()` in `configureAgGrid` before creating the first grid if you need full development diagnostics. See the official [AG Grid 36 migration guide](https://www.ag-grid.com/javascript-data-grid/upgrading-to-ag-grid-36/).
 - Keep callbacks, DOM values, custom components, and high-frequency renderer logic in JavaScript; pass JSON-compatible values across the Blazor boundary.
 - Use `InfiniteDataSource` with an `IAgGridInfiniteDataSource<TData>` implementation for Blazor-backed infinite data; its requests include sorting, filtering, failure reporting, and cancellation.
 - Use `RowData` for normal client-side data and transactions or refresh methods for in-place updates.

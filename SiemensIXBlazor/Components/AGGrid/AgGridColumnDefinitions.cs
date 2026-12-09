@@ -16,6 +16,8 @@ public interface IAgGridColumnDefinition
 
 public sealed class AgGridColumnDefinition : IAgGridColumnDefinition
 {
+    private string? _tooltipField;
+
     public string? Field { get; set; }
     public string? ColId { get; set; }
     public string? HeaderName { get; set; }
@@ -28,6 +30,14 @@ public sealed class AgGridColumnDefinition : IAgGridColumnDefinition
     public object? InitialPinned { get; set; }
     public int? InitialWidth { get; set; }
     public int? InitialFlex { get; set; }
+    public AgGridCellDataType? CellDataType { get; set; }
+    public string? ValueGetter { get; set; }
+    public string? ValueFormatter { get; set; }
+    public string? ValueParser { get; set; }
+    public string? FilterValueGetter { get; set; }
+    public object? FilterParams { get; set; }
+    public object? FloatingFilterComponentParams { get; set; }
+    public object? Tooltip { get; set; }
     public bool? UnSortIcon { get; set; }
     public bool? Sortable { get; set; }
     public object? Filter { get; set; }
@@ -47,7 +57,20 @@ public sealed class AgGridColumnDefinition : IAgGridColumnDefinition
     public bool? HeaderCheckboxSelectionCurrentPageOnly { get; set; }
     public bool? ShowDisabledCheckboxes { get; set; }
     public bool? RowDrag { get; set; }
-    public string? TooltipField { get; set; }
+    public bool? SpanRows { get; set; }
+    public bool? SuppressNavigable { get; set; }
+    public string? CellAriaRole { get; set; }
+    public object? CellClass { get; set; }
+    public object? CellStyle { get; set; }
+    public object? HeaderClass { get; set; }
+    public object? HeaderStyle { get; set; }
+    public IReadOnlyList<string?>? SortingOrder { get; set; }
+    [Obsolete("Use Tooltip = true or a JavaScript tooltip callback instead.")]
+    public string? TooltipField
+    {
+        get => _tooltipField;
+        set => _tooltipField = value;
+    }
     public string? CellRenderer { get; set; }
     public object? CellRendererParams { get; set; }
     public string? CellEditor { get; set; }
@@ -89,6 +112,14 @@ public sealed class AgGridColumnDefinition : IAgGridColumnDefinition
         AgGridSerialization.Add(values, "initialPinned", InitialPinned);
         AgGridSerialization.Add(values, "initialWidth", InitialWidth);
         AgGridSerialization.Add(values, "initialFlex", InitialFlex);
+        AgGridSerialization.Add(values, "cellDataType", CellDataType is { } cellDataType ? cellDataType.Value : null);
+        AgGridSerialization.Add(values, "valueGetter", ValueGetter);
+        AgGridSerialization.Add(values, "valueFormatter", ValueFormatter);
+        AgGridSerialization.Add(values, "valueParser", ValueParser);
+        AgGridSerialization.Add(values, "filterValueGetter", FilterValueGetter);
+        AgGridSerialization.Add(values, "filterParams", FilterParams);
+        AgGridSerialization.Add(values, "floatingFilterComponentParams", FloatingFilterComponentParams);
+        AgGridSerialization.Add(values, "tooltip", Tooltip);
         AgGridSerialization.Add(values, "unSortIcon", UnSortIcon);
         AgGridSerialization.Add(values, "sortable", Sortable);
         AgGridSerialization.Add(values, "filter", Filter);
@@ -108,7 +139,15 @@ public sealed class AgGridColumnDefinition : IAgGridColumnDefinition
         AgGridSerialization.Add(values, "headerCheckboxSelectionCurrentPageOnly", HeaderCheckboxSelectionCurrentPageOnly);
         AgGridSerialization.Add(values, "showDisabledCheckboxes", ShowDisabledCheckboxes);
         AgGridSerialization.Add(values, "rowDrag", RowDrag);
-        AgGridSerialization.Add(values, "tooltipField", TooltipField);
+        AgGridSerialization.Add(values, "spanRows", SpanRows);
+        AgGridSerialization.Add(values, "suppressNavigable", SuppressNavigable);
+        AgGridSerialization.Add(values, "cellAriaRole", CellAriaRole);
+        AgGridSerialization.Add(values, "cellClass", CellClass);
+        AgGridSerialization.Add(values, "cellStyle", CellStyle);
+        AgGridSerialization.Add(values, "headerClass", HeaderClass);
+        AgGridSerialization.Add(values, "headerStyle", HeaderStyle);
+        AgGridSerialization.Add(values, "sortingOrder", SortingOrder);
+        AgGridSerialization.Add(values, "tooltipField", _tooltipField);
         AgGridSerialization.Add(values, "cellRenderer", CellRenderer);
         AgGridSerialization.Add(values, "cellRendererParams", CellRendererParams);
         AgGridSerialization.Add(values, "cellEditor", CellEditor);
@@ -142,9 +181,16 @@ public sealed class AgGridColumnGroupDefinition : IAgGridColumnDefinition
 {
     public string? GroupId { get; set; }
     public string? HeaderName { get; set; }
+    public string? HeaderTooltip { get; set; }
+    public object? HeaderClass { get; set; }
+    public object? HeaderStyle { get; set; }
+    public string? HeaderGroupComponent { get; set; }
+    public object? HeaderGroupComponentParams { get; set; }
     public bool? OpenByDefault { get; set; }
     public bool? MarryChildren { get; set; }
     public bool? SuppressStickyLabel { get; set; }
+    public bool? SuppressHeaderContextMenu { get; set; }
+    public bool? SuppressHeaderMenuButton { get; set; }
     public IReadOnlyList<IAgGridColumnDefinition> Children { get; set; } = [];
     public Dictionary<string, object?> AdditionalOptions { get; } = [];
 
@@ -153,9 +199,16 @@ public sealed class AgGridColumnGroupDefinition : IAgGridColumnDefinition
         Dictionary<string, object?> values = [];
         AgGridSerialization.Add(values, "groupId", GroupId);
         AgGridSerialization.Add(values, "headerName", HeaderName);
+        AgGridSerialization.Add(values, "headerTooltip", HeaderTooltip);
+        AgGridSerialization.Add(values, "headerClass", HeaderClass);
+        AgGridSerialization.Add(values, "headerStyle", HeaderStyle);
+        AgGridSerialization.Add(values, "headerGroupComponent", HeaderGroupComponent);
+        AgGridSerialization.Add(values, "headerGroupComponentParams", HeaderGroupComponentParams);
         AgGridSerialization.Add(values, "openByDefault", OpenByDefault);
         AgGridSerialization.Add(values, "marryChildren", MarryChildren);
         AgGridSerialization.Add(values, "suppressStickyLabel", SuppressStickyLabel);
+        AgGridSerialization.Add(values, "suppressHeaderContextMenu", SuppressHeaderContextMenu);
+        AgGridSerialization.Add(values, "suppressHeaderMenuButton", SuppressHeaderMenuButton);
         values["children"] = Children.Select(child => child.ToDictionary()).ToArray();
         AgGridSerialization.MergeAdditional(values, AdditionalOptions, nameof(AgGridColumnGroupDefinition));
         return values;

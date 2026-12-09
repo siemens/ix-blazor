@@ -63,6 +63,9 @@ public static class AgGridEventNames
     public static readonly AgGridEventName CellMouseDown = new("cellMouseDown");
     public static readonly AgGridEventName HeaderFocused = new("headerFocused");
     public static readonly AgGridEventName CellKeyDown = new("cellKeyDown");
+    public static readonly AgGridEventName ColumnsReset = new("columnsReset");
+    public static readonly AgGridEventName PinnedRowDataChanged = new("pinnedRowDataChanged");
+    public static readonly AgGridEventName PinnedRowsChanged = new("pinnedRowsChanged");
     public static readonly AgGridEventName CellMouseOver = new("cellMouseOver");
     public static readonly AgGridEventName CellMouseOut = new("cellMouseOut");
     public static readonly AgGridEventName FilterModified = new("filterModified");

@@ -269,7 +269,7 @@ public sealed class AGGridTests : TestContextBase
                 Checkboxes = true,
                 HeaderCheckbox = false,
                 EnableClickSelection = true,
-                SelectAll = "filtered",
+                SelectAll = AgGridSelectAllMode.Filtered,
             },
             Pagination = true,
             PaginationPageSize = 25,
@@ -330,7 +330,7 @@ public sealed class AGGridTests : TestContextBase
             HeaderCheckboxSelection = true,
             HeaderCheckboxSelectionFilteredOnly = true,
             RowDrag = true,
-            TooltipField = "name",
+            Tooltip = true,
             CellRenderer = "statusRenderer",
             CellRendererParams = new Dictionary<string, object?> { ["prefix"] = "Status: " },
             CellEditor = "agTextCellEditor",
@@ -392,7 +392,7 @@ public sealed class AGGridTests : TestContextBase
         [
             "field", "colId", "headerName", "headerTooltip", "type", "sort", "sortIndex", "sortable", "filter", "floatingFilter", "editable",
             "resizable", "hide", "pinned", "width", "minWidth", "maxWidth", "flex", "checkboxSelection",
-            "headerCheckboxSelection", "headerCheckboxSelectionFilteredOnly", "rowDrag", "tooltipField", "cellRenderer", "cellRendererParams",
+            "headerCheckboxSelection", "headerCheckboxSelectionFilteredOnly", "rowDrag", "tooltip", "cellRenderer", "cellRendererParams",
             "cellEditor", "cellEditorParams", "autoHeight", "wrapText", "initialHide", "suppressMovable",
         ];
         Assert.All(expectedColumnNames, name => Assert.True(serializedChild.TryGetProperty(name, out _), name));
@@ -626,7 +626,7 @@ public sealed class AGGridTests : TestContextBase
             SuppressColumnVirtualisation = true,
             EnableCellTextSelection = true,
             EnsureDomOrder = true,
-            SuppressCopySingleCellRanges = true,
+            EnableContentVisibilityAuto = true,
             SuppressLastEmptyLineOnPaste = true,
             LocaleText = new() { ["noRowsToShow"] = "Nothing here" },
         };
@@ -646,6 +646,7 @@ public sealed class AGGridTests : TestContextBase
             .Select(element => element.GetInt32()).ToArray());
         Assert.True(serialized.GetProperty("suppressRowHoverHighlight").GetBoolean());
         Assert.True(serialized.GetProperty("enableCellTextSelection").GetBoolean());
+        Assert.True(serialized.GetProperty("enableContentVisibilityAuto").GetBoolean());
         Assert.Equal("Nothing here", serialized.GetProperty("localeText").GetProperty("noRowsToShow").GetString());
     }
 

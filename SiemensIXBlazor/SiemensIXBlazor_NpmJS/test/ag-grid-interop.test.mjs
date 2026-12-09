@@ -25,6 +25,7 @@ const {
 test("wrapper registers the complete AG Grid Community feature module set", () => {
   assert.deepEqual(communityModuleNames, [
     "AlignedGrids",
+    "AutoGenerateColumns",
     "BigIntFilter",
     "CellApi",
     "CellSpan",
@@ -51,6 +52,7 @@ test("wrapper registers the complete AG Grid Community feature module set", () =
     "NumberEditor",
     "NumberFilter",
     "Pagination",
+    "PaginationPageNumbers",
     "PinnedRow",
     "QuickFilter",
     "RenderApi",
@@ -65,7 +67,6 @@ test("wrapper registers the complete AG Grid Community feature module set", () =
     "TextFilter",
     "Tooltip",
     "UndoRedoEdit",
-    "Validation",
     "ValueCache",
   ]);
 });
