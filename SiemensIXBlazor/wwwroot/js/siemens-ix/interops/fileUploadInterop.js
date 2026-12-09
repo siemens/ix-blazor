@@ -25,14 +25,19 @@ export function fileUploadEventHandler(
     return;
   }
 
+  let active = true;
+  const readers = new Set();
   const listener = (e) => {
     const files = e.detail;
-    if (!files || files.length === 0) return; // Early exit if no files selected
+    if (!active || e.target !== element || files == null) return;
 
     const filePromises = Array.from(files).map((file) => {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
+        readers.add(reader);
         reader.onloadend = () => {
+          readers.delete(reader);
+          if (!active) { resolve(null); return; }
           try {
             const base64Data = reader.result.split(",")[1];
             resolve({
@@ -45,7 +50,9 @@ export function fileUploadEventHandler(
             reject(error);
           }
         };
+        reader.onabort = () => { readers.delete(reader); resolve(null); };
         reader.onerror = (error) => {
+          readers.delete(reader);
           console.error(`Error reading file ${file.name}:`, error);
           reject(error);
         };
@@ -55,14 +62,20 @@ export function fileUploadEventHandler(
 
     Promise.all(filePromises)
       .then((fileDataArray) => {
-        caller.invokeMethodAsync(functionName, fileDataArray);
+        if (active) return caller.invokeMethodAsync(functionName, fileDataArray);
       })
       .catch((error) => {
-        console.error("Error processing files:", error);
+        if (active) console.error("Error processing files:", error);
       });
   };
 
-  return listeners.add(element, eventName, listener);
+  return listeners.add(element, eventName, listener, () => {
+    active = false;
+    for (const reader of readers) {
+      if (reader.readyState === 1) reader.abort();
+    }
+    readers.clear();
+  });
 }
 
 export function removeFileUploadEventHandler(listenerId) {

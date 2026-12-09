@@ -18,16 +18,18 @@
 @inject IJSRuntime JSRuntime
 
 
-<ix-pane class="@Class" style="@Style" @attributes="UserAttributes" id="@Id"
+<ix-pane class="@Class" style="@Style" slot="@LayoutSlot" @attributes="UserAttributes" id="@Id"
          aria-label-icon="@AriaLabelIcon" aria-label-collapse-close-button="@AriaLabelCollapseCloseButton" close-on-click-outside="@(CloseOnClickOutside ? "true" : null)" heading="@Heading"
     composition="@(EnumParser<PaneComposition>.EnumToString(Composition))" size="@Size" borderless="@(Borderless ? "true" : null)" no-padding="@(NoPadding ? "true" : null)"
     icon="@Icon" variant="@(EnumParser<PaneVariant>.EnumToString(Variant))" hide-on-collapse="@(HideOnCollapse ? "true" : null)"
     expanded="@(Expanded ? "true" : null)">
-    @if (HeaderContent != null)
-    {
-        <div slot="header">
-            @HeaderContent
-        </div>
-    }
-    @ChildContent
+    <CascadingValue Name="IXPaneLayoutSlot" TValue="string" Value="@((string?)null)">
+        @if (HeaderContent != null)
+        {
+            <div slot="header">
+                @HeaderContent
+            </div>
+        }
+        @ChildContent
+    </CascadingValue>
 </ix-pane>

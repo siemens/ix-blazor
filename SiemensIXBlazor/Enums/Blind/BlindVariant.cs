@@ -11,14 +11,14 @@ namespace SiemensIXBlazor.Enums.Blind
 {
     public enum BlindVariant
     {
-        alarm,
+        @base,
+        danger,
+        warning,
+        caution,
+        information,
+        accent,
         critical,
-        filled,
-        info,
-        neutral,
-        outline,
-        primary,
         success,
-        warning
+        neutral
     }
 }

@@ -7,6 +7,7 @@
 // LICENSE file in the root directory of this source tree.
 // -----------------------------------------------------------------------
 
+using System.Globalization;
 using System.Text.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -17,6 +18,24 @@ namespace SiemensIXBlazor.Tests;
 
 public class ChatTests : TestContextBase
 {
+    [Fact]
+    public void ChatInputWarningThresholdUsesInvariantFormatting()
+    {
+        var previousCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+            var cut = Render<ChatInput>();
+            Assert.Equal("0.9", cut.Find("ix-chat-input").GetAttribute("character-limit-warning-threshold"));
+            cut.Render(p => p.Add(c => c.CharacterLimitWarningThreshold, 0.75));
+            Assert.Equal("0.75", cut.Find("ix-chat-input").GetAttribute("character-limit-warning-threshold"));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+        }
+    }
+
     [Fact]
     public void ChatRendersPromptAndMessagesInNamedSlots()
     {

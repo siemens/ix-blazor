@@ -7,6 +7,7 @@
 // LICENSE file in the root directory of this source tree.
 // -----------------------------------------------------------------------
 
+using System.Globalization;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using SiemensIXBlazor.Components;
@@ -16,6 +17,24 @@ namespace SiemensIXBlazor.Tests;
 
 public class BadgeTests : TestContextBase
 {
+    [Fact]
+    public void NegativeOffsetsUseInvariantFormatting()
+    {
+        var previousCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fa-IR");
+            var cut = Render<Badge>(p => p.Add(c => c.OffsetX, -5).Add(c => c.OffsetY, -7));
+            var element = cut.Find("ix-badge");
+            Assert.Equal("-5", element.GetAttribute("offset-x"));
+            Assert.Equal("-7", element.GetAttribute("offset-y"));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+        }
+    }
+
     [Fact]
     public void BadgeRendersOfficialDefaultsAndTypedAttributes()
     {
@@ -84,19 +103,27 @@ public class BadgeTests : TestContextBase
     }
 
     [Theory]
-    [InlineData(BadgeVariant.Alarm, "alarm")]
+    [InlineData(BadgeVariant.Danger, "danger")]
+    [InlineData(BadgeVariant.Warning, "warning")]
+    [InlineData(BadgeVariant.Caution, "caution")]
+    [InlineData(BadgeVariant.Information, "information")]
+    [InlineData(BadgeVariant.Accent, "accent")]
     [InlineData(BadgeVariant.Critical, "critical")]
+    [InlineData(BadgeVariant.Success, "success")]
+    [InlineData(BadgeVariant.Neutral, "neutral")]
     [InlineData(BadgeVariant.Custom, "custom")]
     [InlineData(BadgeVariant.Error, "error")]
-    [InlineData(BadgeVariant.Info, "info")]
-    [InlineData(BadgeVariant.Neutral, "neutral")]
-    [InlineData(BadgeVariant.Primary, "primary")]
-    [InlineData(BadgeVariant.Success, "success")]
-    [InlineData(BadgeVariant.Warning, "warning")]
     public void SupportsEveryOfficialBadgeVariant(BadgeVariant variant, string expected)
     {
         var cut = Render<Badge>(parameters => parameters.Add(p => p.Variant, variant));
 
         Assert.Equal(expected, cut.Find("ix-badge").GetAttribute("variant"));
+    }
+
+    [Fact]
+    public void RendersV6DefaultStatus()
+    {
+        var cut = Render<Badge>();
+        Assert.Equal("accent", cut.Find("ix-badge").GetAttribute("variant"));
     }
 }

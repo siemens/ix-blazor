@@ -18,6 +18,24 @@ namespace SiemensIXBlazor.Tests.ToggleButton
     public class IconToggleButtonTests : TestContextBase
     {
         [Fact]
+        public void UsesNewDefaultSize()
+        {
+            var cut = Render<IconToggleButton>(parameters => parameters.Add(p => p.Id, "icon-toggle-test"));
+            Assert.Equal("20", cut.Find("ix-icon-toggle-button").GetAttribute("size"));
+        }
+
+        [Theory]
+        [InlineData(IconButtonSize._12, "12")]
+        [InlineData(IconButtonSize._16, "16")]
+        [InlineData(IconButtonSize._20, "20")]
+        [InlineData(IconButtonSize._24, "24")]
+        public void RendersSupportedSizes(IconButtonSize size, string expected)
+        {
+            var cut = Render<IconToggleButton>(parameters => parameters.Add(p => p.Id, "icon-toggle-test").Add(p => p.Size, size));
+            Assert.Equal(expected, cut.Find("ix-icon-toggle-button").GetAttribute("size"));
+        }
+
+        [Fact]
         public void IconToggleButtonRendersCorrectly()
         {
             // Arrange

@@ -11,20 +11,22 @@ namespace SiemensIXBlazor.Enums.Typography;
 
 public enum TypographyColor
 {
-	Alarm,
-	Alarm_Contrast,
-	Contrast,
-	Critical_Contrast,
-	Info_Contrast,
-	Inv_Contrast,
-	Inv_Soft,
-	Inv_Std,
-	Inv_Weak,
-	Neutral_Contrast,
-	Primary_Contrast,
-	Soft,
-	Std,
-	Success_Contrast,
-	Warning_Contrast,
-	Weak
+    Caution,
+    Critical,
+    Danger,
+    Disabled,
+    Information,
+    Inverse,
+    On_Accent,
+    On_Caution,
+    On_Critical,
+    On_Danger,
+    On_Information,
+    On_Neutral,
+    On_Success,
+    On_Warning,
+    Primary,
+    Secondary,
+    Success,
+    Warning
 }

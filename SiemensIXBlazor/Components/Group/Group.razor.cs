@@ -32,6 +32,10 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public string? Header { get; set; }
         [Parameter]
+        public string? AriaLabelExpand { get; set; }
+        [Parameter]
+        public string? AriaLabelSelect { get; set; }
+        [Parameter]
         public int? Index { get; set; }
         [Parameter]
         public bool? Selected { get; set; }
@@ -54,9 +58,9 @@ namespace SiemensIXBlazor.Components
             {
                 _interop = new(JSRuntime);
 
-                await _interop.AddEventListener(this, Id, "expandedChanged", "ExpandedChanged");
-                await _interop.AddEventListener(this, Id, "selectGroup", "GroupSelected");
-                await _interop.AddEventListener(this, Id, "selectItem", "ItemSelected");
+                await _interop.AddEventListener(this, Id, "expandedChanged", nameof(ExpandedChanged), true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
+                await _interop.AddEventListener(this, Id, "selectGroup", nameof(GroupSelected), true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
+                await _interop.AddEventListener(this, Id, "selectItem", nameof(ItemSelected), true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
             }
         }
 

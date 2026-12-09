@@ -14,6 +14,11 @@ namespace SiemensIXBlazor.Components.Checkbox
         private Lazy<Task<IJSObjectReference>>? moduleTask;
         private BaseInterop? _interop;
         private readonly List<(string FunctionName, string Parameter)> pendingParameterUpdates = [];
+        private readonly SemaphoreSlim parameterUpdateGate = new(1, 1);
+        private bool _disposed;
+
+        [Parameter]
+        public RenderFragment? ChildContent { get; set; }
 
         [Parameter, EditorRequired]
         public string Id { get; set; } = string.Empty;
@@ -77,33 +82,85 @@ namespace SiemensIXBlazor.Components.Checkbox
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            if (firstRender)
-            {
-                _interop ??= new(JSRuntime);
-                await _interop.AddEventListener(this, Id, "checkedChange", "CheckedChanged");
-                await _interop.AddEventListener(this, Id, "ixBlur", "IxBlur", includeDetail: false);
-                await _interop.AddEventListener(this, Id, "valueChange", "ValueChanged");
-            }
-
-            if (pendingParameterUpdates.Count == 0 || moduleTask is null)
+            if (_disposed)
             {
                 return;
             }
 
-            var module = await moduleTask.Value;
-            RegisterDisposable(module);
-
-            foreach (var (functionName, parameter) in pendingParameterUpdates)
+            if (firstRender)
             {
-                await module.InvokeVoidAsync(functionName, Id, parameter);
+                _interop ??= new(JSRuntime);
+                await _interop.AddEventListener(this, Id, "checkedChange", "CheckedChanged");
+                if (_disposed)
+                {
+                    return;
+                }
+                await _interop.AddEventListener(this, Id, "ixBlur", "IxBlur", includeDetail: false);
+                if (_disposed)
+                {
+                    return;
+                }
+                await _interop.AddEventListener(this, Id, "valueChange", "ValueChanged");
             }
 
+            await parameterUpdateGate.WaitAsync();
+            try
+            {
+                if (_disposed || pendingParameterUpdates.Count == 0 || moduleTask is null)
+                {
+                    return;
+                }
+
+                var module = await moduleTask.Value;
+                if (_disposed)
+                {
+                    return;
+                }
+                RegisterDisposable(module);
+
+                while (!_disposed && pendingParameterUpdates.Count > 0)
+                {
+                    var (functionName, parameter) = pendingParameterUpdates[0];
+                    await module.InvokeVoidAsync(functionName, Id, parameter);
+                    if (_disposed)
+                    {
+                        return;
+                    }
+                    pendingParameterUpdates.RemoveAt(0);
+                }
+            }
+            finally
+            {
+                parameterUpdateGate.Release();
+            }
+        }
+
+        public override async ValueTask DisposeAsync()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+            _disposed = true;
             pendingParameterUpdates.Clear();
+            await parameterUpdateGate.WaitAsync();
+            try
+            {
+                await base.DisposeAsync();
+            }
+            finally
+            {
+                parameterUpdateGate.Release();
+            }
         }
 
         [JSInvokable]
         public async Task CheckedChanged(JsonElement checkState)
         {
+            if (_disposed)
+            {
+                return;
+            }
             bool isChecked = checkState.GetBoolean();
             _checked = isChecked;
             await CheckedChangeEvent.InvokeAsync(isChecked);
@@ -112,12 +169,20 @@ namespace SiemensIXBlazor.Components.Checkbox
         [JSInvokable]
         public async Task IxBlur()
         {
+            if (_disposed)
+            {
+                return;
+            }
             await IxBlurEvent.InvokeAsync();
         }
 
         [JSInvokable]
         public async Task ValueChanged(JsonElement valueState)
         {
+            if (_disposed)
+            {
+                return;
+            }
             string value = valueState.GetString() ?? "on";
             _value = value;
             await ValueChangedEvent.InvokeAsync(value);

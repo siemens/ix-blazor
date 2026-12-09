@@ -41,10 +41,10 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public string Layout { get; set; } = "large";
         /// <summary>
-        /// Optional empty state sub header
+        /// Optional empty state description
         /// </summary>
         [Parameter]
-        public string? SubHeader { get; set; }
+        public string? Description { get; set; }
         /// <summary>
         /// Empty state action click event
         /// </summary>

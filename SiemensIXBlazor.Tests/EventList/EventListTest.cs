@@ -49,4 +49,16 @@ public class EventListTest : TestContextBase
         Assert.False(cut.Instance.Compact);
         Assert.False(cut.Instance.Chevron);
     }
+
+    [Theory]
+    [InlineData("S", "S")]
+    [InlineData("L", "L")]
+    [InlineData(0, "0")]
+    [InlineData(48, "48")]
+    [InlineData(62.5, "62.5")]
+    public void ItemHeightUsesNativeWireValueWithoutScaling(object height, string expected)
+    {
+        var cut = Render<Components.EventList>(parameters => parameters.Add(p => p.ItemHeight, height));
+        Assert.Equal(expected, cut.Find("ix-event-list").GetAttribute("item-height"));
+    }
 }

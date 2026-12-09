@@ -39,7 +39,7 @@ namespace SiemensIXBlazor.Tests.Menu
 
 			// Assert
 			// Adjust the expected markup to match your component's output
-			cut.MarkupMatches("<ix-menu-item active=\"true\" home=\"true\" bottom=\"true\" icon=\"testIcon\" notifications=\"5\" label=\"label\" tooltip-text=\"Test tooltip\" target=\"_self\"><div>Test child content</div></ix-menu-item>");
+			cut.MarkupMatches("<ix-menu-item active=\"true\" home=\"true\" slot=\"bottom\" icon=\"testIcon\" notifications=\"5\" label=\"label\" tooltip-text=\"Test tooltip\" target=\"_self\"><div>Test child content</div></ix-menu-item>");
 		}
 
 		[Fact]
@@ -55,5 +55,17 @@ namespace SiemensIXBlazor.Tests.Menu
 			Assert.Contains("target=\"_blank\"", cut.Markup);
 			Assert.Contains("rel=\"noopener\"", cut.Markup);
 		}
+
+		[Fact]
+		public void ExplicitSlotTakesPriorityAndTooltipCanBeDisabled()
+		{
+			var cut = Render<MenuItem>(p => p.Add(c => c.Bottom, true)
+				.Add(c => c.Slot, "custom").Add(c => c.DisableTooltip, true));
+			var element = cut.Find("ix-menu-item");
+			Assert.Equal("custom", element.GetAttribute("slot"));
+			Assert.Equal("true", element.GetAttribute("disable-tooltip"));
+			Assert.False(element.HasAttribute("bottom"));
+		}
+
 	}
 }

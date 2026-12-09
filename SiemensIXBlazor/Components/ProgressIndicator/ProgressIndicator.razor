@@ -15,11 +15,12 @@
 
 <ix-progress-indicator
     @attributes="UserAttributes" style="@Style" class="@Class" id="@Id" helper-text="@HelperText"
-    label="@Label" max="@Max" min="@Min" show-text-as-tooltip="@(ShowTextAsTooltip ? "true" : null)"
+    label="@Label" max="@(Max.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+    min="@(Min.ToString(System.Globalization.CultureInfo.InvariantCulture))" show-text-as-tooltip="@(ShowTextAsTooltip ? "true" : null)"
     size="@(EnumParser<ProgressIndicatorSize>.EnumToString(Size))"
     status="@(EnumParser<ProgressIndicatorStatus>.EnumToString(Status))"
     text-alignment="@(EnumParser<ProgressIndicatorTextAlignment>.EnumToString(TextAlignment))"
-    type="@(EnumParser<ProgressIndicatorType>.EnumToString(Type))" value="@Value">
+    type="@(EnumParser<ProgressIndicatorType>.EnumToString(Type))" value="@(Value.ToString(System.Globalization.CultureInfo.InvariantCulture))">
   @ChildContent
   @if (HelperTextContent != null)
   {

@@ -33,7 +33,9 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public string? Icon { get; set; }
         [Parameter]
-        public BlindVariant Variant { get; set; } = BlindVariant.filled;
+        public bool Outline { get; set; } = true;
+        [Parameter]
+        public BlindVariant Variant { get; set; } = BlindVariant.@base;
         [Parameter]
         public EventCallback<bool> CollapsedChangedEvent { get; set; }
 

@@ -13,6 +13,7 @@ namespace SiemensIXBlazor.Enums.Button
     {
         _12 = 12,
         _16 = 16,
+        _20 = 20,
         _24 = 24
     }
 }

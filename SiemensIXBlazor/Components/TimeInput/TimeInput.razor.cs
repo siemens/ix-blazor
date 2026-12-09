@@ -20,6 +20,11 @@ public partial class TimeInput
 {
     private BaseInterop? _interop;
 
+    [Parameter] public string? Locale { get; set; }
+    [Parameter] public string I18nAm { get; set; } = "AM";
+    [Parameter] public string I18nPm { get; set; } = "PM";
+    [Parameter] public string I18nCancel { get; set; } = "Cancel";
+
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
     [Parameter] public string? Name { get; set; }
     [Parameter] public string? Placeholder { get; set; }
@@ -56,6 +61,7 @@ public partial class TimeInput
     [Parameter] public RenderFragment? StartSlot { get; set; }
     [Parameter] public RenderFragment? EndSlot { get; set; }
     [Parameter] public EventCallback<string> ValueChangeEvent { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
     [Parameter] public EventCallback<TimeInputValidityState> ValidityStateChangeEvent { get; set; }
     [Parameter] public EventCallback<string> ChangeEvent { get; set; }
 
@@ -77,6 +83,7 @@ public partial class TimeInput
     {
         Value = ReadString(value);
         await ValueChangeEvent.InvokeAsync(Value);
+        await ValueChanged.InvokeAsync(Value);
         StateHasChanged();
     }
 

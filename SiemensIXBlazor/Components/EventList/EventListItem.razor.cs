@@ -42,7 +42,7 @@ namespace SiemensIXBlazor.Components
             {
                 _interop ??= new(JSRuntime);
 
-                await _interop.AddEventListener(this, Id, "itemClick", "ItemClicked");
+                await _interop.AddEventListener(this, Id, "itemClick", "ItemClicked", includeDetail: false);
             }
         }
 

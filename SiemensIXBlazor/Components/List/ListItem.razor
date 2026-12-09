@@ -1,0 +1,27 @@
+@* -----------------------------------------------------------------------
+// SPDX-FileCopyrightText: 2026 Siemens AG
+//
+// SPDX-License-Identifier: MIT
+//
+// This source code is licensed under the MIT license found in the
+// LICENSE file in the root directory of this source tree.
+//  -----------------------------------------------------------------------
+*@
+@namespace SiemensIXBlazor.Components
+@using Microsoft.AspNetCore.Components
+@inherits IXBaseComponent
+
+<ix-list-item @attributes="UserAttributes" id="@Id" class="@Class" style="@Style"
+              variant="@(EffectiveVariant.ToString())" label="@Label" description="@Description" icon="@Icon"
+              aria-label-icon="@AriaLabelIcon" aria-label-drag-gripper="@AriaLabelDragGripper"
+              aria-label-checkbox="@AriaLabelCheckbox" selected="@(Selected ? "true" : null)"
+              active="@BooleanAttribute(EffectiveActive)" disabled="@BooleanAttribute(EffectiveDisabled)"
+              checkbox="@BooleanAttribute(EffectiveCheckbox)" divider="@BooleanAttribute(EffectiveDivider)"
+              action-on-hover="@BooleanAttribute(EffectiveActionOnHover)"
+              action-slot-alignment="@(EffectiveAlignment.ToString())">
+    @ChildContent
+    @if (ActionContent is not null)
+    {
+        <div slot="action">@ActionContent</div>
+    }
+</ix-list-item>

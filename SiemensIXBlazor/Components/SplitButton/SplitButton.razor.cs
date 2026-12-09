@@ -47,6 +47,7 @@ public partial class SplitButton
 	public EventCallback<MouseEventArgs> ButtonClickedEvent { get; set; }
 
 	private BaseInterop? _interop;
+	private CloseBehavior? _lastCloseBehavior;
 
 	protected async override Task OnAfterRenderAsync(bool firstRender)
 	{
@@ -55,6 +56,14 @@ public partial class SplitButton
 			_interop = new(JSRuntime);
 
 			await _interop.AddEventListener(this, Id, "buttonClick", "ButtonClicked");
+		}
+		if (_lastCloseBehavior != CloseBehavior)
+		{
+			if (CloseBehavior is CloseBehavior.True or CloseBehavior.False)
+			{
+				await _interop!.SetElementProperty(Id, "closeBehavior", CloseBehavior == CloseBehavior.True);
+			}
+			_lastCloseBehavior = CloseBehavior;
 		}
 	}
 

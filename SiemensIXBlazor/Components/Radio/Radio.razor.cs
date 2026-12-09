@@ -9,6 +9,10 @@ namespace SiemensIXBlazor.Components.Radio
     {
         private BaseInterop? _interop;
 
+        [Parameter]
+        public RenderFragment? ChildContent { get; set; }
+        [Parameter]
+        public EventCallback<bool> CheckedChanged { get; set; }
         [Parameter, EditorRequired]
         public string Id { get; set; } = string.Empty;
 
@@ -47,7 +51,7 @@ namespace SiemensIXBlazor.Components.Radio
             if (firstRender)
             {
                 _interop ??= new(JSRuntime);
-                await _interop.AddEventListener(this, Id, "checkedChange", "CheckedChange");
+                await _interop.AddEventListener(this, Id, "checkedChange", "CheckedChange", true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
                 await _interop.AddEventListener(this, Id, "ixBlur", "IxBlur", includeDetail: false);
                 await _interop.AddEventListener(this, Id, "valueChange", "ValueChange");
             }
@@ -59,6 +63,7 @@ namespace SiemensIXBlazor.Components.Radio
             bool newChecked = checkedState.GetBoolean();
             Checked = newChecked;
             await CheckedChangeEvent.InvokeAsync(newChecked);
+            await CheckedChanged.InvokeAsync(newChecked);
             StateHasChanged();
         }
 

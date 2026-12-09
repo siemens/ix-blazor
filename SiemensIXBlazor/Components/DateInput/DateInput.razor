@@ -42,7 +42,11 @@
                aria-label-next-month-button="@AriaLabelNextMonthButton"
                suppress-submit-on-enter="@(SuppressSubmitOnEnter ? "true" : null)"
                text-alignment="@(EnumParser<InputTextAlignment>.EnumToString(TextAlignment))"
-               enable-top-layer="@(EnableTopLayer ? "true" : null)">
+               enable-top-layer="@(EnableTopLayer ? "true" : null)"
+               require-confirmation="@(RequireConfirmation ? "true" : null)"
+               i18n-confirm="@I18nConfirm"
+               i18n-cancel="@I18nCancel"
+               display-format="@DisplayFormat">
     @if (StartSlot != null)
     {
         <div slot="start">@StartSlot</div>

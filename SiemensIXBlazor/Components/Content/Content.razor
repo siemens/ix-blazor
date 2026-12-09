@@ -11,7 +11,11 @@
 @namespace SiemensIXBlazor.Components
 @inherits IXBaseComponent
 
-<ix-content style="@Style"
+<ix-content @attributes="UserAttributes" style="@Style"
             class="@Class">
+    @if (HeaderContent is not null)
+    {
+        <div slot="header">@HeaderContent</div>
+    }
     @ChildContent
 </ix-content>

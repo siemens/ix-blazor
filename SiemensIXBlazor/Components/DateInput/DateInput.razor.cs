@@ -20,6 +20,11 @@ public partial class DateInput
 {
     private BaseInterop? _interop;
 
+    [Parameter] public bool RequireConfirmation { get; set; }
+    [Parameter] public string I18nConfirm { get; set; } = "Confirm";
+    [Parameter] public string I18nCancel { get; set; } = "Cancel";
+    [Parameter] public string? DisplayFormat { get; set; }
+
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
     [Parameter] public string? Name { get; set; }
     [Parameter] public string? Placeholder { get; set; }
@@ -50,6 +55,7 @@ public partial class DateInput
     [Parameter] public RenderFragment? StartSlot { get; set; }
     [Parameter] public RenderFragment? EndSlot { get; set; }
     [Parameter] public EventCallback<string?> ValueChangeEvent { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public EventCallback<DateInputValidityState> ValidityStateChangeEvent { get; set; }
     [Parameter] public EventCallback<string?> ChangeEvent { get; set; }
 
@@ -71,6 +77,7 @@ public partial class DateInput
     {
         Value = ReadNullableString(value);
         await ValueChangeEvent.InvokeAsync(Value);
+        await ValueChanged.InvokeAsync(Value);
         StateHasChanged();
     }
 
@@ -105,4 +112,7 @@ public partial class DateInput
     {
         PropertyNameCaseInsensitive = true
     };
+    public Task ClearAsync() =>
+        _interop?.InvokeElementMethodAsync(Id, "clear")
+        ?? throw new InvalidOperationException("The date input has not rendered yet.");
 }

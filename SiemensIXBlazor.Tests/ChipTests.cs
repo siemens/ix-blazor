@@ -64,7 +64,7 @@ namespace SiemensIXBlazor.Tests
             });
 
             // Assert
-            cut.MarkupMatches("<ix-chip id=\"centeredChip\" aria-label-close-button=\"Close chip\" center-content='true' variant=\"primary\"></ix-chip>");
+            cut.MarkupMatches("<ix-chip id=\"centeredChip\" aria-label-close-button=\"Close chip\" center-content='true' variant=\"accent\"></ix-chip>");
         }
 
         [Fact]
@@ -78,7 +78,7 @@ namespace SiemensIXBlazor.Tests
             });
 
             // Assert
-            cut.MarkupMatches("<ix-chip id=\"notCenteredChip\" aria-label-close-button=\"Close chip\" variant=\"primary\"></ix-chip>");
+            cut.MarkupMatches("<ix-chip id=\"notCenteredChip\" aria-label-close-button=\"Close chip\" variant=\"accent\"></ix-chip>");
         }
 
         [Fact]
@@ -106,6 +106,29 @@ namespace SiemensIXBlazor.Tests
                 .Add(p => p.TooltipText, false));
 
             Assert.DoesNotContain("tooltip-text", cut.Markup);
+        }
+
+        [Fact]
+        public void RendersV6DefaultStatus()
+        {
+            var cut = Render<Chip>(p => p.Add(x => x.Id, "status-test"));
+            Assert.Equal("accent", cut.Find("ix-chip").GetAttribute("variant"));
+        }
+
+        [Theory]
+        [InlineData(SiemensIXBlazor.Enums.Chip.ChipVariant.danger, "danger")]
+        [InlineData(SiemensIXBlazor.Enums.Chip.ChipVariant.warning, "warning")]
+        [InlineData(SiemensIXBlazor.Enums.Chip.ChipVariant.caution, "caution")]
+        [InlineData(SiemensIXBlazor.Enums.Chip.ChipVariant.information, "information")]
+        [InlineData(SiemensIXBlazor.Enums.Chip.ChipVariant.accent, "accent")]
+        [InlineData(SiemensIXBlazor.Enums.Chip.ChipVariant.critical, "critical")]
+        [InlineData(SiemensIXBlazor.Enums.Chip.ChipVariant.success, "success")]
+        [InlineData(SiemensIXBlazor.Enums.Chip.ChipVariant.neutral, "neutral")]
+        [InlineData(SiemensIXBlazor.Enums.Chip.ChipVariant.custom, "custom")]
+        public void RendersV6Status(SiemensIXBlazor.Enums.Chip.ChipVariant value, string expected)
+        {
+            var cut = Render<Chip>(p => p.Add(x => x.Id, "status-test").Add(x => x.Variant, value));
+            Assert.Equal(expected, cut.Find("ix-chip").GetAttribute("variant"));
         }
     }
 }

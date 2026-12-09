@@ -19,6 +19,38 @@ namespace SiemensIXBlazor.Tests;
 public class SliderTests : TestContextBase
 {
     [Fact]
+    public async Task DisposalWaitsForPendingListenerAndRemovesIt()
+    {
+        var runtime = new Mock<IJSRuntime>();
+        var module = new Mock<IJSObjectReference>();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var disposed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var listener = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        runtime.Setup(js => js.InvokeAsync<IJSObjectReference>("import", It.IsAny<object[]?>())).ReturnsAsync(module.Object);
+        module.Setup(js => js.InvokeAsync<string?>("listenEvent", It.IsAny<object[]?>())).Returns(() =>
+        {
+            started.TrySetResult();
+            return new ValueTask<string?>(listener.Task);
+        });
+        Services.AddSingleton<IJSRuntime>(runtime.Object);
+        var cut = Render<Slider>(p => p.Add(c => c.Id, "slider-race"));
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var disposal = cut.InvokeAsync(async () =>
+        {
+            var pending = cut.Instance.DisposeAsync();
+            disposed.TrySetResult();
+            await pending;
+        });
+        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(disposal.IsCompleted);
+        listener.SetResult("listener");
+        await disposal.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Contains(module.Invocations, call => call.Method.Name == nameof(IJSObjectReference.InvokeAsync) &&
+            (string)call.Arguments[0] == "removeEventListener");
+        Assert.False(Renderer.UnhandledException.IsCompleted);
+    }
+
+    [Fact]
     public void Slider_RenderedWithCorrectAttributes()
     {
         // Arrange

@@ -76,7 +76,7 @@ test("toSerializable projects supported values and removes cycles", () => {
     name: "row",
     value: 42n,
     created: new Date("2026-01-02T03:04:05Z"),
-    callback() {},
+    callback() { },
     api: { shouldNotLeak: true },
     first: repeated,
     second: repeated,
@@ -156,7 +156,7 @@ test("cell renderer adapter validates renderer contracts", () => {
     /requires a renderer component/
   );
   assert.throws(
-    () => registerCellRenderer({}, "", class Renderer {}),
+    () => registerCellRenderer({}, "", class Renderer { }),
     /requires a renderer name/
   );
 
@@ -175,8 +175,8 @@ test("cell renderer adapter validates renderer contracts", () => {
 });
 
 test("registerCellRenderer adds a named component without mutating options", () => {
-  const existing = class ExistingRenderer {};
-  const renderer = class StatusRenderer {};
+  const existing = class ExistingRenderer { };
+  const renderer = class StatusRenderer { };
   const options = {
     rowData: [{ name: "Motor" }],
     components: { existing },
@@ -375,7 +375,7 @@ test("createAgGrid renders and destroys a real Community grid", async () => {
   host.style.width = "800px";
   host.style.height = "400px";
   document.body.append(host);
-  const dotNetReference = { async invokeMethodAsync() {} };
+  const dotNetReference = { async invokeMethodAsync() { } };
 
   const controller = await createAgGrid(
     host,
@@ -451,7 +451,7 @@ test("createAgGrid hosts an ICellRendererComp adapter", async () => {
       columnDefs: [{ field: "status", cellRenderer: StatusRenderer }],
       rowData: [{ status: "Normal" }, { status: "Warning" }],
     },
-    { async invokeMethodAsync() {} },
+    { async invokeMethodAsync() { } },
     { instanceId: "cell-renderer-grid", eventSubscriptions: [] }
   );
   await browser.happyDOM.whenAsyncComplete();
@@ -490,7 +490,7 @@ test("real Community API supports pagination, state, export, and projections", a
       paginationPageSize: 2,
       paginationPageSizeSelector: [2],
     },
-    { async invokeMethodAsync() {} },
+    { async invokeMethodAsync() { } },
     { instanceId: "community-api-grid", eventSubscriptions: [] }
   );
   await browser.happyDOM.whenAsyncComplete();
@@ -566,7 +566,7 @@ test("infinite datasource invokes the failure callback when .NET rejects", async
   );
   let failures = 0;
   const originalError = console.error;
-  console.error = () => {};
+  console.error = () => { };
   try {
     await datasource.getRows({
       startRow: 0,
@@ -590,7 +590,7 @@ test("createAgGrid rejects unsupported extension module protocols", async () => 
     () => createAgGrid(
       host,
       { columnDefs: [] },
-      { async invokeMethodAsync() {} },
+      { async invokeMethodAsync() { } },
       { javaScriptModule: "data:text/javascript,export default {}" }
     ),
     /Unsupported AG Grid extension module protocol/

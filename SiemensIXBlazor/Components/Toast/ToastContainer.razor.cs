@@ -28,32 +28,56 @@ namespace SiemensIXBlazor.Components
         private Lazy<Task<IJSObjectReference>>? _moduleTask;
         private DotNetObjectReference<ToastContainer>? _dotNetReference;
         private readonly Dictionary<string, ToastResult> _toastResults = [];
+        private readonly Dictionary<string, JsonElement?> _earlyCloseResults = [];
+        private int _pendingShows;
+        private bool _disposed;
 
         public async Task<ToastResult> ShowToast(ToastConfig config)
         {
             ArgumentNullException.ThrowIfNull(config);
+            ObjectDisposedException.ThrowIf(_disposed, this);
 
             var module = await GetModule();
+            ObjectDisposedException.ThrowIf(_disposed, this);
             _dotNetReference ??= DotNetObjectReference.Create(this);
 
-            var handle = await module.InvokeAsync<string>(
-                "showToast",
-                _dotNetReference,
-                Id,
-                JsonConvert.SerializeObject(config));
+            _pendingShows++;
+            try
+            {
+                var handle = await module.InvokeAsync<string>(
+                    "showToast",
+                    _dotNetReference,
+                    Id,
+                    JsonConvert.SerializeObject(config));
 
-            var result = new ToastResult(module, handle);
-            _toastResults[handle] = result;
-            return result;
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                var result = new ToastResult(module, handle);
+                if (_earlyCloseResults.Remove(handle, out var closedValue))
+                    result.NotifyClosed(closedValue);
+                else
+                    _toastResults[handle] = result;
+                return result;
+            }
+            finally
+            {
+                if (--_pendingShows == 0)
+                {
+                    _earlyCloseResults.Clear();
+                }
+            }
         }
 
         [JSInvokable]
         public Task ToastClosed(string handle, JsonElement? value)
         {
-            if (_toastResults.Remove(handle, out var result))
+            if (_disposed)
             {
-                result.NotifyClosed(value);
+                return Task.CompletedTask;
             }
+            if (_toastResults.Remove(handle, out var result))
+                result.NotifyClosed(value);
+            else if (_pendingShows > 0)
+                _earlyCloseResults.TryAdd(handle, value?.Clone());
 
             return Task.CompletedTask;
         }
@@ -68,6 +92,11 @@ namespace SiemensIXBlazor.Components
 
         public override async ValueTask DisposeAsync()
         {
+            if (_disposed)
+            {
+                return;
+            }
+            _disposed = true;
             try
             {
                 if (_moduleTask is not null && _moduleTask.IsValueCreated)
@@ -82,7 +111,12 @@ namespace SiemensIXBlazor.Components
             }
             finally
             {
+                foreach (var result in _toastResults.Values)
+                {
+                    result.Cancel();
+                }
                 _toastResults.Clear();
+                _earlyCloseResults.Clear();
                 _dotNetReference?.Dispose();
                 _dotNetReference = null;
             }

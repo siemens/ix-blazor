@@ -32,11 +32,14 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public string AriaLabelPreviousButton { get; set; } = "Show previous breadcrumb items";
         [Parameter]
-        public BreadcrumbClick[] NextItems { get; set; } = Array.Empty<BreadcrumbClick>();
+        public string AriaLabelNextButton { get; set; } = "Show next breadcrumb items";
+        [Parameter]
+        public BreadcrumbClick[]? NextItems { get; set; }
         [Parameter]
         public int VisibleItemCount { get; set; } = 9;
 
         private BaseInterop? _interop;
+        private BreadcrumbClick[]? _lastNextItems;
 
         protected async override Task OnAfterRenderAsync(bool firstRender)
         {
@@ -44,22 +47,25 @@ namespace SiemensIXBlazor.Components
             {
                 _interop ??= new(JSRuntime);
 
-                await _interop.AddEventListener(this, Id, "itemClick", "BreadcrumbItemClicked");
-                await _interop.AddEventListener(this, Id, "nextClick", "BreadcrumbNextItemClicked");
-
-                if (NextItems != null && NextItems.Length > 0)
-                {
-                    await _interop.SetElementProperty(Id, "nextItems", NextItems);
-                }
+                await _interop.AddEventListener(this, Id, "itemClick", nameof(BreadcrumbItemClicked), true, new NativeEventOptions { HostOnly = true });
+                await _interop.AddEventListener(this, Id, "nextClick", nameof(BreadcrumbNextItemClicked), true, new NativeEventOptions { HostOnly = true });
             }
-        }
 
-        protected override async Task OnParametersSetAsync()
-        {
-            if (_interop != null && NextItems != null)
+            var nextItems = NextItems?.Select(item => new BreadcrumbClick
             {
-                await _interop.SetElementProperty(Id, "nextItems", NextItems);
-            }
+                BreadcrumbKey = item.BreadcrumbKey,
+                Label = item.Label
+            }).ToArray();
+            if (nextItems is null && _lastNextItems is null)
+                return;
+
+            if (nextItems is not null && _lastNextItems is not null &&
+                nextItems.Select(item => (item.BreadcrumbKey, item.Label))
+                    .SequenceEqual(_lastNextItems.Select(item => (item.BreadcrumbKey, item.Label))))
+                return;
+
+            await _interop!.SetElementProperty(Id, "nextItems", nextItems ?? Array.Empty<BreadcrumbClick>());
+            _lastNextItems = nextItems;
         }
 
         [JSInvokable]

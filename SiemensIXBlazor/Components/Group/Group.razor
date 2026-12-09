@@ -16,6 +16,8 @@
 <ix-group 
           @attributes="UserAttributes"
           header="@Header"
+          aria-label-expand="@AriaLabelExpand"
+          aria-label-select="@AriaLabelSelect"
           style="@Style"
           class="@Class"
           sub-header="@SubHeader"
@@ -31,7 +33,9 @@
     }
     @if (DropdownContent is not null)
     {
-        @DropdownContent
+        <CascadingValue Name="IXGroupDropdownSlot" TValue="string" Value="@("dropdown")">
+            @DropdownContent
+        </CascadingValue>
     }
     @ChildContent
     @if (FooterContent is not null)

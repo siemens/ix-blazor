@@ -11,14 +11,14 @@ namespace SiemensIXBlazor.Enums
 {
     public enum CardVariant
     {
-        alarm,
+        @base,
+        danger,
+        warning,
+        caution,
+        information,
+        accent,
         critical,
-        info,
-        neutral,
-        outline,
-        filled,
-        primary,
         success,
-        warning
+        neutral
     }
 }

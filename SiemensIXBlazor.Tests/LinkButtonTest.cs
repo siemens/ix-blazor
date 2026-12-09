@@ -27,6 +27,26 @@ public class LinkButtonTest : TestContextBase
             .Add(p => p.Url, "https://example.com"));
 
         // Assert
-        cut.MarkupMatches("<ix-link-button url=\"https://example.com\" disabled=\"true\" target=\"_blank\">Test content</ix-link-button>");
+        cut.MarkupMatches("<ix-link-button url=\"https://example.com\" disabled=\"true\" target=\"_blank\" icon=\"none\" icon-position=\"start\">Test content</ix-link-button>");
+    }
+    [Theory]
+    [InlineData(LinkButtonIcon.None, "none")]
+    [InlineData(LinkButtonIcon.Internal, "internal")]
+    [InlineData(LinkButtonIcon.External, "external")]
+    [InlineData(LinkButtonIcon.File, "file")]
+    [InlineData(LinkButtonIcon.Action, "action")]
+    public void RendersIcons(LinkButtonIcon icon, string expected)
+    {
+        var cut = Render<LinkButton>(p => p.Add(x => x.Icon, icon));
+        Assert.Equal(expected, cut.Find("ix-link-button").GetAttribute("icon"));
+    }
+
+    [Theory]
+    [InlineData(LinkButtonIconPosition.Start, "start")]
+    [InlineData(LinkButtonIconPosition.End, "end")]
+    public void RendersIconPositions(LinkButtonIconPosition position, string expected)
+    {
+        var cut = Render<LinkButton>(p => p.Add(x => x.IconPosition, position));
+        Assert.Equal(expected, cut.Find("ix-link-button").GetAttribute("icon-position"));
     }
 }

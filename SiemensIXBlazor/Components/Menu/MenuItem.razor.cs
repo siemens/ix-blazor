@@ -35,6 +35,8 @@ namespace SiemensIXBlazor.Components.Menu
     [Parameter]
     public string? TooltipText { get; set; }
     [Parameter]
+    public bool DisableTooltip { get; set; }
+    [Parameter]
     public string? Href { get; set; }
     [Parameter]
     public MenuItemTarget Target { get; set; } = MenuItemTarget._self;

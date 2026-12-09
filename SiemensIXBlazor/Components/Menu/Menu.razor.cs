@@ -72,11 +72,11 @@ namespace SiemensIXBlazor.Components.Menu
 					"import", "./_content/Siemens.IX.Blazor/js/siemens-ix/interops/menuInterop.js").AsTask());
 				_interop = new(JSRuntime);
 
-				await _interop.AddEventListener(this, Id, "expandChange", "ExpandChanged");
+				await _interop.AddEventListener(this, Id, "expandChange", "ExpandChanged", true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
 				await _interop.AddEventListener(this, Id, "mapExpandChange", "MapExpandChanged");
-                await _interop.AddEventListener(this, Id, "openAppSwitch", "OpenAppSwitch", includeDetail: false);
-                await _interop.AddEventListener(this, Id, "openAbout", "OpenAbout", includeDetail: false);
-                await _interop.AddEventListener(this, Id, "openSettings", "OpenSettings", includeDetail: false);
+                await _interop.AddEventListener(this, Id, "openAppSwitch", "OpenAppSwitch", false, new NativeEventOptions { HostOnly = true });
+                await _interop.AddEventListener(this, Id, "openAbout", "OpenAbout", false, new NativeEventOptions { HostOnly = true });
+                await _interop.AddEventListener(this, Id, "openSettings", "OpenSettings", false, new NativeEventOptions { HostOnly = true });
             }
 		}
 
@@ -133,6 +133,7 @@ namespace SiemensIXBlazor.Components.Menu
         {
 			var module = await (_moduleTask ?? throw new InvalidOperationException("Menu has not rendered yet.")).Value;
 			RegisterDisposable(module);
+			DisposalToken.ThrowIfCancellationRequested();
 			return module;
         }
     }

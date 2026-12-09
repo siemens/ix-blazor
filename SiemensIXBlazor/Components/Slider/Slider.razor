@@ -16,7 +16,7 @@
            id="@Id"
            class="@Class" 
            style="@Style" 
-           value="@Value"
+           value="@(Value.ToString(System.Globalization.CultureInfo.InvariantCulture))"
            disabled="@(Disabled ? "true" : null)"
            helper-text="@HelperText"
            label="@Label"
@@ -25,11 +25,11 @@
            warning-text="@WarningText"
            valid-text="@ValidText"
            show-text-as-tooltip="@(ShowTextAsTooltip ? "true" : null)"
-           max="@Max"
-           min="@Min"
-           step="@Step"
+           max="@(Max.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+           min="@(Min.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+           step="@(Step.ToString(System.Globalization.CultureInfo.InvariantCulture))"
            trace="@(Trace ? "true" : null)"
-           trace-reference="@TraceReference">
+           trace-reference="@(TraceReference.ToString(System.Globalization.CultureInfo.InvariantCulture))">
     @if (LabelStart is not null)
     {
         <div slot="label-start">

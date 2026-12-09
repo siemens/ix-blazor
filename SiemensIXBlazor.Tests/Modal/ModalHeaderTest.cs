@@ -8,6 +8,10 @@
 //  -----------------------------------------------------------------------
 
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Microsoft.JSInterop.Infrastructure;
+using Moq;
 using SiemensIXBlazor.Components.Modal;
 using SiemensIXBlazor.Tests;
 using Xunit;
@@ -16,6 +20,35 @@ namespace SiemensIXBlazor.Tests.Modal;
 
 public class ModalHeaderTest : TestContextBase
 {
+    [Fact]
+    public async Task DisposalWaitsForPendingCloseListener()
+    {
+        var runtime = new Mock<IJSRuntime>();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var disposed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = new TaskCompletionSource<IJSVoidResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        runtime.Setup(js => js.InvokeAsync<IJSVoidResult>("siemensIXInterop.modalHeader.attach", It.IsAny<object[]?>())).Returns(() =>
+        {
+            started.TrySetResult();
+            return new ValueTask<IJSVoidResult>(pending.Task);
+        });
+        Services.AddSingleton<IJSRuntime>(runtime.Object);
+        var cut = Render<ModalHeader>();
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var disposal = cut.InvokeAsync(async () =>
+        {
+            var result = cut.Instance.DisposeAsync();
+            disposed.TrySetResult();
+            await result;
+        });
+        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        pending.SetResult(default!);
+        await disposal.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Contains(runtime.Invocations, call => call.Method.Name == nameof(IJSRuntime.InvokeAsync) &&
+            (string)call.Arguments[0] == "siemensIXInterop.modalHeader.detach");
+        Assert.False(Renderer.UnhandledException.IsCompleted);
+    }
+
     [Fact]
     public void ModalHeader_ShouldRenderOfficialProperties()
     {

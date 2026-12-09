@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 ## Siemens IX for Blazor
 
+Siemens.IX.Blazor uses the same major version number as Siemens iX. Version 6.0.0 uses Siemens iX 6.1.0. If you are upgrading from 1.0.0, see [Breaking Changes in 6.0.0](BREAKING_CHANGES/6.0.0.md) for API, theme and behavior changes.
+
 ## Installation
 
 Install the `Siemens.IX.Blazor` package from [NuGet](https://www.nuget.org/packages/Siemens.IX.Blazor).
@@ -22,7 +24,7 @@ dotnet add package Siemens.IX.Blazor
 NuGet\Install-Package Siemens.IX.Blazor
 ```
 
-Add the required stylesheet and JavaScript bundle to `index.html`.
+Add the required stylesheet and JavaScript bundle to the host document (`index.html` for Blazor WebAssembly or `App.razor` for a Blazor Web App).
 
 ```html
 <html lang="en">
@@ -43,6 +45,12 @@ Add the required stylesheet and JavaScript bundle to `index.html`.
 </html>
 ```
 
+The default stylesheet no longer includes all legacy global styles from iX 5. Add the optional stylesheet after it if your application uses native form-control styles, a global reset or legacy input-group utilities:
+
+```html
+<link rel="stylesheet" href="_content/Siemens.IX.Blazor/css/siemens-ix/siemens-ix-legacy.css" />
+```
+
 > [!CAUTION]
 > When using this library with a Blazor Web App, set the render mode to `InteractiveServer`.
 > Learn more about [ASP.NET Core Blazor render modes](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes?view=aspnetcore-10.0).
@@ -56,11 +64,11 @@ Add the `Theme` component to any page where the theme can be changed.
 ```razor
 <Theme @ref="themeProvider"></Theme>
 
-<Button ClickEvent="SetClassicTheme">Set Classic Theme</Button>
+<Button ClickEvent="SetCommunityTheme">Set Community Theme</Button>
 <Button ClickEvent="ToggleTheme">Toggle Theme</Button>
 ```
 
-Then use this methods to change theme.
+Use these methods to change the theme.
 
 ```csharp
 public partial class Index
@@ -70,7 +78,7 @@ public partial class Index
     {
         if(firstRender)
         {
-            await themeProvider.SetTheme("classic");
+            await themeProvider.SetTheme("community");
         }
 
     }
@@ -80,14 +88,16 @@ public partial class Index
         await themeProvider.ToggleTheme();
     }
 
-    private async Task SetClassicTheme()
+    private async Task SetCommunityTheme()
     {
-        await themeProvider.SetTheme("classic");
+        await themeProvider.SetTheme("community");
     }
 }
 ```
 
-In iX v5, configure the theme and `Application.ColorSchema` (`Light`, `Dark`, or `System`) separately. Use a theme such as `classic` instead of the legacy `theme-classic-light` or `theme-classic-dark` values.
+In iX v6, set the theme and `Application.ColorSchema` (`Light`, `Dark` or `System`) separately. The built-in theme is `community`. The `classic` identifier is no longer supported.
+
+Call `Theme.SetColorSchema(ColorSchema.Light)`, `Theme.SetColorSchema(ColorSchema.Dark)` or `Theme.SetColorSchema(ColorSchema.System)` to choose a color schema. Call `Theme.SetTheme(theme, colorSchema)` to set both values. `ToggleSystemTheme(true)` follows the operating-system preference. Passing `false` keeps the current resolved mode.
 
 ### Supported Components
 
@@ -110,6 +120,7 @@ In iX v5, configure the theme and `Application.ColorSchema` (`Light`, `Dark`, or
 - [Chat](#chat) **(since 1.0.0)**
 - [Push Card](#push-card) **(since v0.3.3)**
 - [Action Card](#action-card) **(since v0.3.3)**
+- [Icon](#icon) **(since 6.0.0)**
 - [Icon Button](#icon-button)
 - [Category Filter](#category-filter)
 - [ECharts](#echarts) **(since v0.3.2)**
@@ -130,6 +141,7 @@ In iX v5, configure the theme and `Application.ColorSchema` (`Light`, `Dark`, or
 - [Dropdown](#dropdown)
 - [Dropdown Header](#dropdown-header)
 - [Empty State](#empty-state) **(since v0.3.3)**
+- [Info Page](#info-page) **(since 6.0.0)**
 - [Event List](#event-list)
 - [Expanding Search](#expanding-search)
 - [Flip](#flip)
@@ -147,6 +159,7 @@ In iX v5, configure the theme and `Application.ColorSchema` (`Light`, `Dark`, or
 - [Layout Grid](#layout-grid) **(since v0.4.0)**
 - [Layout Auto](#layout-auto)
 - [Link Button](#link-button) **(since v0.4.0)**
+- [List](#list) **(since 6.0.0)**
 - [Message Bar](#message-bar)
 - [Modal](#modal)
 - [Popover](#popover)
@@ -177,10 +190,10 @@ In iX v5, configure the theme and `Application.ColorSchema` (`Light`, `Dark`, or
 ## Application
 
 ```razor
-<Application Id="application" @ref="_app" Theme="classic" ColorSchema="System">
+<Application Id="application" @ref="_app" Theme="community" ColorSchema="System">
     <ApplicationHeader Id="application-header" Name="My Application">
         <Logo>
-            <placeholder-logo></placeholder-logo>
+            <span>My Application</span>
         </Logo>
         <Button Variant="tertiary">Header action</Button>
         <Avatar slot="ix-application-header-avatar"
@@ -194,12 +207,9 @@ In iX v5, configure the theme and `Application.ColorSchema` (`Light`, `Dark`, or
     </Menu>
 
     <Content>
-        <ContentHeader
-            Id="application-content-header"
-            slot="header"
-            HeaderTitle="My Content Page"
-        >
-        </ContentHeader>
+        <HeaderContent>
+            <ContentHeader Id="application-content-header" HeaderTitle="My Content Page" />
+        </HeaderContent>
     </Content>
 </Application>
 ```
@@ -234,12 +244,14 @@ protected override async Task OnAfterRenderAsync(bool firstRender)
 }
 ```
 
+Application skip links are enabled by default. Set `SkipLinkMainTarget` to a selector or native element reference if you need a different main target. Use `I18nSkipToMain` and `I18nSkipToFooter` to localize the link labels.
+
 ## Application Header
 
 ```razor
 <ApplicationHeader Id="application-header" Name="My Application">
     <Logo>
-        <placeholder-logo></placeholder-logo>
+        <span>My Application</span>
     </Logo>
 </ApplicationHeader>
 ```
@@ -248,7 +260,7 @@ protected override async Task OnAfterRenderAsync(bool firstRender)
 
 ```razor
 <BasicNavigation ApplicationName="Application name">
-  <placeholder-logo slot="logo"></placeholder-logo>
+  <span slot="logo">Application name</span>
   <Menu Id="nav-menu-1">
     <MenuItem>Item 1</MenuItem>
     <MenuItem>Item 2</MenuItem>
@@ -273,7 +285,7 @@ protected override async Task OnAfterRenderAsync(bool firstRender)
     <MenuItem Icon="user" Label="Users" Href="/users" />
     <MenuItem Icon="lock" Label="Permissions" Href="/permissions" />
   </MenuCategory>
-  <MenuItem Slot="bottom" Icon="info" Label="Help" Href="/help" />
+  <MenuItem Bottom="true" Icon="info" Label="Help" Href="/help" />
 </Menu>
 ```
 
@@ -303,11 +315,13 @@ protected override async Task OnAfterRenderAsync(bool firstRender)
 </Menu>
 ```
 
+`MenuItem` and `MenuCategory` support `DisableTooltip`. Set `Bottom="true"` to place a MenuItem in the native bottom slot. An explicit `Slot` takes precedence in the rendered markup. Native `Home` behavior may override placement. Do not combine `Home` with `Bottom` or a conflicting slot.
+
 ## About and Legal
 
 ```razor
 <BasicNavigation>
-  <placeholder-logo slot="logo"></placeholder-logo>
+  <span slot="logo">Application</span>
   <Menu Id="nav-menu-1">
     <MenuAbout Id="about" SuppressLegacyTabs="true">
       <Tabs Id="about-tabs" ActiveTabKey="legal">
@@ -332,7 +346,7 @@ await menu.ToggleAboutAsync(true);
 
 ```razor
 <BasicNavigation>
-  <placeholder-logo slot="logo"></placeholder-logo>
+  <span slot="logo">Application</span>
   <Menu Id="nav-menu-1">
     <MenuSettings Id="settings" SuppressLegacyTabs="true">
       <Tabs Id="settings-tabs" ActiveTabKey="general">
@@ -357,7 +371,7 @@ await menu.ToggleSettingsAsync(true);
 
 ```razor
 <BasicNavigation>
-  <placeholder-logo slot="logo"></placeholder-logo>
+  <span slot="logo">Application</span>
   <Menu Id="nav-menu-1">
     <MenuAbout Id="about" SuppressLegacyTabs="true">
       <Tabs Id="about-tabs" ActiveTabKey="news">
@@ -542,7 +556,7 @@ The module receives `createCellRendererComponent` and `registerCellRenderer` hel
 
 ```razor
 <Blind
-    Id="blind1"
+    Id="blind1" Outline="false"
     CollapsedChangedEvent="(value) => BlindEventHandler(value)">
     <CustomHeader>
         <span>Custom header</span>
@@ -561,9 +575,10 @@ The module receives `createCellRendererComponent` and `registerCellRenderer` hel
 ```razor
 <Breadcrumb Id="breadcrumb-1"
             Class="editor-breadcrumb"
+            AriaLabelNextButton="Show more breadcrumb items"
             ItemClicked="(item) => ClickedOnBreadcrumb(item)">
     <BreadcrumbItem BreadcrumbKey="item-1" Label="Item 1"></BreadcrumbItem>
-    <BreadcrumbItem BreadcrumbKey="item-2" Label="Item 2"></BreadcrumbItem>
+    <BreadcrumbItem BreadcrumbKey="item-2">Item 2</BreadcrumbItem>
 </Breadcrumb>
 ```
 
@@ -577,7 +592,7 @@ The module receives `createCellRendererComponent` and `registerCellRenderer` hel
 ## Card
 
 ```razor
-<Card Variant="CardVariant.info" Selected="true">
+<Card Variant="CardVariant.information" Selected="true" Clickable="true">
     <CardTitle>
         <ChildContent>Components</ChildContent>
         <TitleActions>
@@ -585,7 +600,7 @@ The module receives `createCellRendererComponent` and `registerCellRenderer` hel
         </TitleActions>
     </CardTitle>
     <CardContent>Card content.</CardContent>
-    <CardAccordion Variant="CardAccordionVariant.info">
+    <CardAccordion>
         <p>Expandable card content.</p>
     </CardAccordion>
 </Card>
@@ -606,17 +621,17 @@ The module receives `createCellRendererComponent` and `registerCellRenderer` hel
               Notification="3"
               Heading="Heading content"
               SubHeading="Subheading"
-              Variant="PushCardVariant.outline"></PushCard>
+              Variant="@(PushCardVariant.@base)" Clickable="true"></PushCard>
     <PushCard Icon="bulb"
               Notification="1"
               Heading="Heading content"
               SubHeading="Subheading"
-              Variant="PushCardVariant.warning"></PushCard>
+              Variant="PushCardVariant.caution" Clickable="true"></PushCard>
     <PushCard Icon="rocket"
               Notification="3"
               Heading="Heading content"
               SubHeading="Subheading"
-              Variant="PushCardVariant.success"></PushCard>
+              Variant="PushCardVariant.success" Clickable="true"></PushCard>
 </CardList>
 ```
 
@@ -625,7 +640,7 @@ Card List click callbacks receive `CardListClickEventArgs`.
 ## Badge
 
 ```razor
-<Badge Type="BadgeType.Label" Label="New" Variant="BadgeVariant.Info" Icon="info" />
+<Badge Type="BadgeType.Label" Label="New" Variant="BadgeVariant.Information" Icon="info" />
 <Badge Type="BadgeType.Dot" Variant="BadgeVariant.Success" TooltipText="Ready" />
 <Badge Type="BadgeType.Counter" Label="3" Border="true">
     <Button Variant="ButtonVariant.secondary">Notifications</Button>
@@ -672,7 +687,7 @@ Chat supports named content slots and typed attachment/input events.
         Notification="3"
         Heading="Heading content"
         SubHeading="Subheading"
-        Variant="PushCardVariant.outline">
+        Variant="@(PushCardVariant.@base)" Clickable="true">
     <TitleAction>Action</TitleAction>
     <ChildContent><p>Expandable content.</p></ChildContent>
 </PushCard>
@@ -685,15 +700,26 @@ Chat supports named content slots and typed attachment/input events.
       Icon="refresh"
       Heading="Scan for new devices"
       SubHeading="Secondary text"
-      Variant="ActionCardVariant.filled">
+      Variant="@(ActionCardVariant.@base)" Outline="false">
     <span>Additional non-interactive content</span>
 </ActionCard>
 ```
 
+## Icon
+
+```razor
+@using SiemensIXBlazor.Enums.Icon
+
+<Icon Name="info" Size="IconSize.Size24" Color="--si-sys-color-text-information" aria-label="Information" />
+<Icon Name="star" LazyLoading="true" aria-hidden="true" />
+```
+
+`IconSize` supports sizes 12, 16, 20, 24, 32 and 48. The default is 20. Pass a full CSS custom-property name to `Color`. The component uses the icons registered with iX.
+
 ## Icon Button
 
 ```razor
-<IconButton Icon="info" Variant="ButtonVariant.subtle_primary" />
+<IconButton Icon="info" Variant="ButtonVariant.subtle_primary" Size="IconButtonSize._20" aria-label="Information" />
 ```
 
 ## Category Filter
@@ -834,15 +860,8 @@ await chart1!.InitialChart(dynamicObject);
 ## Checkbox
 
 ```razor
-<div style="margin-bottom: 1rem">
-  <input type="checkbox" id="checkbox_01" />
-  <label for="checkbox_01">Simple checkbox</label>
-</div>
-
-<div>
-  <input type="checkbox" id="checkbox_02" disabled />
-  <label for="checkbox_02">Disabled checkbox</label>
-</div>
+<Checkbox Id="checkbox-1" Label="Simple checkbox" />
+<Checkbox Id="checkbox-2" Disabled="true">Disabled checkbox</Checkbox>
 ```
 
 ## Chip
@@ -877,11 +896,12 @@ await chart1!.InitialChart(dynamicObject);
 
 ```razor
 <Content>
-    <ContentHeader Id="myheader" slot="header" HeaderTitle="My Content Page" />
-    Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et
-    accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr,
-    sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren,
-    no sea takimata sanctus est Lorem ipsum dolor sit amet.
+    <HeaderContent>
+        <ContentHeader Id="myheader" HeaderTitle="My Content Page" />
+    </HeaderContent>
+    <ChildContent>
+        <p>Page content</p>
+    </ChildContent>
 </Content>
 ```
 
@@ -889,20 +909,29 @@ await chart1!.InitialChart(dynamicObject);
 
 ```razor
 <ContentHeader Id="content-header-1" HasBackButton="true"
+            TextOverflow="ContentHeaderTextOverflow.ellipsis"
             HeaderTitle="Content title"
             HeaderSubTitle="Subtitle"
             BackButtonClickedEvent="ContentHeaderBackButtonClicked">
     <HeaderContent>
         <span>Draft</span>
     </HeaderContent>
-    <Button>Save</Button>
+    <SecondaryActionsContent>
+        <IconButton Icon="add" aria-label="Add" />
+    </SecondaryActionsContent>
+    <ChildContent><Button>Save</Button></ChildContent>
 </ContentHeader>
 ```
+
+ContentHeader wraps titles by default. Set `TextOverflow` to `ContentHeaderTextOverflow.ellipsis` to retain single-line truncation. Place `Button` and `IconButton` wrappers directly in `SecondaryActionsContent` for native overflow handling.
 
 ## Date Dropdown
 
 ```razor
-<DateDropdown Id="datedropdown1" DateRangeId="last-7" Format="MM/dd/yyyy" DateRangeOptions="_dateRangeOptions" DateRangeChangeEvent="Callback"></DateDropdown>
+<DateDropdown Id="datedropdown1" DateRangeId="last-7"
+              Format="MM/dd/yyyy" DisplayFormat="dd LLL yyyy"
+              DateRangeOptions="_dateRangeOptions"
+              RequireConfirmation="true" DateSelectEvent="Callback" />
 ```
 
 ```csharp
@@ -927,18 +956,24 @@ await chart1!.InitialChart(dynamicObject);
 private void Callback(DateDropdownResponse selectedDateDropdown)
 {
     Console.WriteLine(selectedDateDropdown.Id);
+    Console.WriteLine(selectedDateDropdown.IsoFrom);
+    Console.WriteLine(selectedDateDropdown.IsoTo);
 }
 ```
+
+Use `DateSelectEvent` for an applied range and `DateRangeChangeEvent` for intermediate changes, including incomplete ranges and restored values after cancellation.
 
 ## Date Picker
 
 ```razor
-<DatePicker From="2023/02/01"
-            To="2023/02/15"
-            Id="timepicker1"
-            DateChangeEvent="(date) => DateChangeEventTest(date)">
-</DatePicker>
+<DatePicker From="2026/02/01"
+            To="2026/02/15"
+            Id="date-picker"
+            RequireConfirmation="true"
+            DateSelectEvent="OnDateSelected" />
 ```
+
+Use `DateChangeEvent` for intermediate selection changes, `DateSelectEvent` for the applied value and `DateCancelEvent` for cancellation through the Cancel button. `DateRangeChangeEvent` is deprecated on DatePicker.
 
 ## Date Input
 
@@ -948,6 +983,7 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
            Value="2026/01/15"
            MinDate="2026/01/01"
            MaxDate="2026/12/31"
+           RequireConfirmation="true"
            ValueChangeEvent="OnDateChanged"
            ValidityStateChangeEvent="OnDateValidityChanged">
     <StartSlot>
@@ -956,7 +992,7 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 </DateInput>
 ```
 
-`DateInput` exposes the official date-input properties, `start` and `end` slots, and typed value, `ixChange`, and validity-state callbacks.
+`DateInput` exposes the official date-input properties, `start` and `end` slots and typed value, change and validity-state callbacks. `ClearAsync()` can be called through a component reference after rendering. Use `ValidityStateChangeEvent` for date input validity. `@bind-Value` is also supported.
 
 ## Date Time Input
 
@@ -965,6 +1001,7 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
                Label="Date and time"
                Format="yyyy/LL/dd HH:mm:ss"
                Value="2026/01/15 09:30:00"
+               RequireConfirmation="true"
                ValueChangeEvent="OnDateTimeChanged" />
 ```
 
@@ -982,14 +1019,14 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 ## Date Time Picker
 
 ```razor
-<DateTimePicker
-        DateChangeEvent="(date) => DateChangeEventTest(date)"
-        From="2023/02/01"
-        To="2023/02/15"
-        Id="datetimepicker1"
-        TimeChangeEvent="(date) => DateChangeEventTest(date)">
-</DateTimePicker>
+<DateTimePicker Id="datetimepicker1"
+                From="2026/02/01"
+                To="2026/02/15"
+                RequireConfirmation="true"
+                DateSelectEvent="OnDateTimeSelected" />
 ```
+
+The select callback receives a `DateTimePickerResponse`. Use its optional `IsoFrom`, `IsoTo` and `IsoTime` fields for locale-independent values. `DateChangeEvent` and `TimeChangeEvent` report intermediate changes.
 
 ## Divider
 
@@ -1000,7 +1037,8 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 ## Dropdown Button
 
 ```razor
-<DropdownButton Label="Dropdown" Variant="ButtonVariant.primary" Icon="checkboxes">
+<DropdownButton Label="Dropdown" Variant="ButtonVariant.primary" Icon="checkboxes"
+                NavigationMode="DropdownNavigationMode.roving_tabindex">
     <DropdownItem Label="Item 1" Checked="true"></DropdownItem>
     <DropdownItem Label="Item 2"></DropdownItem>
     <DropdownItem Label="Item 3" Disabled="true"></DropdownItem>
@@ -1021,6 +1059,8 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
     private object TriggerId { get; } = "triggerId";
 }
 ```
+
+Set `NavigationMode` to control keyboard navigation. Provide an anchor by selector or element reference, or use `DropdownAnchorPosition` for coordinate-based placement. Call `ShowAtAsync(x, y)` through a component reference to open at those coordinates after rendering.
 
 ## Dropdown Header
 
@@ -1043,21 +1083,40 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 <EmptyState
   Id="empty-state-example"
   Header="No elements available"
-  SubHeader="Create an element first"
+  Description="Create an element first"
   Icon="add"
   Action="Create element"
 ></EmptyState>
 ```
 
+## Info Page
+
+```razor
+<InfoPage TitleText="Connection unavailable"
+          Description="Check your network connection">
+    <ActionsContent>
+        <Button ClickEvent="RetryConnection">Retry</Button>
+    </ActionsContent>
+</InfoPage>
+```
+
+Use `ImageContent` to supply an illustration and `ActionsContent` for actions. Omitting `Icon` and `IconColor` preserves the native defaults.
+
 ## Event List
 
 ```razor
 <EventList Animated="true" Compact="true" Chevron="true" ItemHeight="@("L")">
-    <EventListItem Id="event-list-item-1" ItemColor="color-success" Selected="true">Item 1</EventListItem>
-    <EventListItem Id="event-list-item-2" ItemColor="color-warning" Chevron="true">Item 2</EventListItem>
+    <EventListItem Id="event-list-item-1"
+                   ItemColor="--si-sys-color-background-success"
+                   Selected="true">Item 1</EventListItem>
+    <EventListItem Id="event-list-item-2"
+                   ItemColor="--si-sys-color-background-caution"
+                   Chevron="true">Item 2</EventListItem>
     <EventListItem Id="event-list-item-3" Disabled="true">Item 3</EventListItem>
 </EventList>
 ```
+
+Numeric `ItemHeight` values are pixels in iX 6. `S` and `L` are still supported. Pass a complete CSS custom-property name to `ItemColor`.
 
 ## Expanding Search
 
@@ -1083,13 +1142,15 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 </FlipTile>
 ```
 
+Numeric FlipTile `Height` and `Width` values are in pixels. The defaults are 242 and 256. The `auto` value remains supported.
+
 ## Group
 
 ```razor
 <Group Id="group1" Header="Header text" SubHeader="Subheader text">
     <HeaderContent>Custom header</HeaderContent>
     <DropdownContent>
-        <Dropdown Id="group-actions" slot="dropdown">
+        <Dropdown Id="group-actions">
             <DropdownItem Label="Group action" />
         </Dropdown>
     </DropdownContent>
@@ -1115,7 +1176,7 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 ## HTML Table
 
 ```razor
-<table class="table">
+<table class="ix-table">
   <thead>
     <tr>
       <th scope="col">#</th>
@@ -1129,18 +1190,18 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
       <th scope="row">1</th>
       <td>Mark</td>
       <td>Otto</td>
-      <td>@mdo</td>
+      <td>@@mdo</td>
     </tr>
     <tr>
       <th scope="row">2</th>
       <td>Jacob</td>
       <td>Thornton</td>
-      <td>@fat</td>
+      <td>@@fat</td>
     </tr>
     <tr>
       <th scope="row">3</th>
       <td colspan="2">Larry the Bird</td>
-      <td>@twitter</td>
+      <td>@@twitter</td>
     </tr>
   </tbody>
 </table>
@@ -1159,19 +1220,31 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
        IxChangeEvent="OnInputChanged" />
 ```
 
+`Input`, `NumberInput` and `TextArea` support `@bind-Value`, `ClearAsync()` and `GetValidityStateAsync()`. Invoke the methods through a component reference after rendering.
+
 ## Number Input
 
 ```razor
 <NumberInput Id="number-input-example"
              Label="Quantity"
-             Value="10"
+             @bind-Value="quantity"
              Min="0"
              Max="100"
              Step="1"
              AllowEmptyValueChange="true"
-             ValueChangeEvent="OnNumberChanged"
              IxChangeEvent="OnNumberCommitted" />
+
+@code {
+    private double? quantity = 10;
+
+    private void OnNumberCommitted(double? value)
+    {
+        quantity = value;
+    }
+}
 ```
+
+Use `null` for an empty numeric value and `0` for zero. Enable `AllowEmptyValueChange` to receive empty value changes.
 
 ## Text Area
 
@@ -1186,15 +1259,18 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 
 ## Custom Field
 
+Use `CustomField` for composed or application-specific controls. Use `Select` for a standard dropdown.
+
 ```razor
 <CustomField Id="custom-field-example"
-             Label="Custom control"
-             HelperText="Choose an option">
-  <select aria-label="Custom control">
-    <option>Option one</option>
-  </select>
+             Label="File"
+             HelperText="Choose a file">
+  <Input Id="file-name" Value="No file chosen" Readonly="true" />
+  <IconButton Icon="open-file" aria-label="Choose file" />
 </CustomField>
 ```
+
+Connect the icon button to the application's file picker.
 
 ## Field Label
 
@@ -1215,7 +1291,7 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 ## Key Value List
 
 ```razor
-<KeyValueList>
+<KeyValueList HideDividers="true">
   <KeyValue
     Label="Label"
     LabelPosition="@(SiemensIXBlazor.Enums.KeyValue.KeyValueLabelPosition.left)"
@@ -1239,9 +1315,9 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 ## Key Value
 
 ```razor
-<KeyValue Label="Label">
+<KeyValue Label="Label" HideDivider="true">
   <CustomValue>
-    <input class="form-control" placeholder="Enter text here" type="text" />
+    <Input Id="key-value-custom-value" Placeholder="Enter text here" aria-label="Custom value" />
   </CustomValue>
 </KeyValue>
 ```
@@ -1252,8 +1328,7 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 <KPI Label="Motor speed"
      Value="@("Nominal")"
      Unit="rpm"
-     State="@KpiState.Warning"
-     AriaLabelWarningIcon="Motor speed warning" />
+     State="@KpiState.Caution" />
 
 <KPI Label="Temperature" Value="@(42)" Unit="°C" />
 ```
@@ -1289,8 +1364,36 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 ## Link Button
 
 ```razor
-<LinkButton Url="https://ix.siemens.io/">Siemens IX</LinkButton>
+<LinkButton Url="https://ix.siemens.io/"
+            Icon="LinkButtonIcon.External"
+            IconPosition="LinkButtonIconPosition.End">Siemens IX</LinkButton>
 ```
+
+The default is no icon. Use `LinkButtonIcon.Internal` to retain the leading chevron from iX 5.
+
+## List
+
+```razor
+@using SiemensIXBlazor.Enums.List
+
+<List Variant="ListItemVariant.outline" Checkbox="true" Divider="true">
+    <ListItem Id="device-1" Label="Device 1" @bind-Selected="selected">
+        <ActionContent>
+            <IconButton Icon="settings" aria-label="Device settings" />
+        </ActionContent>
+    </ListItem>
+    <ListItemSeparator />
+    <ListItem Id="device-2" Label="Device 2" Checkbox="false" />
+</List>
+
+@code {
+    private bool selected;
+}
+```
+
+ListItem inherits nullable properties that are not set from its parent List. Set an item property to `false` to override the parent value. Set it to `null` to inherit the parent value again.
+
+Set `Draggable="true"` to allow reordering. Handle `ItemOrderChangeEvent` and update your data using the item ID and old and new indices. The default variant is `filled` when neither List nor ListItem sets a variant.
 
 ## Checkbox Group
 
@@ -1325,8 +1428,8 @@ private void Callback(DateDropdownResponse selectedDateDropdown)
 <MessageBar ClosedChangeEvent="MessageboxClosed"
             CloseAnimationCompletedEvent="MessageboxCloseAnimationCompleted"
             Id="messagebar1"
-            Type="MessageBarType.Info">
-    <div class="d-flex align-items-center justify-content-between">
+            Type="MessageBarType.Information">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
         Message text <Button>Action</Button>
     </div>
 </MessageBar>
@@ -1384,7 +1487,9 @@ private async Task DismissModal()
 }
 ```
 
-`ModalHeader`, `ModalContent`, and `ModalFooter` are composition wrappers. The services manage `ix-modal` and the internal `ix-modal-loading` element; applications do not instantiate them directly.
+Render one `ModalHost` before opening a modal. Calls to close or dismiss wait until the native modal finishes opening. One host supports multiple independent modal instances. Keep each returned handle and use it to close or dismiss that modal or read its result.
+
+`ModalHeader`, `ModalContent` and `ModalFooter` are composition wrappers. `ModalService` and `LoadingService` manage the native `ix-modal` and internal `ix-modal-loading` elements. Applications do not instantiate those elements directly.
 
 ```csharp
 var loading = await LoadingService.ShowModalLoadingAsync(new ModalLoadingOptions
@@ -1411,7 +1516,7 @@ await loading.DisposeAsync();
                    Icon="info">
         <ChildContent>Details</ChildContent>
         <AdditionalItems>
-            <Pill Variant="PillVariant.info">New</Pill>
+            <Pill Variant="PillVariant.information">New</Pill>
         </AdditionalItems>
     </PopoverHeader>
     <PopoverImage Id="popover-image"
@@ -1436,9 +1541,15 @@ Use `PopoverTriggerMode.Hover` for hover and focus interaction, `PopoverPlacemen
     Advanced="true"
     Count="100"
     ItemCountChangedEvent="PaginationItemCountChanged"
-    PageSelectedEvent="PaginationPageSelected">
+    @bind-SelectedPage="selectedPage">
 </Pagination>
+
+@code {
+    private int selectedPage;
+}
 ```
+
+Use `ItemCountOptions` with an `int[]` for custom page-size options. `PageSelectedEvent` remains available.
 
 ## Pane
 
@@ -1448,21 +1559,25 @@ Use `PopoverTriggerMode.Hover` for hover and focus interaction, `PopoverPlacemen
              Layout="full-horizontal"
              Borderless="true">
     <Left>
-        <Pane Id="pane-left" Heading="Pane Left" Slot="left" Size="33%">
+        <Pane Id="pane-left" Heading="Pane Left" Size="33%">
             <p>This is the left pane.</p>
         </Pane>
     </Left>
     <Top>
-        <div>This is the top content.</div>
+        <Pane Id="pane-top" Heading="Top">
+            <div>This is the top content.</div>
+        </Pane>
     </Top>
     <Content>
         <div>This is the main content.</div>
     </Content>
     <Bottom>
-        <div>This is the bottom content.</div>
+        <Pane Id="pane-bottom" Heading="Bottom">
+            <div>This is the bottom content.</div>
+        </Pane>
     </Bottom>
     <Right>
-        <Pane Id="pane-right" Heading="Pane Right" Slot="right" Size="33%" NoPadding="true">
+        <Pane Id="pane-right" Heading="Pane Right" Size="33%" NoPadding="true">
             <p>This pane has no content padding.</p>
         </Pane>
     </Right>
@@ -1484,12 +1599,12 @@ Use `PopoverTriggerMode.Hover` for hover and focus interaction, `PopoverPlacemen
                    Label="Processing data..."
                    HelperText="Please wait while we process your request"
                    Size="@ProgressIndicatorSize.lg"
-                   Status="@ProgressIndicatorStatus.info" />
+                   Status="@ProgressIndicatorStatus.information" />
 
 <ProgressIndicator Value="75"
                    Label="Processing data..."
                    Size="@ProgressIndicatorSize.lg"
-                   Status="@ProgressIndicatorStatus.info">
+                   Status="@ProgressIndicatorStatus.information">
     <HelperTextContent>
         <span>Custom helper text</span>
     </HelperTextContent>
@@ -1500,16 +1615,9 @@ Use `PopoverTriggerMode.Hover` for hover and focus interaction, `PopoverPlacemen
 ## Radio Button
 
 ```razor
-<div class="example-list">
-  <input checked id="checkbox_1_1" name="group_1" type="radio" />
-  <label for="checkbox_1_1"> Checked </label>
-
-  <input id="checkbox_1_2" name="group_1" type="radio" />
-  <label for="checkbox_1_2"> Normal </label>
-
-  <input disabled id="checkbox_1_3" name="group_1" type="radio" />
-  <label for="checkbox_1_3"> Disabled </label>
-</div>
+<Radio Id="radio-1" Name="group-1" Value="1" Checked="true" Label="Checked" />
+<Radio Id="radio-2" Name="group-1" Value="2">Normal</Radio>
+<Radio Id="radio-3" Name="group-1" Value="3" Disabled="true">Disabled</Radio>
 ```
 
 ## Select
@@ -1557,7 +1665,7 @@ Use `PopoverTriggerMode.Hover` for hover and focus interaction, `PopoverPlacemen
 ## Spinner
 
 ```razor
-<Spinner></Spinner>
+<Spinner Size="md"></Spinner>
 ```
 
 ## Split Button
@@ -1609,10 +1717,12 @@ else if (_activeTabKey == "history")
 ## Tile
 
 ```razor
-<Tile Size="TileSize.Medium" Class="mr-1">
+<Tile Size="TileSize.Medium">
     <HeaderContent>Tile header</HeaderContent>
     <SubheaderContent>Temperature</SubheaderContent>
-    <ChildContent><div class="text-l">92.8 °C</div></ChildContent>
+    <ChildContent>
+        <Typography Format="TypographyFormat.Body_Lg">92.8 °C</Typography>
+    </ChildContent>
     <FooterContent>Updated now</FooterContent>
 </Tile>
 ```
@@ -1629,9 +1739,13 @@ else if (_activeTabKey == "history")
             Corners="@TimePickerCorners.Rounded"
             Format="HH:mm:ss"
             MinTime="09:00:00"
-            MaxTime="17:30:00">
+            MaxTime="17:30:00"
+            I18nConfirm="Apply"
+            TimeSelectEvent="OnTimeSelected">
 </TimePicker>
 ```
+
+`TimeChangeEvent` reports intermediate values. Use `TimeSelectEvent` for confirmed values and `TimeCancelEvent` for Cancel. `GetCurrentTime()` and `GetCurrentIsoTime()` return the confirmed time or `null` if none has been confirmed.
 
 ## Time Input
 
@@ -1640,6 +1754,7 @@ else if (_activeTabKey == "history")
            Label="Time"
            Value="09:30:00"
            MinuteInterval="15"
+           I18nCancel="Cancel"
            ValueChangeEvent="OnTimeChanged" />
 ```
 
@@ -1676,7 +1791,10 @@ toastResult.OnClose += (_, _) => Console.WriteLine("Toast closed");
 await toastResult.PauseAsync();
 await toastResult.ResumeAsync();
 await toastResult.CloseAsync();
+var closeResult = await toastResult.Closed;
 ```
+
+`Closed` is a task that also captures a close result delivered before `ShowToast` returns. `OnClose` remains an event notification for subscribers registered before closure.
 
 ## Toggle Buttons
 
@@ -1713,12 +1831,16 @@ await toastResult.CloseAsync();
 <Button class="any-class" aria-describedby="tooltip-1">
     Save
 </Button>
-<Tooltip Id="tooltip-1" For=".any-class">
-    <TitleIconContent><ix-icon name="info" size="16"></ix-icon></TitleIconContent>
+<Tooltip Id="tooltip-1" For=".any-class" ShowDelay="200">
+    <TitleIconContent><Icon Name="info" Size="IconSize.Size16" aria-hidden="true" /></TitleIconContent>
     <TitleContentSlot>Save changes</TitleContentSlot>
     <ChildContent>When you click, all changes will be saved</ChildContent>
 </Tooltip>
 ```
+
+`TitleIconContent` accepts a directly slotted `Icon`. If you provide arbitrary HTML, set `slot="title-icon"` on its root element. Changing the target recreates the native tooltip and closes the old one. This also releases the old target's listeners. Element-backed targets use a DOM observer to refresh the tooltip. This behavior is specific to iX 6.1.0.
+
+Tooltip delays use milliseconds. If you omit `HideDelay`, iX selects a delay based on whether the tooltip is interactive. A value of zero is valid.
 
 ## Tree
 
@@ -1814,11 +1936,20 @@ Use `TreeItem` for a standalone official tree item, including custom content:
 </TreeItem>
 ```
 
+For custom native tree-item rendering, set `RendererModule` to a trusted application JavaScript module. Set `RendererExport` to the exported synchronous function name. The default name is `renderItem`. The function receives `(index, item, dataList, context, update)` and returns a DOM element or `null`. Omit `RendererModule` to use the default renderer.
+
 ## Typography
 
 ```razor
-<Typography Format="TypographyFormat.Label" TextColor="TypographyColor.Std" TextDecoration="TextDecoration.None">Label, Std, None</Typography>
-<Typography Bold="true" Format="TypographyFormat.Code_Lg" TextColor="TypographyColor.Contrast" TextDecoration="TextDecoration.Line_Through">Bold, Code_Lg, Contrast, Line_Through</Typography>
+<Typography Format="TypographyFormat.Body"
+            TextColor="TypographyColor.Primary"
+            TextDecoration="TextDecoration.None">Body, Primary, None</Typography>
+<Typography Bold="true"
+            Format="TypographyFormat.Code_Lg"
+            TextColor="TypographyColor.Primary"
+            TextDecoration="TextDecoration.Line_Through">
+    Bold, Code_Lg, Primary, Line_Through
+</Typography>
 ```
 
 ## Upload
@@ -1831,13 +1962,15 @@ Use `TreeItem` for a standalone official tree item, including custom content:
 </Upload>
 ```
 
+`FileChangedEvent` can report an empty list when no files are selected. Handle that case in the callback.
+
 ## Workflow
 
 ```razor
 <WorkflowSteps Id="wf-steps" StepSelectedEvent="(index) => WfSelectedEvent(index)">
     <WorkflowStep Status="WorkflowStatus.Done">
         <CustomIcon>
-            <ix-icon name="star"></ix-icon>
+            <Icon Name="star" aria-hidden="true" />
         </CustomIcon>
         <ChildContent>Step 1</ChildContent>
     </WorkflowStep>
@@ -1851,18 +1984,18 @@ Use `TreeItem` for a standalone official tree item, including custom content:
 
 ### Native iX Elements
 
-Native iX custom elements can be used directly when a Blazor wrapper is not required.
+Use native iX custom elements when you need direct access to the web component API. Blazor wrappers provide typed parameters and Blazor event callbacks.
 
 ```razor
-<ix-button class="m-1" variant="Secondary">
+<ix-button variant="secondary">
     Button
 </ix-button>
 ```
 
-For supported components, use the corresponding Blazor wrapper.
+The same element is available through its Blazor wrapper:
 
 ```razor
-<Button Class="m-1" Variant="Secondary">
+<Button Variant="ButtonVariant.secondary">
     Button
 </Button>
 ```
@@ -1873,6 +2006,6 @@ Handle events from native iX custom elements through JavaScript interop.
 
 Copyright © 2026 [Siemens AG](https://www.siemens.com/).
 
-[Siemens Third-Party Software Disclosure Document](/docs/Siemens.IX.Blazor__1.0.0__READMEOSS.html)
+[Siemens Third-Party Software Disclosure Document](/docs/Siemens.IX.Blazor__6.0.0__READMEOSS.html)
 
 This project is MIT licensed.

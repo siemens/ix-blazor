@@ -99,6 +99,9 @@ namespace SiemensIXBlazor.Components.Input
         public EventCallback<string> ValueChangeEvent { get; set; }
 
         [Parameter]
+        public EventCallback<string> ValueChanged { get; set; }
+
+        [Parameter]
         public EventCallback<string> IxChangeEvent { get; set; }
 
         [Parameter]
@@ -107,21 +110,31 @@ namespace SiemensIXBlazor.Components.Input
         [Parameter]
         public EventCallback<ValidityState> ValidityStateChangeEvent { get; set; }
 
+        public async Task ClearAsync()
+        {
+            _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
+            await _interop.InvokeElementMethodAsync(Id, "clear");
+        }
+
         public async Task FocusInputAsync()
         {
             _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
             await _interop.InvokeVoidMethod(Id, "focusInput");
         }
 
         public async Task<IJSObjectReference?> GetNativeInputElementAsync()
         {
             _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
             return await _interop.InvokeElementMethodAsync<IJSObjectReference>(Id, "getNativeInputElement");
         }
 
         public async Task<ValidityState> GetValidityStateAsync()
         {
             _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
             return await _interop.InvokeMethod<ValidityState>(Id, "getValidityState");
         }
 
@@ -143,6 +156,7 @@ namespace SiemensIXBlazor.Components.Input
             string newValue = valueState.GetString() ?? "";
             _value = newValue;
             await ValueChangeEvent.InvokeAsync(newValue);
+            await ValueChanged.InvokeAsync(newValue);
             await InvokeAsync(StateHasChanged);
         }
 

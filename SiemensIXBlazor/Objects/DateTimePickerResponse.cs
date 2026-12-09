@@ -14,6 +14,9 @@ namespace SiemensIXBlazor.Objects
 	{
         public string? From { get; set; }
         public string? To { get; set; }
+        public string? IsoFrom { get; set; }
+        public string? IsoTo { get; set; }
+        public string? IsoTime { get; set; }
         public string? Time { get; set; }
     }
 }

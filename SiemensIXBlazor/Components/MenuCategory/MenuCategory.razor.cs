@@ -23,5 +23,7 @@ namespace SiemensIXBlazor.Components.MenuCategory
         public int? Notifications { get; set; }
         [Parameter]
         public string? TooltipText { get; set; }
+    [Parameter]
+    public bool DisableTooltip { get; set; }
     }
 }

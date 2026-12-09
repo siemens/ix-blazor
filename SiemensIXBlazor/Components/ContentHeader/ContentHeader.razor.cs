@@ -23,6 +23,12 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public RenderFragment? HeaderContent { get; set; }
         [Parameter]
+        public RenderFragment? SecondaryActionsContent { get; set; }
+        [Parameter]
+        public ContentHeaderTextOverflow TextOverflow { get; set; } = ContentHeaderTextOverflow.wrap;
+        [Parameter]
+        public string AriaLabelMoreActions { get; set; } = "More actions";
+        [Parameter]
         public bool HasBackButton { get; set; } = false;
         [Parameter]
         public string? HeaderSubTitle { get; set; }

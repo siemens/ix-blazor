@@ -9,6 +9,10 @@
 
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Microsoft.JSInterop.Infrastructure;
+using Moq;
 using SiemensIXBlazor.Components.CategoryFilter;
 using SiemensIXBlazor.Enums.CategoryFilter;
 using SiemensIXBlazor.Objects;
@@ -18,6 +22,31 @@ namespace SiemensIXBlazor.Tests
 {
     public class CategoryFilterTests : TestContextBase
     {
+        [Fact]
+        public async Task DisposalWaitsForPendingListenerInitialization()
+        {
+            var runtime = new Mock<IJSRuntime>();
+            var module = new Mock<IJSObjectReference>();
+            var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var pending = new TaskCompletionSource<IJSVoidResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+            runtime.Setup(js => js.InvokeAsync<IJSObjectReference>("import", It.IsAny<object[]?>())).ReturnsAsync(module.Object);
+            module.Setup(js => js.InvokeAsync<IJSVoidResult>("initialize", It.IsAny<object[]?>())).Returns(() =>
+            {
+                started.TrySetResult();
+                return new ValueTask<IJSVoidResult>(pending.Task);
+            });
+            Services.AddSingleton<IJSRuntime>(runtime.Object);
+            var cut = Render<CategoryFilter>(p => p.Add(c => c.Id, "filter-race"));
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            var disposal = cut.InvokeAsync(() => cut.Instance.DisposeAsync().AsTask());
+            await cut.InvokeAsync(() => Task.CompletedTask);
+            pending.SetResult(default!);
+            await disposal.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Contains(module.Invocations, call => call.Method.Name == nameof(IJSObjectReference.InvokeAsync) &&
+                (string)call.Arguments[0] == "dispose");
+            Assert.False(Renderer.UnhandledException.IsCompleted);
+        }
+
         [Fact]
         public void CategoryFilterRendersWithoutCrashing()
         {

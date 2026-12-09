@@ -57,9 +57,9 @@ namespace SiemensIXBlazor.Components
 			{
 				_interop = new(JSRuntime);
 
-				await _interop.AddEventListener(this, Id, "collapseChanged", "CollapseChanged");
-				await _interop.AddEventListener(this, Id, "showAllClick", "ShowAllClicked");
-				await _interop.AddEventListener(this, Id, "showMoreCardClick", "ShowMoreCardClicked");
+				await _interop.AddEventListener(this, Id, "collapseChanged", "CollapseChanged", includeDetail: true, options: new NativeEventOptions { HostOnly = true });
+				await _interop.AddEventListener(this, Id, "showAllClick", "ShowAllClicked", includeDetail: true, options: new NativeEventOptions { HostOnly = true });
+				await _interop.AddEventListener(this, Id, "showMoreCardClick", "ShowMoreCardClicked", includeDetail: true, options: new NativeEventOptions { HostOnly = true });
 			}
 		}
 

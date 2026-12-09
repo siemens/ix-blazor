@@ -16,6 +16,7 @@ namespace SiemensIXBlazor.Objects
     {
         private readonly IJSObjectReference _interop;
         private readonly string _handle;
+        private readonly TaskCompletionSource<JsonElement?> _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         internal ToastResult(IJSObjectReference interop, string handle)
         {
@@ -25,6 +26,8 @@ namespace SiemensIXBlazor.Objects
 
         public event EventHandler<JsonElement?>? OnClose;
 
+        public Task<JsonElement?> Closed => _closed.Task;
+
         public ValueTask PauseAsync() => _interop.InvokeVoidAsync("pause", _handle);
 
         public ValueTask ResumeAsync() => _interop.InvokeVoidAsync("resume", _handle);
@@ -33,9 +36,14 @@ namespace SiemensIXBlazor.Objects
 
         public ValueTask CloseAsync(object? result = null) => _interop.InvokeVoidAsync("close", _handle, result);
 
+        internal void Cancel() => _closed.TrySetCanceled();
+
         internal void NotifyClosed(JsonElement? result)
         {
-            OnClose?.Invoke(this, result);
+            if (_closed.TrySetResult(result?.Clone()))
+            {
+                OnClose?.Invoke(this, result);
+            }
         }
     }
 }

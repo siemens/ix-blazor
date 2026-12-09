@@ -21,10 +21,19 @@ public partial class Tree : IAsyncDisposable
     private Lazy<Task<IJSObjectReference>>? _moduleTask;
     private BaseInterop? _interop;
     private string? _lastModel;
+    private string? _lastRendererModule;
+    private string? _lastRendererExport = "renderItem";
     private string? _lastContext;
     private bool? _lastToggleOnItemClick;
     private DotNetObjectReference<Tree>? _nodeRemovedReference;
     private string? _nodeRemovedListenerId;
+    private readonly SemaphoreSlim _nodeRemovedRegistrationGate = new(1, 1);
+    private bool _disposed;
+
+    [Parameter]
+    public string? RendererModule { get; set; }
+    [Parameter]
+    public string RendererExport { get; set; } = "renderItem";
 
     [Parameter, EditorRequired]
     public string Id { get; set; } = string.Empty;
@@ -61,21 +70,67 @@ public partial class Tree : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_disposed)
+        {
+            return;
+        }
         if (firstRender)
         {
             _interop = new(JSRuntime);
 
             await _interop.AddEventListener(this, Id, "contextChange", nameof(ContextChanged));
+            if (_disposed)
+            {
+                return;
+            }
             await _interop.AddEventListener(this, Id, "nodeClicked", nameof(NodeClicked));
+            if (_disposed)
+            {
+                return;
+            }
             await _interop.AddEventListener(this, Id, "nodeToggled", nameof(NodeToggled));
+            if (_disposed)
+            {
+                return;
+            }
 
-            var module = await GetModuleAsync();
-            _nodeRemovedReference = DotNetObjectReference.Create(this);
-            _nodeRemovedListenerId = await module.InvokeAsync<string>(
-                "listenNodeRemoved", _nodeRemovedReference, Id);
+            await _nodeRemovedRegistrationGate.WaitAsync();
+            try
+            {
+                if (_disposed)
+                {
+                    return;
+                }
+
+                var module = await GetModuleAsync();
+                if (_disposed)
+                {
+                    return;
+                }
+
+                _nodeRemovedReference = DotNetObjectReference.Create(this);
+                try
+                {
+                    _nodeRemovedListenerId = await module.InvokeAsync<string>(
+                        "listenNodeRemoved", _nodeRemovedReference, Id);
+                }
+                catch
+                {
+                    _nodeRemovedReference.Dispose();
+                    _nodeRemovedReference = null;
+                    throw;
+                }
+            }
+            finally
+            {
+                _nodeRemovedRegistrationGate.Release();
+            }
         }
 
-        await ApplyPropertiesAsync();
+        if (!_disposed)
+        {
+            await ApplyPropertiesAsync();
+        }
     }
 
     private async Task<IJSObjectReference> GetModuleAsync()
@@ -88,25 +143,56 @@ public partial class Tree : IAsyncDisposable
 
     private async Task ApplyPropertiesAsync()
     {
+        if (_disposed)
+        {
+            return;
+        }
         var module = await GetModuleAsync();
+        if (_disposed)
+        {
+            return;
+        }
         var model = JsonConvert.SerializeObject(Model ?? new Dictionary<string, TreeNode>());
         var context = JsonConvert.SerializeObject(Context ?? new Dictionary<string, TreeContextNode>());
+
+        if (_lastRendererModule != RendererModule || _lastRendererExport != RendererExport)
+        {
+            await module.InvokeVoidAsync("setTreeRenderer", Id, RendererModule, RendererExport);
+            if (_disposed)
+            {
+                return;
+            }
+            _lastRendererModule = RendererModule;
+            _lastRendererExport = RendererExport;
+        }
 
         if (!string.Equals(_lastModel, model, StringComparison.Ordinal))
         {
             await module.InvokeVoidAsync("setTreeModel", Id, model);
+            if (_disposed)
+            {
+                return;
+            }
             _lastModel = model;
         }
 
         if (!string.Equals(_lastContext, context, StringComparison.Ordinal))
         {
             await module.InvokeVoidAsync("setTreeContext", Id, context);
+            if (_disposed)
+            {
+                return;
+            }
             _lastContext = context;
         }
 
         if (_lastToggleOnItemClick != ToggleOnItemClick)
         {
             await module.InvokeVoidAsync("setToggleOnItemClick", Id, ToggleOnItemClick);
+            if (_disposed)
+            {
+                return;
+            }
             _lastToggleOnItemClick = ToggleOnItemClick;
         }
     }
@@ -114,6 +200,10 @@ public partial class Tree : IAsyncDisposable
     [JSInvokable]
     public async Task ContextChanged(JsonElement context)
     {
+        if (_disposed)
+        {
+            return;
+        }
         var changedContext = JsonConvert.DeserializeObject<Dictionary<string, TreeContextNode>>(context.GetRawText())
             ?? new Dictionary<string, TreeContextNode>();
         await ContextChangedEvent.InvokeAsync(changedContext);
@@ -122,22 +212,37 @@ public partial class Tree : IAsyncDisposable
     [JSInvokable]
     public async Task NodeRemoved(JsonElement removedNodes)
     {
+        if (_disposed)
+        {
+            return;
+        }
         var details = JsonConvert.DeserializeObject<TreeNodeRemovedEventArgs>(removedNodes.GetRawText())
             ?? new TreeNodeRemovedEventArgs();
 
         await NodeRemovedEvent.InvokeAsync();
-        await NodeRemovedDetailsEvent.InvokeAsync(details);
+        if (!_disposed)
+        {
+            await NodeRemovedDetailsEvent.InvokeAsync(details);
+        }
     }
 
     [JSInvokable]
     public async Task NodeClicked(string nodeId)
     {
+        if (_disposed)
+        {
+            return;
+        }
         await NodeClickedEvent.InvokeAsync(nodeId);
     }
 
     [JSInvokable]
     public async Task NodeToggled(JsonElement toggledNode)
     {
+        if (_disposed)
+        {
+            return;
+        }
         var result = JsonConvert.DeserializeObject<TreeNodeToggledEventResult>(toggledNode.GetRawText())
             ?? new TreeNodeToggledEventResult();
         await NodeToggledEvent.InvokeAsync(result);
@@ -167,36 +272,53 @@ public partial class Tree : IAsyncDisposable
 
     public override async ValueTask DisposeAsync()
     {
+        if (_disposed)
+        {
+            return;
+        }
+        _disposed = true;
+        await _nodeRemovedRegistrationGate.WaitAsync();
         try
-        {
-            if (_moduleTask?.IsValueCreated == true && _nodeRemovedListenerId is not null)
-            {
-                var module = await _moduleTask.Value;
-                await module.InvokeVoidAsync("removeNodeRemovedListener", _nodeRemovedListenerId);
-            }
-        }
-        catch (JSDisconnectedException)
-        {
-        }
-        finally
-        {
-            _nodeRemovedReference?.Dispose();
-            _nodeRemovedReference = null;
-            _nodeRemovedListenerId = null;
-        }
-
-        if (_moduleTask?.IsValueCreated == true)
         {
             try
             {
-                var module = await _moduleTask.Value;
-                await module.DisposeAsync();
+                if (_moduleTask?.IsValueCreated == true && _nodeRemovedListenerId is not null)
+                {
+                    var module = await _moduleTask.Value;
+                    await module.InvokeVoidAsync("removeNodeRemovedListener", _nodeRemovedListenerId);
+                }
             }
             catch (JSDisconnectedException)
             {
             }
+            finally
+            {
+                _nodeRemovedReference?.Dispose();
+                _nodeRemovedReference = null;
+                _nodeRemovedListenerId = null;
+            }
         }
-
-        await base.DisposeAsync();
+        finally
+        {
+            try
+            {
+                if (_moduleTask?.IsValueCreated == true)
+                {
+                    try
+                    {
+                        var module = await _moduleTask.Value;
+                        await module.DisposeAsync();
+                    }
+                    catch (JSDisconnectedException)
+                    {
+                    }
+                }
+            }
+            finally
+            {
+                _nodeRemovedRegistrationGate.Release();
+                await base.DisposeAsync();
+            }
+        }
     }
 }

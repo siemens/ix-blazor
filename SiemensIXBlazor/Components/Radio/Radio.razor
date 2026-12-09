@@ -3,12 +3,13 @@
 @inherits IXBaseComponent
 @inject IJSRuntime JSRuntime
 
-<ix-radio id="@Id"
+<ix-radio @attributes="UserAttributes" style="@Style" id="@Id"
           checked="@(Checked ? "true" : null)"
           disabled="@(Disabled ? "true" : null)"
           label="@Label"
           name="@Name"
           required="@(Required ? "true" : null)"
           value="@Value"
-          class="@CssClass">
+          class="@(Class ?? CssClass)">
+    @ChildContent
 </ix-radio>

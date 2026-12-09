@@ -50,7 +50,7 @@ public partial class PopoverHeader
         }
 
         _interop = new(JSRuntime);
-        await _interop.AddEventListener(this, Id, "closeClick", "CloseClick");
+        await _interop.AddEventListener(this, Id, "closeClick", "CloseClick", true, new NativeEventOptions { HostOnly = true });
     }
 
     [JSInvokable]

@@ -14,7 +14,7 @@
 @using SiemensIXBlazor.Helpers
 
 <ix-button @onclick="Clicked" 
-           @attributes="UserAttributes" 
+           slot="@ContentHeaderActionSlot" @attributes="UserAttributes"
            style="@Style" 
            class="@Class" 
            id="@Id" 
@@ -28,5 +28,7 @@
            href="@Href"
            target="@(EnumParser<ButtonTarget>.EnumToString(Target))"
            rel="@Rel">
-    @ChildContent
+    <CascadingValue Name="IXContentHeaderActionSlot" TValue="string" Value="@((string?)null)">
+        @ChildContent
+    </CascadingValue>
 </ix-button>

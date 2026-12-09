@@ -38,9 +38,9 @@
                    warning-text="@WarningText"
                    valid-text="@ValidText"
                    show-text-as-tooltip="@(ShowTextAsTooltip ? "true" : null)"
-                   i18n-error-date-time-unparsable="@I18nErrorDateTimeUnparsable"
-                   i18n-done="@I18nDone"
-                   i18n-time="@I18nTime"
+                   i-1-8n-error-date-time-unparsable="@I18nErrorDateTimeUnparsable"
+                   i-1-8n-done="@I18nDone"
+                   i-1-8n-time="@I18nTime"
                    aria-label-previous-month-button="@AriaLabelPreviousMonthButton"
                    aria-label-next-month-button="@AriaLabelNextMonthButton"
                    aria-label-calendar-button="@AriaLabelCalendarButton"
@@ -48,7 +48,11 @@
                    week-start-index="@WeekStartIndex"
                    suppress-submit-on-enter="@(SuppressSubmitOnEnter ? "true" : null)"
                    text-alignment="@(EnumParser<InputTextAlignment>.EnumToString(TextAlignment))"
-                   enable-top-layer="@(EnableTopLayer ? "true" : null)">
+                   enable-top-layer="@(EnableTopLayer ? "true" : null)"
+                   require-confirmation="@(RequireConfirmation ? "true" : null)"
+                   i18n-confirm="@I18nConfirm"
+                   i18n-cancel="@I18nCancel"
+                   display-format="@DisplayFormat">
     @if (StartSlot != null)
     {
         <div slot="start">@StartSlot</div>

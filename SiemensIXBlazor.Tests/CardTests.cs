@@ -25,7 +25,7 @@ namespace SiemensIXBlazor.Tests
             });
 
             // Assert
-            cut.MarkupMatches("<ix-card variant=\"neutral\" selected=\"true\"></ix-card>");
+            cut.MarkupMatches("<ix-card outline=\"true\" clickable=\"false\" variant=\"neutral\" selected=\"true\"></ix-card>");
         }
 
         [Fact]
@@ -42,30 +42,30 @@ namespace SiemensIXBlazor.Tests
                 }));
 
             // Assert
-            cut.MarkupMatches("<ix-card variant=\"outline\">Expected content</ix-card>");
+            cut.MarkupMatches("<ix-card outline=\"true\" clickable=\"false\" variant=\"base\">Expected content</ix-card>");
         }
 
         [Fact]
-        public void PassiveDefaultsToFalse()
+        public void ClickableDefaultsToFalse()
         {
             // Arrange
             var cut = Render<Card>((Action<Bunit.ComponentParameterCollectionBuilder<Card>>)(_ => { }));
 
             // Assert
-            Assert.False(cut.Instance.Passive);
-            Assert.DoesNotContain("passive", cut.Markup);
+            Assert.False(cut.Instance.Clickable);
+            Assert.Equal("false", cut.Find("ix-card").GetAttribute("clickable"));
         }
 
         [Fact]
-        public void PassiveTrueRendersAttribute()
+        public void ClickableTrueRendersAttribute()
         {
             // Arrange
             var cut = Render<Card>(parameters => parameters
-                .Add(p => p.Passive, true));
+                .Add(p => p.Clickable, true));
 
             // Assert
-            Assert.True(cut.Instance.Passive);
-            Assert.Contains("passive", cut.Markup);
+            Assert.True(cut.Instance.Clickable);
+            Assert.Equal("true", cut.Find("ix-card").GetAttribute("clickable"));
         }
 
         [Fact]
@@ -75,6 +75,33 @@ namespace SiemensIXBlazor.Tests
 
             Assert.False(cut.Instance.Selected);
             Assert.DoesNotContain("selected", cut.Markup);
+        }
+
+        [Fact]
+        public void OutlineDefaultsToTrueAndSupportsExplicitFalse()
+        {
+            var cut = Render<Card>();
+            Assert.Equal("true", cut.Find("ix-card").GetAttribute("outline"));
+            cut.Render(p => p.Add(x => x.Outline, false));
+            Assert.Equal("false", cut.Find("ix-card").GetAttribute("outline"));
+            cut.Render(p => p.Add(x => x.Outline, true));
+            Assert.Equal("true", cut.Find("ix-card").GetAttribute("outline"));
+        }
+
+        [Theory]
+        [InlineData(SiemensIXBlazor.Enums.CardVariant.@base, "base")]
+        [InlineData(SiemensIXBlazor.Enums.CardVariant.danger, "danger")]
+        [InlineData(SiemensIXBlazor.Enums.CardVariant.warning, "warning")]
+        [InlineData(SiemensIXBlazor.Enums.CardVariant.caution, "caution")]
+        [InlineData(SiemensIXBlazor.Enums.CardVariant.information, "information")]
+        [InlineData(SiemensIXBlazor.Enums.CardVariant.accent, "accent")]
+        [InlineData(SiemensIXBlazor.Enums.CardVariant.critical, "critical")]
+        [InlineData(SiemensIXBlazor.Enums.CardVariant.success, "success")]
+        [InlineData(SiemensIXBlazor.Enums.CardVariant.neutral, "neutral")]
+        public void RendersV6Status(SiemensIXBlazor.Enums.CardVariant variant, string expected)
+        {
+            var cut = Render<Card>(p => p.Add(x => x.Variant, variant));
+            Assert.Equal(expected, cut.Find("ix-card").GetAttribute("variant"));
         }
     }
 }

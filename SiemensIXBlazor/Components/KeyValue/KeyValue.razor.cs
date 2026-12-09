@@ -19,6 +19,13 @@ namespace SiemensIXBlazor.Components
         /// </summary>
         [Parameter]
         public RenderFragment? CustomValue { get; set; }
+
+        /// <summary>
+        /// Hide the divider of this key value item. The containing list may also hide it.
+        /// </summary>
+        [Parameter]
+        public bool HideDivider { get; set; } = false;
+
         /// <summary>
         /// Optional key value icon
         /// </summary>

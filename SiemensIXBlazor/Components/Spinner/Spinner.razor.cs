@@ -15,7 +15,7 @@ namespace SiemensIXBlazor.Components
     public partial class Spinner
     {
         [Parameter]
-        public string Size { get; set; } = "medium";
+        public string Size { get; set; } = "md";
         [Parameter]
         public SpinnerVariant Variant { get; set; } = SpinnerVariant.secondary;
     }

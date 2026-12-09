@@ -34,9 +34,9 @@ namespace SiemensIXBlazor.Objects
 		public string? Action { get; set; }
 
 		/// <summary>
-		/// Toast type. The official default is info when omitted.
+		/// Toast type. The official default is information when omitted.
 		/// </summary>
-		[JsonProperty("type")]
+		[JsonProperty("type", NullValueHandling = NullValueHandling.Ignore)]
 		[JsonConverter(typeof(StringEnumConverter))]
 		public ToastType? Type { get; set; }
 

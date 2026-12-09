@@ -21,4 +21,10 @@ public class DateDropdownResponse
 
     [JsonPropertyName("to")]
     public string? To { get; set; }
+
+    [JsonPropertyName("isoFrom")]
+    public string? IsoFrom { get; set; }
+
+    [JsonPropertyName("isoTo")]
+    public string? IsoTo { get; set; }
 }

@@ -64,4 +64,18 @@ public class KeyValueTest : TestContextBase
         Assert.Equal(KeyValueLabelPosition.top, cut.Instance.LabelPosition);
         Assert.Equal("top", cut.Find("ix-key-value").GetAttribute("label-position"));
     }
+
+    [Fact]
+    public void HideDividerCanBeEnabledAndReset()
+    {
+        var cut = Render<KeyValue>(parameters => parameters.Add(p => p.Label, "Label"));
+        Assert.False(cut.Instance.HideDivider);
+        Assert.False(cut.Find("ix-key-value").HasAttribute("hide-divider"));
+
+        cut.Render(parameters => parameters.Add(p => p.HideDivider, true));
+        Assert.Equal("true", cut.Find("ix-key-value").GetAttribute("hide-divider"));
+
+        cut.Render(parameters => parameters.Add(p => p.HideDivider, false));
+        Assert.False(cut.Find("ix-key-value").HasAttribute("hide-divider"));
+    }
 }

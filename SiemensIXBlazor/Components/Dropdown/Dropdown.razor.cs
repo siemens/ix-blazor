@@ -10,6 +10,8 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using SiemensIXBlazor.Enums.DropdownButton;
+using SiemensIXBlazor.Enums.Dropdown;
+using SiemensIXBlazor.Objects.Dropdown;
 using SiemensIXBlazor.Helpers;
 using SiemensIXBlazor.Interops;
 
@@ -19,6 +21,9 @@ namespace SiemensIXBlazor.Components
     {
         [Inject]
         private IJSRuntime JSRuntime { get; set; } = default!;
+
+        [CascadingParameter(Name = "IXGroupDropdownSlot")]
+        private string? GroupDropdownSlot { get; set; }
 
         [Parameter, EditorRequired]
         public string Id { get; set; } = string.Empty;
@@ -55,31 +60,53 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public EventCallback<bool> ShowChangedEvent { get; set; }
 
+        [Parameter]
+        public DropdownNavigationMode NavigationMode { get; set; } = DropdownNavigationMode.active_descendant;
+        [Parameter]
+        public bool PreventShowChangeDefault { get; set; }
+        [Parameter]
+        public DropdownAnchorPosition? AnchorPosition { get; set; }
+        private object? _lastTrigger;
+        private object? _lastAnchor;
+        private DropdownAnchorPosition? _lastAnchorPosition;
+        private object? _lastCloseBehavior;
+        private bool? _lastPreventShowChangeDefault;
         private DropdownInterop? _interop;
 
         protected async override Task OnAfterRenderAsync(bool firstRender)
         {
             if (firstRender)
             {
-                _interop = new(JSRuntime, Id);
+                _interop = new(JSRuntime, Id, DisposalToken);
+                RegisterDisposable(_interop);
 
-                await _interop.AttachEventAsync(this, Id, "showChange", nameof(ShowChange));
                 await _interop.AttachEventAsync(this, Id, "showChanged", nameof(ShowChanged));
             }
 
-            if (Trigger is not null and not string)
+            if (_lastPreventShowChangeDefault != PreventShowChangeDefault)
             {
-                await _interop!.SetPropertyAsync(Id, "trigger", Trigger);
+                await _interop!.AttachEventAsync(this, Id, "showChange", nameof(ShowChange), PreventShowChangeDefault);
+                _lastPreventShowChangeDefault = PreventShowChangeDefault;
             }
-
-            if (Anchor is not null and not string)
+            if (!Equals(_lastTrigger, Trigger))
             {
-                await _interop!.SetPropertyAsync(Id, "anchor", Anchor);
+                await _interop!.SetReferenceAsync(Id, "trigger", Trigger);
+                _lastTrigger = Trigger;
             }
-
-            if (CloseBehavior is bool)
+            if (!Equals(_lastAnchor, Anchor))
             {
-                await _interop!.SetPropertyAsync(Id, "closeBehavior", CloseBehavior);
+                await _interop!.SetReferenceAsync(Id, "anchor", Anchor);
+                _lastAnchor = Anchor;
+            }
+            if (!Equals(_lastAnchorPosition, AnchorPosition))
+            {
+                await _interop!.SetReferenceAsync(Id, "anchorPosition", AnchorPosition);
+                _lastAnchorPosition = AnchorPosition;
+            }
+            if (!Equals(_lastCloseBehavior, CloseBehavior))
+            {
+                await _interop!.SetPropertyAsync(Id, "closeBehavior", CloseBehavior is bool ? CloseBehavior : CloseBehaviorAttribute);
+                _lastCloseBehavior = CloseBehavior;
             }
         }
 
@@ -103,12 +130,16 @@ namespace SiemensIXBlazor.Components
             }
         }
 
+        public async Task ShowAtAsync(double x, double y)
+        {
+            if (_interop is null)
+                throw new InvalidOperationException("Render the dropdown before invoking ShowAtAsync.");
+            await _interop.ShowAtAsync(Id, x, y);
+        }
+
         public override async ValueTask DisposeAsync()
         {
-            if (_interop is not null)
-            {
-                await _interop.DisposeAsync();
-            }
+            await base.DisposeAsync();
         }
 
         private string CloseBehaviorAttribute => CloseBehavior switch

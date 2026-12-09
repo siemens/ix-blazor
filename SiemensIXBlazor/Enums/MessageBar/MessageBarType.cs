@@ -11,12 +11,14 @@ namespace SiemensIXBlazor.Enums.MessageBar
 {
     public enum MessageBarType
     {
-        Alarm,
-        Critical,
+        Danger,
         Warning,
+        Caution,
+        Information,
+        Accent,
+        Critical,
         Success,
-        Info,
         Neutral,
-        Primary
+        Error
     }
 }

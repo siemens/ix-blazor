@@ -16,25 +16,50 @@ namespace SiemensIXBlazor.Components.ECharts
     public partial class ECharts
     {
         private bool _chartInitialized;
+        private bool _disposed;
+        private string? _initializedId;
+        private readonly SemaphoreSlim _chartGate = new(1, 1);
 
         [Parameter, EditorRequired]
         public string Id { get; set; } = string.Empty;
 
         public async Task InitialChart(dynamic options)
         {
-            string serializedOptions = JsonConvert.SerializeObject(options);
-
-            await JSRuntime.InvokeVoidAsync("siemensIXInterop.initializeChart", Id, serializedOptions);
-            _chartInitialized = true;
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            await _chartGate.WaitAsync();
+            try
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                string serializedOptions = JsonConvert.SerializeObject(options);
+                var id = Id;
+                if (_chartInitialized && _initializedId != id)
+                {
+                    await JSRuntime.InvokeVoidAsync("siemensIXInterop.disposeChart", _initializedId);
+                }
+                _chartInitialized = false;
+                await JSRuntime.InvokeVoidAsync("siemensIXInterop.initializeChart", id, serializedOptions);
+                _initializedId = id;
+                _chartInitialized = true;
+            }
+            finally
+            {
+                _chartGate.Release();
+            }
         }
 
         public override async ValueTask DisposeAsync()
         {
+            if (_disposed)
+            {
+                return;
+            }
+            _disposed = true;
+            await _chartGate.WaitAsync();
             try
             {
                 if (_chartInitialized)
                 {
-                    await JSRuntime.InvokeVoidAsync("siemensIXInterop.disposeChart", Id);
+                    await JSRuntime.InvokeVoidAsync("siemensIXInterop.disposeChart", _initializedId);
                 }
             }
             catch (JSDisconnectedException)
@@ -43,6 +68,7 @@ namespace SiemensIXBlazor.Components.ECharts
             finally
             {
                 _chartInitialized = false;
+                _chartGate.Release();
             }
 
             await base.DisposeAsync();

@@ -48,8 +48,8 @@ namespace SiemensIXBlazor.Components
             {
                 _interop = new(JSRuntime);
 
-                await _interop.AddEventListener(this, Id, "tabChange", "TabChanged");
-                await _interop.AddEventListener(this, Id, "tabClose", "TabClosed");
+                await _interop.AddEventListener(this, Id, "tabChange", "TabChanged", true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
+                await _interop.AddEventListener(this, Id, "tabClose", "TabClosed", true, new NativeEventOptions { OwnedByHost = true });
             }
         }
 
@@ -63,9 +63,12 @@ namespace SiemensIXBlazor.Components
         [JSInvokable]
         public async Task TabClosed(JsonElement data)
         {
-            var value = data.ValueKind == JsonValueKind.String
-                ? data.GetString()
-                : JsonSerializer.Deserialize<SiemensIXBlazor.Objects.Tabs.TabClickDetail>(data.GetRawText())?.TabKey;
+            var value = data.ValueKind switch
+            {
+                JsonValueKind.String => data.GetString(),
+                JsonValueKind.Object => JsonSerializer.Deserialize<SiemensIXBlazor.Objects.Tabs.TabClickDetail>(data.GetRawText())?.TabKey,
+                _ => null,
+            };
 
             await TabCloseEvent.InvokeAsync(value);
         }

@@ -51,7 +51,7 @@ namespace SiemensIXBlazor.Components.Radio
             if (firstRender)
             {
                 _interop = new(JSRuntime);
-                await _interop.AddEventListener(this, Id, "valueChange", "ValueChange");
+                await _interop.AddEventListener(this, Id, "valueChange", "ValueChange", true, new NativeEventOptions { HostOnly = true });
             }
         }
 

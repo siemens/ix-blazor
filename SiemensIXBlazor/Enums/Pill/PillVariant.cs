@@ -11,13 +11,14 @@ namespace SiemensIXBlazor.Enums.Pill
 {
     public enum PillVariant
     {
-        alarm,
+        danger,
+        warning,
+        caution,
+        information,
+        accent,
         critical,
-        custom,
-        info,
-        neutral,
-        primary,
         success,
-        warning
+        neutral,
+        custom
     }
 }

@@ -6,8 +6,8 @@ namespace SiemensIXBlazor.Tests.Helpers
     public class EnumParserTests
     {
         [Theory]
-        [InlineData(PushCardVariant.alarm, "alarm")]
-        [InlineData(PushCardVariant.outline, "outline")]
+        [InlineData(PushCardVariant.danger, "danger")]
+        [InlineData(PushCardVariant.@base, "base")]
         public void EnumToString_ShouldReturnCorrectLowercaseString_ForValidEnum(PushCardVariant variant, string expected)
         {
             // Act

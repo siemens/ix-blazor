@@ -15,17 +15,21 @@
 @inject IJSRuntime JSRuntime
 @inherits IXBaseComponent
 
-<ix-tooltip @attributes="UserAttributes"
+<ix-tooltip @key="(Id, _anchorVersion)" @ref="_tooltipElement" @attributes="UserAttributes"
              id="@Id"
              placement="@(EnumParser<TooltipVariant>.EnumToString(Placement))"
              title-content="@TitleContent"
              interactive="@(Interactive ? "true" : null)"
              for="@(For as string)"
+             show-delay="@ShowDelay"
+             hide-delay="@HideDelay"
              style="@Style"
              class="@Class">
     @if (TitleIconContent is not null)
     {
-        <span slot="title-icon">@TitleIconContent</span>
+        <CascadingValue Name="IXTooltipTitleIconSlot" TValue="string" Value="@("title-icon")">
+            @TitleIconContent
+        </CascadingValue>
     }
     @if (TitleContentSlot is not null)
     {

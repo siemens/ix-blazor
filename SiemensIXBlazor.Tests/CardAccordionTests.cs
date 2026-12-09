@@ -24,7 +24,7 @@ public class CardAccordionTests : TestContextBase
             .Add(p => p.Variant, CardAccordionVariant.success)
             .Add(p => p.ChildContent, builder => builder.AddContent(0, "Accordion content")));
 
-        cut.MarkupMatches("<ix-card-accordion slot=\"card-accordion\" aria-label-expand-button=\"Expand card\" collapse=\"true\" variant=\"success\">Accordion content</ix-card-accordion>");
+        cut.MarkupMatches("<ix-card-accordion slot=\"card-accordion\" aria-label-expand-button=\"Expand card\" collapse=\"true\" outline=\"true\" variant=\"success\">Accordion content</ix-card-accordion>");
     }
 
     [Fact]
@@ -33,9 +33,36 @@ public class CardAccordionTests : TestContextBase
         var cut = Render<CardAccordion>((Action<Bunit.ComponentParameterCollectionBuilder<CardAccordion>>)(_ => { }));
 
         Assert.False(cut.Instance.Collapse);
-        Assert.Equal(CardAccordionVariant.outline, cut.Instance.Variant);
+        Assert.Equal(CardAccordionVariant.@base, cut.Instance.Variant);
         Assert.DoesNotContain("collapse", cut.Markup);
-        Assert.Contains("variant=\"outline\"", cut.Markup);
+        Assert.Contains("variant=\"base\"", cut.Markup);
         Assert.Contains("slot=\"card-accordion\"", cut.Markup);
+    }
+
+    [Fact]
+    public void OutlineDefaultsToTrueAndSupportsExplicitFalse()
+    {
+        var cut = Render<CardAccordion>();
+        Assert.Equal("true", cut.Find("ix-card-accordion").GetAttribute("outline"));
+        cut.Render(p => p.Add(x => x.Outline, false));
+        Assert.Equal("false", cut.Find("ix-card-accordion").GetAttribute("outline"));
+        cut.Render(p => p.Add(x => x.Outline, true));
+        Assert.Equal("true", cut.Find("ix-card-accordion").GetAttribute("outline"));
+    }
+
+    [Theory]
+    [InlineData(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant.@base, "base")]
+    [InlineData(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant.danger, "danger")]
+    [InlineData(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant.warning, "warning")]
+    [InlineData(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant.caution, "caution")]
+    [InlineData(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant.information, "information")]
+    [InlineData(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant.accent, "accent")]
+    [InlineData(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant.critical, "critical")]
+    [InlineData(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant.success, "success")]
+    [InlineData(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant.neutral, "neutral")]
+    public void RendersV6Status(SiemensIXBlazor.Enums.CardAccordion.CardAccordionVariant variant, string expected)
+    {
+        var cut = Render<CardAccordion>(p => p.Add(x => x.Variant, variant));
+        Assert.Equal(expected, cut.Find("ix-card-accordion").GetAttribute("variant"));
     }
 }

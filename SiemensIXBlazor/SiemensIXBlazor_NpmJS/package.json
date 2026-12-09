@@ -13,10 +13,10 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@siemens/ix": "5.2.1",
-    "@siemens/ix-aggrid": "5.1.0",
-    "@siemens/ix-echarts": "4.1.1",
-    "@siemens/ix-icons": "3.5.0",
+    "@siemens/ix": "6.1.0",
+    "@siemens/ix-aggrid": "6.0.1",
+    "@siemens/ix-echarts": "5.0.0",
+    "@siemens/ix-icons": "4.0.1",
     "ag-grid-community": "35.2.0",
     "echarts": "6.1.0"
   },

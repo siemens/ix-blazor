@@ -75,7 +75,7 @@ public class PopoverTests : TestContextBase
         var cut = Render<Components.PopoverHeader>(parameters => parameters
             .Add(p => p.Id, "popover-header")
             .Add(p => p.Icon, "info")
-            .Add(p => p.IconColor, "#007993")
+            .Add(p => p.IconColor, "--si-sys-color-text-secondary")
             .Add(p => p.HideClose, true)
             .Add(p => p.AriaLabelCloseIconButton, "Dismiss")
             .AddChildContent("Popover title")
@@ -85,7 +85,7 @@ public class PopoverTests : TestContextBase
 
         Assert.Equal("popover-header", element.GetAttribute("id"));
         Assert.Equal("info", element.GetAttribute("icon"));
-        Assert.Equal("#007993", element.GetAttribute("icon-color"));
+        Assert.Equal("--si-sys-color-text-secondary", element.GetAttribute("icon-color"));
         Assert.NotNull(element.GetAttribute("hide-close"));
         Assert.Equal("Dismiss", element.GetAttribute("aria-label-close-icon-button"));
         Assert.Contains("Popover title", element.InnerHtml);

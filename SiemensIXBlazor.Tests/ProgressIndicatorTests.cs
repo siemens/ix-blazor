@@ -17,6 +17,17 @@ namespace SiemensIXBlazor.Tests
     public class ProgressIndicatorTests : TestContextBase
     {
         [Fact]
+        public void ValueIsIndependentOfParameterOrderAndBoundsChanges()
+        {
+            var cut = Render<ProgressIndicator>(p => p.Add(c => c.Value, 150).Add(c => c.Max, 200));
+            Assert.Equal("150", cut.Find("ix-progress-indicator").GetAttribute("value"));
+            cut.Render(p => p.Add(c => c.Max, 100));
+            Assert.Equal(150, cut.Instance.Value);
+            cut.Render(p => p.Add(c => c.Max, 200));
+            Assert.Equal("150", cut.Find("ix-progress-indicator").GetAttribute("value"));
+        }
+
+        [Fact]
         public void ProgressIndicatorRendersCorrectly()
         {
             // Arrange
@@ -27,7 +38,7 @@ namespace SiemensIXBlazor.Tests
                 .Add(p => p.Label, "Loading")
                 .Add(p => p.HelperText, "Please wait")
                 .Add(p => p.Size, ProgressIndicatorSize.md)
-                .Add(p => p.Status, ProgressIndicatorStatus.@default)
+                .Add(p => p.Status, ProgressIndicatorStatus.@base)
                 .Add(p => p.Type, ProgressIndicatorType.linear)
                 .Add(p => p.TextAlignment, ProgressIndicatorTextAlignment.left)
                 .Add(p => p.ShowTextAsTooltip, true)
@@ -36,7 +47,28 @@ namespace SiemensIXBlazor.Tests
             );
 
             // Assert
-            cut.MarkupMatches(@"<ix-progress-indicator helper-text=""Please wait"" label=""Loading"" max=""100"" min=""0"" show-text-as-tooltip='true' size=""md"" status=""default"" text-alignment=""left"" type=""linear"" value=""50"" style=""margin: 10px;"" class=""test-class""></ix-progress-indicator>");
+            cut.MarkupMatches(@"<ix-progress-indicator helper-text=""Please wait"" label=""Loading"" max=""100"" min=""0"" show-text-as-tooltip='true' size=""md"" status=""base"" text-alignment=""left"" type=""linear"" value=""50"" style=""margin: 10px;"" class=""test-class""></ix-progress-indicator>");
+        }
+
+        [Theory]
+        [InlineData(ProgressIndicatorStatus.@base, "base")]
+        [InlineData(ProgressIndicatorStatus.error, "error")]
+        [InlineData(ProgressIndicatorStatus.information, "information")]
+        [InlineData(ProgressIndicatorStatus.paused, "paused")]
+        [InlineData(ProgressIndicatorStatus.success, "success")]
+        [InlineData(ProgressIndicatorStatus.warning, "warning")]
+        public void RendersSupportedStatus(ProgressIndicatorStatus status, string expected)
+        {
+            var cut = Render<ProgressIndicator>(parameters => parameters.Add(p => p.Status, status));
+            Assert.Equal(expected, cut.Find("ix-progress-indicator").GetAttribute("status"));
+        }
+
+        [Fact]
+        public void DefaultStatusMatchesOfficialValue()
+        {
+            var cut = Render<ProgressIndicator>();
+            Assert.Equal(ProgressIndicatorStatus.@base, cut.Instance.Status);
+            Assert.Equal("base", cut.Find("ix-progress-indicator").GetAttribute("status"));
         }
 
         [Fact]
@@ -64,7 +96,7 @@ namespace SiemensIXBlazor.Tests
             );
 
             // Assert
-            cut.MarkupMatches(@"<ix-progress-indicator helper-text=""Tooltip text"" max=""100"" min=""0"" show-text-as-tooltip='true' size=""lg"" status=""default"" text-alignment=""left"" type=""linear"" value=""0""></ix-progress-indicator>");
+            cut.MarkupMatches(@"<ix-progress-indicator helper-text=""Tooltip text"" max=""100"" min=""0"" show-text-as-tooltip='true' size=""lg"" status=""base"" text-alignment=""left"" type=""linear"" value=""0""></ix-progress-indicator>");
         }
 
         [Fact]

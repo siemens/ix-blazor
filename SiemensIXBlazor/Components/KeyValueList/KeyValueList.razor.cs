@@ -16,6 +16,13 @@ namespace SiemensIXBlazor.Components
 	{
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
+
+        /// <summary>
+        /// Hide dividers between key value items in this list.
+        /// </summary>
+        [Parameter]
+        public bool HideDividers { get; set; } = false;
+
         /// <summary>
         /// Optional striped key value list style. Default value is null.
         /// </summary>

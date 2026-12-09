@@ -25,11 +25,11 @@ public class EmptyStateTest : TestContextBase
             .Add(p => p.Header, "testHeader")
             .Add(p => p.Icon, "testIcon")
             .Add(p => p.Layout, "compact")
-            .Add(p => p.SubHeader, "testSubHeader"));
+            .Add(p => p.Description, "testDescription"));
 
         // Assert
         cut.MarkupMatches(
-            "<ix-empty-state header=\"testHeader\" sub-header=\"testSubHeader\" icon=\"testIcon\" action=\"testAction\" id=\"testId\" layout=\"compact\"></ix-empty-state>");
+            "<ix-empty-state header=\"testHeader\" description=\"testDescription\" icon=\"testIcon\" action=\"testAction\" id=\"testId\" layout=\"compact\"></ix-empty-state>");
     }
 
     [Fact]
@@ -46,5 +46,23 @@ public class EmptyStateTest : TestContextBase
 
         // Assert
         Assert.True(eventCalled);
+    }
+
+    [Fact]
+    public void DescriptionCanBeReplacedAndCleared()
+    {
+        var cut = Render<EmptyState>(parameters => parameters
+            .Add(p => p.Id, "testId")
+            .Add(p => p.Header, "Header"));
+        Assert.False(cut.Find("ix-empty-state").HasAttribute("description"));
+
+        cut.Render(parameters => parameters.Add(p => p.Description, "Description"));
+        var element = cut.Find("ix-empty-state");
+        Assert.Equal("Description", element.GetAttribute("description"));
+        Assert.False(element.HasAttribute("sub-header"));
+        Assert.Equal("Header", element.GetAttribute("header"));
+
+        cut.Render(parameters => parameters.Add(p => p.Description, (string?)null));
+        Assert.False(cut.Find("ix-empty-state").HasAttribute("description"));
     }
 }

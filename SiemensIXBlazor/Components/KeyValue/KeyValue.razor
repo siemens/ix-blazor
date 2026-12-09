@@ -19,6 +19,7 @@
               value="@Value"
               icon="@Icon"
               aria-label-icon="@AriaLabelIcon"
+              hide-divider="@(HideDivider ? "true" : null)"
               label-position="@(EnumParser<KeyValueLabelPosition>.EnumToString(LabelPosition))">
     @if (Value is null && CustomValue is not null)
     {

@@ -35,5 +35,14 @@
                     locale="@Locale"
                     show-week-numbers="@(ShowWeekNumbers ? "true" : null)"
                     style="@Style"
-                    class="@Class">
+                    class="@Class"
+                    require-confirmation="@(RequireConfirmation ? "true" : null)"
+                    i18n-confirm="@I18nConfirm"
+                    i18n-cancel="@I18nCancel"
+                    i18n-am="@I18nAm"
+                    i18n-pm="@I18nPm"
+                    i18n-hour-column-header="@I18nHourColumnHeader"
+                    i18n-minute-column-header="@I18nMinuteColumnHeader"
+                    i18n-second-column-header="@I18nSecondColumnHeader"
+                    i18n-millisecond-column-header="@I18nMillisecondColumnHeader">
 </ix-datetime-picker>

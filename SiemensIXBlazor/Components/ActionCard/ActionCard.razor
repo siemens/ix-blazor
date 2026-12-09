@@ -22,7 +22,7 @@
                 selected="@(Selected ? "true" : null)"
                 aria-label-card="@AriaLabelCard"
                 aria-label-icon="@AriaLabelIcon"
-                passive="@(Passive ? "true" : null)"
-                variant="@(EnumParser<ActionCardVariant>.EnumToString(Variant))">
+                clickable="@(Clickable ? "true" : "false")"
+                outline="@(Outline ? "true" : "false")" variant="@(EnumParser<ActionCardVariant>.EnumToString(Variant))">
     @ChildContent
 </ix-action-card>

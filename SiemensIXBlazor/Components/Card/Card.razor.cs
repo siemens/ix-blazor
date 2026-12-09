@@ -17,9 +17,11 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public bool Selected { get; set; } = false;
         [Parameter]
-        public bool Passive { get; set; } = false;
+        public bool Clickable { get; set; } = false;
         [Parameter]
-        public CardVariant Variant { get; set; } = CardVariant.outline;
+        public bool Outline { get; set; } = true;
+        [Parameter]
+        public CardVariant Variant { get; set; } = CardVariant.@base;
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
     }

@@ -24,6 +24,17 @@ public partial class DateTimePicker
         PropertyNameCaseInsensitive = true
     };
 
+    [Parameter] public bool RequireConfirmation { get; set; }
+    [Parameter] public string I18nConfirm { get; set; } = "Confirm";
+    [Parameter] public string I18nCancel { get; set; } = "Cancel";
+    [Parameter] public string I18nAm { get; set; } = "AM";
+    [Parameter] public string I18nPm { get; set; } = "PM";
+    [Parameter] public string I18nHourColumnHeader { get; set; } = "hr";
+    [Parameter] public string I18nMinuteColumnHeader { get; set; } = "min";
+    [Parameter] public string I18nSecondColumnHeader { get; set; } = "sec";
+    [Parameter] public string I18nMillisecondColumnHeader { get; set; } = "ms";
+
+    [Parameter] public EventCallback DateCancelEvent { get; set; }
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
     [Parameter] public bool SingleSelection { get; set; }
     [Parameter] public string? MinDate { get; set; }
@@ -58,9 +69,10 @@ public partial class DateTimePicker
         }
 
         _interop = new BaseInterop(JSRuntime);
-        await _interop.AddEventListener(this, Id, "dateChange", nameof(DateChange));
-        await _interop.AddEventListener(this, Id, "timeChange", nameof(TimeChange));
-        await _interop.AddEventListener(this, Id, "dateSelect", nameof(DateSelect));
+        await _interop.AddEventListener(this, Id, "dateCancel", nameof(DateCancel), includeDetail: false, options: new NativeEventOptions { HostOnly = true });
+        await _interop.AddEventListener(this, Id, "dateChange", nameof(DateChange), true, new NativeEventOptions { HostOnly = true });
+        await _interop.AddEventListener(this, Id, "timeChange", nameof(TimeChange), true, new NativeEventOptions { HostOnly = true });
+        await _interop.AddEventListener(this, Id, "dateSelect", nameof(DateSelect), true, new NativeEventOptions { HostOnly = true });
     }
 
     [JSInvokable]
@@ -73,9 +85,12 @@ public partial class DateTimePicker
         }
         else if (data.ValueKind == JsonValueKind.Object)
         {
-            var range = data.Deserialize<DatePickerResponse>(JsonOptions);
+            var range = data.Deserialize<DateTimePickerResponse>(JsonOptions);
             response.From = range?.From;
             response.To = range?.To;
+            response.IsoFrom = range?.IsoFrom;
+            response.IsoTo = range?.IsoTo;
+            response.IsoTime = range?.IsoTime;
         }
 
         await DateChangeEvent.InvokeAsync(response);
@@ -96,4 +111,6 @@ public partial class DateTimePicker
             await DateSelectEvent.InvokeAsync(response);
         }
     }
+    [JSInvokable]
+    public Task DateCancel() => DateCancelEvent.InvokeAsync();
 }

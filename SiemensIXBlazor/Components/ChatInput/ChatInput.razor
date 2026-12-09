@@ -26,7 +26,7 @@
                character-limit="@CharacterLimit"
                i18n-character-limit-reached="@I18nCharacterLimitReached"
                i18n-character-limit-warning="@I18nCharacterLimitWarning"
-               character-limit-warning-threshold="@CharacterLimitWarningThreshold"
+               character-limit-warning-threshold="@(CharacterLimitWarningThreshold.ToString(System.Globalization.CultureInfo.InvariantCulture))"
                min-rows="@MinRows"
                max-rows="@MaxRows"
                insert-line-break-on-enter="@(InsertLineBreakOnEnter ? "true" : null)"

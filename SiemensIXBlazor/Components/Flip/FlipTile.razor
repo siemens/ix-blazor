@@ -22,8 +22,8 @@ variant="@(EnumParser<FlipTileVariant>.EnumToString(Variant))"
 aria-label-eye-icon-button="@AriaLabelEyeIconButton"
 style="@Style"
 class="@Class"
-height="@Height"
-width="@Width"
+height="@System.Convert.ToString(Height, System.Globalization.CultureInfo.InvariantCulture)"
+width="@System.Convert.ToString(Width, System.Globalization.CultureInfo.InvariantCulture)"
 index ="@Index">
     @if (HeaderContent is not null)
     {

@@ -29,9 +29,9 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public string? AriaLabelEyeIconButton { get; set; }
         [Parameter]
-        public object Height { get; set; } = 15.125;
+        public object Height { get; set; } = 242;
         [Parameter]
-        public object Width { get; set; } = 16;
+        public object Width { get; set; } = 256;
 
         [Parameter]
         public int Index { get; set; } = 0;
@@ -46,7 +46,7 @@ namespace SiemensIXBlazor.Components
             if (firstRender)
             {
                 _interop = new(JSRuntime);
-                await _interop.AddEventListener(this, Id, "toggle", "ToggleClicked");
+                await _interop.AddEventListener(this, Id, "toggle", "ToggleClicked", true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
 
             }
         }

@@ -92,15 +92,18 @@ public partial class Select
 
     private BaseInterop? _interop;
 
+
     public async Task FocusInputAsync()
     {
         _interop ??= new(JSRuntime);
+        RegisterDisposable(_interop);
         await _interop.InvokeElementMethodAsync(Id, "focusInput");
     }
 
     public async Task<IJSObjectReference?> GetNativeInputElementAsync()
     {
         _interop ??= new(JSRuntime);
+        RegisterDisposable(_interop);
         return await _interop.InvokeElementMethodAsync<IJSObjectReference>(Id, "getNativeInputElement");
     }
 
@@ -110,8 +113,8 @@ public partial class Select
         if (firstRender)
         {
             _interop = new(JSRuntime);
-            await _interop.AddEventListener(this, Id, "addItem", nameof(AddItemChanged));
-            await _interop.AddEventListener(this, Id, "valueChange", nameof(ValueChanged));
+            await _interop.AddEventListener(this, Id, "addItem", nameof(AddItemChanged), true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
+            await _interop.AddEventListener(this, Id, "valueChange", nameof(ValueChanged), true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
             await _interop.AddEventListener(this, Id, "inputChange", nameof(InputChanged));
             await _interop.AddEventListener(this, Id, "ixBlur", nameof(Blurred), includeDetail: false);
         }
@@ -146,12 +149,14 @@ public partial class Select
     {
         if (labels.ValueKind == JsonValueKind.String)
         {
-            await ValueChangeEvent.InvokeAsync(labels.GetString());
+            Value = labels.GetString();
+            await ValueChangeEvent.InvokeAsync(Value);
         }
         else if (labels.ValueKind == JsonValueKind.Array)
         {
             var labelArray = labels.Deserialize<string[]>();
-            await ValueChangeEvent.InvokeAsync(labelArray);
+            Value = labelArray;
+            await ValueChangeEvent.InvokeAsync(Value);
         }
     }
 

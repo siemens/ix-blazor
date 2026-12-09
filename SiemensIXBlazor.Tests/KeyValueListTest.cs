@@ -26,4 +26,23 @@ public class KeyValueListTest : TestContextBase
         // Assert
         cut.MarkupMatches("<ix-key-value-list striped=\"true\">Test content</ix-key-value-list>");
     }
+
+    [Fact]
+    public void HideDividersCanBeEnabledAndResetWithoutChangingStripedContent()
+    {
+        var cut = Render<KeyValueList>(parameters => parameters
+            .Add(p => p.Striped, true)
+            .Add(p => p.ChildContent, (RenderFragment)(builder => builder.AddContent(0, "Content"))));
+        Assert.False(cut.Instance.HideDividers);
+        Assert.False(cut.Find("ix-key-value-list").HasAttribute("hide-dividers"));
+
+        cut.Render(parameters => parameters.Add(p => p.HideDividers, true));
+        var list = cut.Find("ix-key-value-list");
+        Assert.Equal("true", list.GetAttribute("hide-dividers"));
+        Assert.Equal("true", list.GetAttribute("striped"));
+        Assert.Equal("Content", list.TextContent.Trim());
+
+        cut.Render(parameters => parameters.Add(p => p.HideDividers, false));
+        Assert.False(cut.Find("ix-key-value-list").HasAttribute("hide-dividers"));
+    }
 }

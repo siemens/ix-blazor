@@ -36,7 +36,7 @@ namespace SiemensIXBlazor.Components
             {
                 _interop ??= new(JSRuntime);
 
-                await _interop.AddEventListener(this, Id, "stepSelected", "StepSelected");
+                await _interop.AddEventListener(this, Id, "stepSelected", "StepSelected", true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
             }
         }
 

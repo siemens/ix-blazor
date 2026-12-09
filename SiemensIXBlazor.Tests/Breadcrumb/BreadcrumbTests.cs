@@ -14,6 +14,9 @@ namespace SiemensIXBlazor.Tests
     using SiemensIXBlazor.Components;
     using SiemensIXBlazor.Objects.Breadcrumb;
     using System.Text.Json;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.JSInterop;
+    using Moq;
 
     public class BreadcrumbTests : TestContextBase
     {
@@ -31,7 +34,7 @@ namespace SiemensIXBlazor.Tests
             });
 
             // Assert
-            cut.MarkupMatches("<ix-breadcrumb subtle='true' visible-item-count='9' id='testId' aria-label-previous-button='Show previous breadcrumb items'></ix-breadcrumb>");
+            cut.MarkupMatches("<ix-breadcrumb subtle='true' visible-item-count='9' id='testId' aria-label-previous-button='Show previous breadcrumb items' aria-label-next-button='Show next breadcrumb items'></ix-breadcrumb>");
         }
 
         [Fact]
@@ -104,6 +107,27 @@ namespace SiemensIXBlazor.Tests
             // Assert
             Assert.True(cut.Instance.EnableTopLayer);
             Assert.Contains("enable-top-layer", cut.Markup);
+        }
+        [Fact]
+        public async Task NextItemsAreAssignedAsArraysAndCleared()
+        {
+            var cut = Render<Breadcrumb>(p => p.Add(x => x.Id, "crumb"));
+            var module = Mock.Get(await Services.GetRequiredService<IJSRuntime>().InvokeAsync<IJSObjectReference>("import", "unused"));
+            var items = new[] { new BreadcrumbClick { BreadcrumbKey = "a", Label = "A" } };
+            cut.Render(p => p.Add(x => x.NextItems, items).Add(x => x.AriaLabelNextButton, "Next choices"));
+            items[0].Label = "B";
+            cut.Render(p => p.Add(x => x.NextItems, items));
+            cut.Render(p => p.Add(x => x.NextItems, (BreadcrumbClick[]?)null));
+            cut.WaitForAssertion(() =>
+            {
+                var calls = module.Invocations.Where(x => Equals(x.Arguments[0], "setElementProperty"))
+                    .Select(x => Assert.IsType<BreadcrumbClick[]>(Assert.IsType<object[]>(x.Arguments[1])[2])).ToArray();
+                Assert.Equal(3, calls.Length);
+                Assert.Equal("A", calls[0][0].Label);
+                Assert.Equal("B", calls[1][0].Label);
+                Assert.Empty(calls[2]);
+            });
+            Assert.Equal("Next choices", cut.Find("ix-breadcrumb").GetAttribute("aria-label-next-button"));
         }
     }
 }

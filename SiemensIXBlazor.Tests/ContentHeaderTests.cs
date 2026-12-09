@@ -29,7 +29,7 @@ namespace SiemensIXBlazor.Tests
             });
 
             // Assert
-            cut.MarkupMatches("<ix-content-header id=\"testId\" has-back-button=\"true\" header-title=\"testHeaderTitle\" header-subtitle=\"testHeaderSubTitle\" variant=\"primary\"></ix-content-header>");
+            cut.MarkupMatches("<ix-content-header id=\"testId\" has-back-button=\"true\" header-title=\"testHeaderTitle\" header-subtitle=\"testHeaderSubTitle\" variant=\"primary\" aria-label-more-actions=\"More actions\" text-overflow=\"wrap\"></ix-content-header>");
         }
 
         [Fact]
@@ -91,5 +91,37 @@ namespace SiemensIXBlazor.Tests
             Assert.True(eventTriggered);
         }
 
+        [Fact]
+        public void SecondaryActionsAreDirectNativeButtons()
+        {
+            var cut = Render<ContentHeader>(p => p.Add(x => x.Id, "header")
+                .Add(x => x.TextOverflow, Enums.ContentHeader.ContentHeaderTextOverflow.ellipsis)
+                .Add(x => x.AriaLabelMoreActions, "Other actions")
+                .Add(x => x.SecondaryActionsContent, builder =>
+                {
+                    builder.OpenComponent<Button>(0);
+                    builder.AddAttribute(1, nameof(Button.ChildContent), (RenderFragment)(child => child.AddContent(0, "Save")));
+                    builder.CloseComponent();
+                    builder.OpenComponent<IconButton>(2);
+                    builder.AddAttribute(3, nameof(IconButton.Icon), "add");
+                    builder.AddAttribute(4, nameof(IconButton.UserAttributes), new Dictionary<string, object> { ["aria-label"] = "Add" });
+                    builder.CloseComponent();
+                }));
+            Assert.Equal("ellipsis", cut.Find("ix-content-header").GetAttribute("text-overflow"));
+            Assert.Equal("Other actions", cut.Find("ix-content-header").GetAttribute("aria-label-more-actions"));
+            Assert.Equal("Save", cut.Find("ix-content-header > ix-button[slot='secondary-actions']").TextContent);
+            Assert.Equal("Add", cut.Find("ix-content-header > ix-icon-button[slot='secondary-actions']").GetAttribute("aria-label"));
+        }
+
+        [Fact]
+        public void ContentForwardsHostAttributesAndHeaderSlot()
+        {
+            var cut = Render<Content>(p => p
+                .Add(x => x.UserAttributes, new Dictionary<string, object> { ["id"] = "main-content" })
+                .Add(x => x.HeaderContent, b => b.AddContent(0, "Header"))
+                .Add(x => x.ChildContent, b => b.AddContent(0, "Body")));
+            Assert.Equal("Header", cut.Find("ix-content#main-content > [slot='header']").TextContent);
+            Assert.Contains("Body", cut.Find("ix-content").TextContent);
+        }
     }
 }

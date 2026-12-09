@@ -17,12 +17,19 @@
 
 <ix-content-header @attributes="UserAttributes" class="@Class" style="@Style" id="@Id" has-back-button="@(HasBackButton ? "true" : null)"
     header-title="@HeaderTitle" header-subtitle="@HeaderSubTitle"
+    aria-label-more-actions="@AriaLabelMoreActions" text-overflow="@(EnumParser<ContentHeaderTextOverflow>.EnumToString(TextOverflow))"
     variant="@(EnumParser<ContentHeaderVariant>.EnumToString(Variant))">
     @if (HeaderContent != null)
     {
         <div slot="header">
             @HeaderContent
         </div>
+    }
+    @if (SecondaryActionsContent is not null)
+    {
+        <CascadingValue Name="IXContentHeaderActionSlot" TValue="string" Value="@("secondary-actions")">
+            @SecondaryActionsContent
+        </CascadingValue>
     }
     @ChildContent
 </ix-content-header>

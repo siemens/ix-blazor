@@ -45,8 +45,8 @@ namespace SiemensIXBlazor.Components.TabItem
             {
                 _interop = new(JSRuntime);
 
-                await _interop.AddEventListener(this, EffectiveId, "tabClick", "TabClicked");
-                await _interop.AddEventListener(this, EffectiveId, "tabClose", "TabClosed");
+                await _interop.AddEventListener(this, EffectiveId, "tabClick", "TabClicked", true, new NativeEventOptions { HostOnly = true });
+                await _interop.AddEventListener(this, EffectiveId, "tabClose", "TabClosed", true, new NativeEventOptions { HostOnly = true });
             }
         }
 

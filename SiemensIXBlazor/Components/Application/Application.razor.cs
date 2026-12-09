@@ -14,6 +14,7 @@ using Microsoft.JSInterop;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using SiemensIXBlazor.Enums;
+using SiemensIXBlazor.Interops;
 using SiemensIXBlazor.Objects.Application;
 
 public partial class Application
@@ -23,6 +24,8 @@ public partial class Application
     private bool _hasRendered;
     private int _appSwitchConfigVersion;
     private int _appliedAppSwitchConfigVersion;
+    private BaseInterop? _skipLinkInterop;
+    private object? _lastSkipLinkMainTarget;
     private string[] _breakpoints = ["sm", "md", "lg"];
 
     [Parameter]
@@ -46,6 +49,14 @@ public partial class Application
     }
     [Parameter]
     public ForceBreakpoint? ForceBreakpoint { get; set; }
+    [Parameter]
+    public bool DisableSkipLinks { get; set; }
+    [Parameter]
+    public string I18nSkipToMain { get; set; } = "Skip to main content";
+    [Parameter]
+    public string I18nSkipToFooter { get; set; } = "Skip to footer";
+    [Parameter]
+    public object? SkipLinkMainTarget { get; set; }
     [Parameter]
     public string? Theme { get; set; }
     [Parameter]
@@ -79,13 +90,25 @@ public partial class Application
         {
             var module = await GetModuleAsync();
             RegisterDisposable(module);
+            DisposalToken.ThrowIfCancellationRequested();
             await module.InvokeVoidAsync("setBreakpoints", Id, _breakpoints);
+            DisposalToken.ThrowIfCancellationRequested();
             _hasRendered = true;
 
             if (_appliedAppSwitchConfigVersion != _appSwitchConfigVersion)
             {
                 await ApplyApplicationConfigAsync(_appSwitchConfigVersion, _appSwitchConfig);
             }
+        }
+        if (!Equals(_lastSkipLinkMainTarget, SkipLinkMainTarget))
+        {
+            _skipLinkInterop ??= new(JSRuntime);
+            RegisterDisposable(_skipLinkInterop);
+            if (SkipLinkMainTarget is null)
+                await _skipLinkInterop.ClearElementProperty(Id, "skipLinkMainTarget");
+            else
+                await _skipLinkInterop.SetElementProperty(Id, "skipLinkMainTarget", SkipLinkMainTarget);
+            _lastSkipLinkMainTarget = SkipLinkMainTarget;
         }
     }
 
@@ -95,6 +118,7 @@ public partial class Application
         {
             var module = await GetModuleAsync();
             RegisterDisposable(module);
+            DisposalToken.ThrowIfCancellationRequested();
             await module.InvokeVoidAsync("setBreakpoints", Id, breakpoints);
         }
         catch (JSDisconnectedException)
@@ -109,6 +133,7 @@ public partial class Application
         {
             var module = await GetModuleAsync();
             RegisterDisposable(module);
+            DisposalToken.ThrowIfCancellationRequested();
             if (version != _appSwitchConfigVersion)
             {
                 return;

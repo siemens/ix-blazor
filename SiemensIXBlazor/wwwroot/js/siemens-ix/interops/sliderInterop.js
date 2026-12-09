@@ -8,6 +8,7 @@
 //  -----------------------------------------------------------------------
 
 import { createListenerRegistry } from "./listenerRegistry.js";
+import { createEventForwarder } from "./eventUtils.js";
 import { getElement } from "./elementUtils.js";
 
 const listeners = createListenerRegistry("slider-listener");
@@ -15,7 +16,7 @@ const listeners = createListenerRegistry("slider-listener");
 export function setMarker(id, markerArray) {
     const el = getElement(id);
     if (el) {
-        el.marker = markerArray;
+        el.marker = markerArray ?? undefined;
     }
 }
 
@@ -25,13 +26,8 @@ export function listenEvent(dotNetRef, id, eventName, callbackName) {
         return null;
     }
 
-    const listener = e => {
-        if (callbackName === "ValueChanged") {
-            dotNetRef.invokeMethodAsync(callbackName, e.detail);
-        }
-    };
-
-    return listeners.add(el, eventName, listener);
+    const forwarder = createEventForwarder(dotNetRef, el, callbackName, true, { hostOnly: true, ignoreCanceled: true });
+    return listeners.add(el, eventName, forwarder.listener, forwarder.dispose);
 }
 
 export function removeEventListener(listenerId) {

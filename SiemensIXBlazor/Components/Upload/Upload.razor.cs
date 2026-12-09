@@ -48,10 +48,11 @@ namespace SiemensIXBlazor.Components
         public EventCallback<List<IXFile>> FileChangedEvent { get; set; }
 
         private FileUploadInterop? _fileUploadInterop;
+        private bool _disposed;
 
         protected async override Task OnAfterRenderAsync(bool firstRender)
         {
-            if (firstRender)
+            if (firstRender && !_disposed)
             {
                 _fileUploadInterop ??= new(JSRuntime);
                 RegisterDisposable(_fileUploadInterop);
@@ -63,12 +64,19 @@ namespace SiemensIXBlazor.Components
         [JSInvokable]
         public async Task FileChanged(JsonElement[] files)
         {
+            if (_disposed)
+            {
+                return;
+            }
+
             var ixFiles = ParseFileObject(files);
             await FileChangedEvent.InvokeAsync(ixFiles);
         }
 
         public async Task SetFilesToUploadAsync(object files)
         {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
             if (_fileUploadInterop is null)
             {
                 _fileUploadInterop = new(JSRuntime);
@@ -76,6 +84,12 @@ namespace SiemensIXBlazor.Components
             }
 
             await _fileUploadInterop.SetFilesToUpload(Id, files);
+        }
+
+        public override async ValueTask DisposeAsync()
+        {
+            _disposed = true;
+            await base.DisposeAsync();
         }
 
         private static List<IXFile> ParseFileObject(IEnumerable<JsonElement> fileObjects)

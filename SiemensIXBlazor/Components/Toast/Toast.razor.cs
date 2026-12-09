@@ -22,7 +22,7 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public RenderFragment? ActionContent { get; set; }
         [Parameter]
-        public ToastType Type { get; set; } = ToastType.Info;
+        public ToastType Type { get; set; } = ToastType.Information;
         [Parameter]
         public string? ToastTitle { get; set; }
         [Parameter]
@@ -42,16 +42,29 @@ namespace SiemensIXBlazor.Components
 
         private Lazy<Task<IJSObjectReference>>? _moduleTask;
         private DotNetObjectReference<Toast>? _dotNetReference;
+        private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
+        private bool _disposed;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            if (firstRender)
+            await _lifecycleGate.WaitAsync();
+            try
             {
-                _moduleTask = new(() => JSRuntime.InvokeAsync<IJSObjectReference>(
-                    "import", "./_content/Siemens.IX.Blazor/js/siemens-ix/interops/toastInterop.js").AsTask());
+                if (_disposed) return;
+                if (firstRender)
+                {
+                    _moduleTask = new(() => JSRuntime.InvokeAsync<IJSObjectReference>(
+                        "import", "./_content/Siemens.IX.Blazor/js/siemens-ix/interops/toastInterop.js").AsTask());
 
-                _dotNetReference = DotNetObjectReference.Create(this);
-                await (await GetModule()).InvokeVoidAsync("listenCloseToast", _dotNetReference, Id);
+                    _dotNetReference = DotNetObjectReference.Create(this);
+                    var module = await GetModule();
+                    if (_disposed) return;
+                    await module.InvokeVoidAsync("listenCloseToast", _dotNetReference, Id);
+                }
+            }
+            finally
+            {
+                _lifecycleGate.Release();
             }
         }
 
@@ -73,6 +86,7 @@ namespace SiemensIXBlazor.Components
         [JSInvokable]
         public async Task CloseToast()
         {
+            if (_disposed) return;
             await CloseToastEvent.InvokeAsync();
         }
 
@@ -86,6 +100,9 @@ namespace SiemensIXBlazor.Components
 
         public override async ValueTask DisposeAsync()
         {
+            if (_disposed) return;
+            _disposed = true;
+            await _lifecycleGate.WaitAsync();
             try
             {
                 if (_moduleTask is not null && _moduleTask.IsValueCreated)
@@ -102,7 +119,9 @@ namespace SiemensIXBlazor.Components
             {
                 _dotNetReference?.Dispose();
                 _dotNetReference = null;
+                _lifecycleGate.Release();
             }
+            await base.DisposeAsync();
         }
     }
 }

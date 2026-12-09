@@ -22,8 +22,8 @@
               heading="@Heading"
               subheading="@SubHeading"
               expanded="@(Expanded ? "true" : null)"
-              passive="@(Passive ? "true" : null)"
-              variant="@(EnumParser<PushCardVariant>.EnumToString(Variant))">
+              clickable="@(Clickable ? "true" : "false")"
+              outline="@(Outline ? "true" : "false")" variant="@(EnumParser<PushCardVariant>.EnumToString(Variant))">
     @if (TitleAction is not null)
     {
         <div slot="title-action">@TitleAction</div>

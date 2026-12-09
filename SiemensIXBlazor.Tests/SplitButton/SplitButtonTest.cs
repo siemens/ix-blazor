@@ -10,12 +10,40 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Moq;
 using SiemensIXBlazor.Enums.Button;
 
 namespace SiemensIXBlazor.Tests.SplitButton;
 
 public class SplitButtonTests : TestContextBase
 {
+	[Fact]
+	public void BooleanCloseBehaviorUsesNativeBooleanProperty()
+	{
+		var runtime = new Mock<IJSRuntime>();
+		var module = new Mock<IJSObjectReference>();
+		runtime.Setup(js => js.InvokeAsync<IJSObjectReference>("import", It.IsAny<object[]?>())).ReturnsAsync(module.Object);
+		module.Setup(js => js.InvokeAsync<string>("listenEvent", It.IsAny<object[]?>())).ReturnsAsync("listener");
+		Services.AddSingleton<IJSRuntime>(runtime.Object);
+		var cut = Render<Components.SplitButton>(p => p.Add(c => c.Id, "split").Add(c => c.CloseBehavior, CloseBehavior.False));
+		Assert.Null(cut.Find("ix-split-button").GetAttribute("close-behavior"));
+		cut.WaitForAssertion(() => Assert.Contains(module.Invocations, call =>
+			call.Method.Name == nameof(IJSObjectReference.InvokeAsync) &&
+			(string)call.Arguments[0] == "setElementProperty" &&
+			call.Arguments[1] is object[] args && args.Length == 3 &&
+			(string)args[1] == "closeBehavior" && args[2] is false));
+		cut.Render(p => p.Add(c => c.CloseBehavior, CloseBehavior.True));
+		cut.WaitForAssertion(() => Assert.Contains(module.Invocations, call =>
+			call.Method.Name == nameof(IJSObjectReference.InvokeAsync) &&
+			(string)call.Arguments[0] == "setElementProperty" &&
+			call.Arguments[1] is object[] args && args.Length == 3 &&
+			(string)args[1] == "closeBehavior" && args[2] is true));
+		cut.Render(p => p.Add(c => c.CloseBehavior, CloseBehavior.Inside));
+		Assert.Equal("inside", cut.Find("ix-split-button").GetAttribute("close-behavior"));
+	}
+
 	[Fact]
 	public void SplitButtonRendersCorrectly()
 	{

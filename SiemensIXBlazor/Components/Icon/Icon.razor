@@ -1,0 +1,15 @@
+@* -----------------------------------------------------------------------
+// SPDX-FileCopyrightText: 2026 Siemens AG
+//
+// SPDX-License-Identifier: MIT
+//
+// This source code is licensed under the MIT license found in the
+// LICENSE file in the root directory of this source tree.
+//  -----------------------------------------------------------------------
+*@
+@namespace SiemensIXBlazor.Components
+@using SiemensIXBlazor.Enums.Icon
+@inherits IXBaseComponent
+
+<ix-icon slot="@TooltipSlot" @attributes="UserAttributes" id="@Id" class="@Class" style="@Style"
+         name="@Name" size="@(TooltipSlot is null ? (int)Size : 16)" color="@Color" lazy-loading="@(LazyLoading ? "true" : null)"></ix-icon>

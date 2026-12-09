@@ -8,6 +8,8 @@
 //  -----------------------------------------------------------------------
 
 using Microsoft.JSInterop;
+using SiemensIXBlazor.Enums;
+using SiemensIXBlazor.Helpers;
 
 namespace SiemensIXBlazor.Components
 {
@@ -16,6 +18,21 @@ namespace SiemensIXBlazor.Components
         public async Task SetTheme(string theme)
         {
             await JSRuntime.InvokeVoidAsync("siemensIXInterop.setTheme", theme);
+        }
+
+        public async Task SetTheme(string theme, ColorSchema colorSchema)
+        {
+            await JSRuntime.InvokeVoidAsync(
+                "siemensIXInterop.setTheme",
+                theme,
+                EnumParser<ColorSchema>.EnumToString(colorSchema));
+        }
+
+        public async Task SetColorSchema(ColorSchema colorSchema)
+        {
+            await JSRuntime.InvokeVoidAsync(
+                "siemensIXInterop.setColorSchema",
+                EnumParser<ColorSchema>.EnumToString(colorSchema));
         }
 
         public async Task ToggleTheme()

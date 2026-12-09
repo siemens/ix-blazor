@@ -11,15 +11,15 @@ namespace SiemensIXBlazor.Enums.PushCard
 {
     public enum PushCardVariant
     {
-		alarm,
-		critical,
-		info,
-		neutral,
-		outline,
-		filled,
-		primary,
-		success,
-		warning
+        @base,
+        danger,
+        warning,
+        caution,
+        information,
+        accent,
+        critical,
+        success,
+        neutral
 	}
 }
 

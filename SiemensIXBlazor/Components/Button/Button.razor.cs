@@ -14,6 +14,9 @@ namespace SiemensIXBlazor.Components
 {
     public partial class Button
     {
+        [CascadingParameter(Name = "IXContentHeaderActionSlot")]
+        private string? ContentHeaderActionSlot { get; set; }
+
         [Parameter]
         public string Id { get; set; } = string.Empty;
         [Parameter]

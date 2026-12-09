@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Moq;
 using SiemensIXBlazor.Components;
+using SiemensIXBlazor.Enums;
 
 namespace SiemensIXBlazor.Tests;
 
@@ -38,6 +39,50 @@ public class ThemeTests : TestContextBase
             )
         ), Times.Once());
 
+        jsRuntimeMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task SetThemeWithColorSchema_InvokesJsRuntimeWithBothValues()
+    {
+        var jsRuntimeMock = new Mock<IJSRuntime>();
+        Services.AddSingleton<IJSRuntime>(jsRuntimeMock.Object);
+        var cut = Render<Theme>((Action<Bunit.ComponentParameterCollectionBuilder<Theme>>)(_ => { }));
+
+        await cut.Instance.SetTheme("community", ColorSchema.Dark);
+
+        jsRuntimeMock.Verify(js => js.InvokeAsync<object>(
+            "siemensIXInterop.setTheme",
+            It.Is<object[]>(args =>
+                args.Length == 2 &&
+                (string)args[0] == "community" &&
+                (string)args[1] == "dark"
+            )
+        ), Times.Once());
+        jsRuntimeMock.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(ColorSchema.Light, "light")]
+    [InlineData(ColorSchema.Dark, "dark")]
+    [InlineData(ColorSchema.System, "system")]
+    public async Task SetColorSchema_InvokesJsRuntimeWithNativeSchema(
+        ColorSchema colorSchema,
+        string expectedSchema)
+    {
+        var jsRuntimeMock = new Mock<IJSRuntime>();
+        Services.AddSingleton<IJSRuntime>(jsRuntimeMock.Object);
+        var cut = Render<Theme>((Action<Bunit.ComponentParameterCollectionBuilder<Theme>>)(_ => { }));
+
+        await cut.Instance.SetColorSchema(colorSchema);
+
+        jsRuntimeMock.Verify(js => js.InvokeAsync<object>(
+            "siemensIXInterop.setColorSchema",
+            It.Is<object[]>(args =>
+                args.Length == 1 &&
+                (string)args[0] == expectedSchema
+            )
+        ), Times.Once());
         jsRuntimeMock.VerifyNoOtherCalls();
     }
 

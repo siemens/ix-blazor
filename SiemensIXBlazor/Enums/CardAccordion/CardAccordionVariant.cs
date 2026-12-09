@@ -11,14 +11,14 @@ namespace SiemensIXBlazor.Enums.CardAccordion
 {
     public enum CardAccordionVariant
     {
-        alarm,
-        critical,
+        @base,
+        danger,
         warning,
-        info,
-        neutral,
+        caution,
+        information,
+        accent,
+        critical,
         success,
-        primary,
-        outline,
-        filled
+        neutral
     }
 }

@@ -21,6 +21,10 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public LinkButtonTarget Target { get; set; } = LinkButtonTarget._self;
         [Parameter]
+        public LinkButtonIcon Icon { get; set; } = LinkButtonIcon.None;
+        [Parameter]
+        public LinkButtonIconPosition IconPosition { get; set; } = LinkButtonIconPosition.Start;
+        [Parameter]
         public string? Url { get; set; }
     }
 }

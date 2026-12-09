@@ -15,7 +15,6 @@ namespace SiemensIXBlazor.Components
 {
     public partial class ProgressIndicator
     {
-    private double _value = 0;
     /// <summary>
     /// The id attribute for the progress indicator.
     /// </summary>
@@ -68,7 +67,7 @@ namespace SiemensIXBlazor.Components
         /// The state of the progress indicator. This is used to indicate the current state of the progress indicator.
         /// </summary>
         [Parameter]
-        public ProgressIndicatorStatus Status { get; set; } = ProgressIndicatorStatus.@default;
+        public ProgressIndicatorStatus Status { get; set; } = ProgressIndicatorStatus.@base;
 
         /// <summary>
         /// The text alignment for the helper text. Can be 'left', 'center', or 'right'.
@@ -86,12 +85,7 @@ namespace SiemensIXBlazor.Components
     /// The value of the progress indicator.
     /// </summary>
     [Parameter]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0007", Justification = "The setter clamps values to the configured minimum and maximum.")]
-    public double Value
-    {
-      get => _value;
-      set => _value = Math.Clamp(value, Min, Max);
-    }
+    public double Value { get; set; }
 
 
     [Parameter]

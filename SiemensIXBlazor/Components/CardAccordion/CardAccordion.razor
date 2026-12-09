@@ -19,6 +19,6 @@
                    slot="card-accordion"
                    aria-label-expand-button="@AriaLabelExpandButton"
                    collapse="@(Collapse ? "true" : null)"
-                   variant="@(EnumParser<CardAccordionVariant>.EnumToString(Variant))">
+                   outline="@(Outline ? "true" : "false")" variant="@(EnumParser<CardAccordionVariant>.EnumToString(Variant))">
     @ChildContent
 </ix-card-accordion>

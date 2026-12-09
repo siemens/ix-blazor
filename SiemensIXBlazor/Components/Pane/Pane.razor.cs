@@ -21,6 +21,9 @@ namespace SiemensIXBlazor.Components
 {
     public partial class Pane
     {
+        [CascadingParameter(Name = "IXPaneLayoutSlot")]
+        private string? LayoutSlot { get; set; }
+
         [Parameter, EditorRequired]
         public string Id { get; set; } = string.Empty;
         [Parameter]
@@ -67,7 +70,7 @@ namespace SiemensIXBlazor.Components
             {
                 _interop ??= new(JSRuntime);
 
-                await _interop.AddEventListener(this, Id, "expandedChanged", "ExpandChanged");
+                await _interop.AddEventListener(this, Id, "expandedChanged", "ExpandChanged", true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
                 await _interop.AddEventListener(this, Id, "variantChanged", "VariantChanged");
                 await _interop.AddEventListener(this, Id, "borderlessChanged", "BorderlessChanged");
             }

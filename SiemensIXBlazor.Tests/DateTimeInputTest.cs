@@ -35,6 +35,18 @@ public class DateTimeInputTest : TestContextBase
     }
 
     [Fact]
+    public void LocalizationUsesExactReleaseAttributeNames()
+    {
+        var cut = Render<DateTimeInput>(p => p.Add(c => c.Id, "datetime")
+            .Add(c => c.I18nDone, "Finish").Add(c => c.I18nTime, "Clock")
+            .Add(c => c.I18nErrorDateTimeUnparsable, "Invalid date/time"));
+        var element = cut.Find("ix-datetime-input");
+        Assert.Equal("Finish", element.GetAttribute("i-1-8n-done"));
+        Assert.Equal("Clock", element.GetAttribute("i-1-8n-time"));
+        Assert.Equal("Invalid date/time", element.GetAttribute("i-1-8n-error-date-time-unparsable"));
+    }
+
+    [Fact]
     public async Task ValueAndValidityEventsAreTyped()
     {
         string? value = null;

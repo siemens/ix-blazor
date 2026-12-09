@@ -31,7 +31,7 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public bool Outline { get; set; } = false;
         [Parameter]
-        public PillVariant Variant { get; set; } = PillVariant.primary;
+        public PillVariant Variant { get; set; } = PillVariant.accent;
 
         private string? TooltipTextAttribute => TooltipText switch
         {

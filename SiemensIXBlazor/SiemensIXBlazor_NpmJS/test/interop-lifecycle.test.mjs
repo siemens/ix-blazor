@@ -133,7 +133,7 @@ test("file upload interop handles missing elements and empty selections", async 
   const window = useDocument();
   const caller = { invokeMethodAsync: () => Promise.resolve() };
   const originalConsoleError = console.error;
-  console.error = () => {};
+  console.error = () => { };
 
   try {
     assert.equal(
@@ -165,7 +165,8 @@ test("file upload interop handles missing elements and empty selections", async 
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     assert.ok(listenerId);
-    assert.deepEqual(calls, []);
+    assert.deepEqual(calls, [["FilesChanged", []]]);
+    fileUploadInterop.removeFileUploadEventHandler(listenerId);
   } finally {
     console.error = originalConsoleError;
   }
@@ -205,7 +206,7 @@ test("file upload interop does not invoke Blazor when FileReader fails", async (
   };
 
   try {
-    console.error = () => {};
+    console.error = () => { };
     const file = new window.File(["content"], "failed.txt", { type: "text/plain" });
     element.dispatchEvent(new window.CustomEvent("filesChanged", { detail: [file] }));
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -287,7 +288,7 @@ test("dropdown interop rejects missing elements", async () => {
   );
 });
 
-test("slider interop sets markers and removes value listeners", () => {
+test("slider interop sets markers and removes value listeners", async () => {
   const window = useDocument();
   const element = window.document.createElement("div");
   element.id = "slider-element";
@@ -303,6 +304,7 @@ test("slider interop sets markers and removes value listeners", () => {
   sliderInterop.setMarker(element.id, [0, 50, 100]);
   const listenerId = sliderInterop.listenEvent(caller, element.id, "valueChange", "ValueChanged");
   element.dispatchEvent(new window.CustomEvent("valueChange", { detail: 50 }));
+  await new Promise(resolve => setTimeout(resolve, 10));
   sliderInterop.removeEventListener(listenerId);
   element.dispatchEvent(new window.CustomEvent("valueChange", { detail: 75 }));
 
@@ -328,6 +330,8 @@ test("tree interop projects removed node ids and cleans up", () => {
   };
 
   const listenerId = treeInterop.listenNodeRemoved(caller, element.id);
+  element.dispatchEvent(new window.CustomEvent("nodeRemoved", { detail: [{}] }));
+  element.dispatchEvent(new window.CustomEvent("nodeRemoved", { detail: [] }));
   element.dispatchEvent(new window.CustomEvent("nodeRemoved", { detail: [first, second, {}] }));
   treeInterop.removeNodeRemovedListener(listenerId);
   element.dispatchEvent(new window.CustomEvent("nodeRemoved", { detail: [first] }));

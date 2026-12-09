@@ -50,7 +50,7 @@ namespace SiemensIXBlazor.Components
             {
                 _interop = new(JSRuntime);
 
-                await _interop.AddEventListener(this, Id, "checkedChange", nameof(CheckedChanged));
+                await _interop.AddEventListener(this, Id, "checkedChange", nameof(CheckedChanged), true, new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
                 await _interop.AddEventListener(this, Id, "ixBlur", nameof(Blurred), includeDetail: false);
             }
         }

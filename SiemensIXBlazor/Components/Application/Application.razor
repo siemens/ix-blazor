@@ -15,10 +15,14 @@
 @using SiemensIXBlazor.Helpers
 @inject IJSRuntime JSRuntime
 
-<ix-application class="@Class" style="@Style" @attributes="UserAttributes" 
-    id="@Id" 
+<ix-application class="@Class" style="@Style" @attributes="UserAttributes"
+    id="@Id"
     force-breakpoint="@(ForceBreakpoint.HasValue ? EnumParser<ForceBreakpoint>.EnumToString(ForceBreakpoint.Value) : null)"
-    theme="@Theme" 
+    theme="@Theme"
+    disable-skip-links="@(DisableSkipLinks ? "true" : null)"
+    i18n-skip-to-main="@I18nSkipToMain"
+    i18n-skip-to-footer="@I18nSkipToFooter"
+    skip-link-main-target="@(SkipLinkMainTarget as string)"
     color-schema="@(EnumParser<ColorSchema>.EnumToString(ColorSchema))">
   @ChildContent
 </ix-application>

@@ -14,7 +14,7 @@
 @inherits IXBaseComponent
 
 <ix-icon-button @onclick="Clicked"
-@attributes="UserAttributes"
+slot="@ContentHeaderActionSlot" @attributes="UserAttributes"
 style="@Style"
 class="@Class" 
 disabled="@(Disabled ? "true" : null)"
