@@ -29,6 +29,7 @@ SPDX-License-Identifier: MIT
 ### Breaking Changes
 
 - iX 6 changes card interactions and layout, status and typography values, component defaults, ProgressIndicator value handling, theme stylesheets and form/date/time events.
+- The unused legacy icon font files are no longer packaged.
 - See [Breaking Changes in 6.0.0](BREAKING_CHANGES/6.0.0.md) for migration details.
 
 ### Runtime dependencies
