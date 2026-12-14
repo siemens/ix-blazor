@@ -16,6 +16,7 @@ internal interface IModalInstance
     string Id { get; }
     void CompleteClose(JsonElement? reason);
     void CompleteDismiss(JsonElement? reason);
+    void Cancel();
 }
 
 /// <summary>
@@ -41,8 +42,19 @@ public sealed class ModalInstance<TReason> : IModalInstance
     public Task DismissAsync(TReason? reason = default) => _service.DismissAsync(this, reason);
 
     string IModalInstance.Id => Id;
-    void IModalInstance.CompleteClose(JsonElement? reason) => _closed.TrySetResult(ConvertReason(reason));
-    void IModalInstance.CompleteDismiss(JsonElement? reason) => _dismissed.TrySetResult(ConvertReason(reason));
+    void IModalInstance.CompleteClose(JsonElement? reason) => Complete(_closed, reason);
+    void IModalInstance.CompleteDismiss(JsonElement? reason) => Complete(_dismissed, reason);
+    void IModalInstance.Cancel()
+    {
+        _closed.TrySetCanceled();
+        _dismissed.TrySetCanceled();
+    }
+
+    private static void Complete(TaskCompletionSource<TReason?> completion, JsonElement? reason)
+    {
+        try { completion.TrySetResult(ConvertReason(reason)); }
+        catch (JsonException exception) { completion.TrySetException(exception); }
+    }
 
     private static TReason? ConvertReason(JsonElement? reason)
     {

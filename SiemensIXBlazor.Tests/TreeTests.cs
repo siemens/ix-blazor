@@ -9,6 +9,9 @@
 
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Moq;
 using SiemensIXBlazor.Components.Tree;
 using SiemensIXBlazor.Objects;
 using System.Text.Json;
@@ -168,6 +171,70 @@ public class TreeTests : TestContextBase
     }
 
     [Fact]
+    public async Task NodeRemovedRegistrationCompletingDuringDisposalIsRemovedBeforeModuleDisposal()
+    {
+        var runtime = new Mock<IJSRuntime>();
+        var baseModule = new Mock<IJSObjectReference>();
+        var treeModule = new Mock<IJSObjectReference>();
+        var registrationStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var listenerIdSource = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var disposalStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        runtime
+            .Setup(value => value.InvokeAsync<IJSObjectReference>("import", It.IsAny<object[]?>()))
+            .ReturnsAsync(baseModule.Object);
+        runtime
+            .Setup(value => value.InvokeAsync<IJSObjectReference>("import", It.Is<object[]?>(arguments =>
+                arguments != null && ((string)arguments[0]).EndsWith("treeInterop.js", StringComparison.Ordinal))))
+            .ReturnsAsync(treeModule.Object);
+        baseModule
+            .SetupSequence(value => value.InvokeAsync<string>("listenEvent", It.IsAny<object[]?>()))
+            .ReturnsAsync("context-listener")
+            .ReturnsAsync("click-listener")
+            .ReturnsAsync("toggle-listener");
+        treeModule
+            .Setup(value => value.InvokeAsync<string>("listenNodeRemoved", It.IsAny<object[]?>()))
+            .Returns(() =>
+            {
+                registrationStarted.SetResult();
+                return new ValueTask<string>(listenerIdSource.Task);
+            });
+        Services.AddSingleton<IJSRuntime>(runtime.Object);
+
+        var cut = Render<Tree>(parameters => parameters.Add(p => p.Id, "tree-race"));
+        await registrationStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var disposal = cut.InvokeAsync(async () =>
+        {
+            var pending = cut.Instance.DisposeAsync();
+            disposalStarted.SetResult();
+            await pending;
+        });
+
+        try
+        {
+            await disposalStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.False(disposal.IsCompleted);
+            treeModule.Verify(value => value.DisposeAsync(), Times.Never);
+        }
+        finally
+        {
+            listenerIdSource.TrySetResult("node-removed-listener");
+        }
+
+        await disposal.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var operations = treeModule.Invocations.Select(invocation =>
+            invocation.Method.Name == nameof(IJSObjectReference.DisposeAsync)
+                ? invocation.Method.Name
+                : (string)invocation.Arguments[0]).ToArray();
+        Assert.Equal(["listenNodeRemoved", "removeNodeRemovedListener", "DisposeAsync"], operations);
+        var registration = treeModule.Invocations.First();
+        var reference = Assert.IsType<DotNetObjectReference<Tree>>(((object[])registration.Arguments[1])[0]);
+        Assert.Throws<ObjectDisposedException>(() => reference.Value);
+        var removal = treeModule.Invocations[1];
+        Assert.Equal("node-removed-listener", ((object[])removal.Arguments[1]).Single());
+    }
+
+    [Fact]
     public void TreeNode_ShouldSerializeDisabledProperty()
     {
         var node = new TreeNode { Id = "node", Disabled = true };
@@ -200,5 +267,14 @@ public class TreeTests : TestContextBase
 
         Assert.True(toggled);
         Assert.True(clicked);
+    }
+
+    [Fact]
+    public void TreeItemRendersAccessibilityLabels()
+    {
+        var cut = Render<TreeItem>(p => p.Add(x => x.AriaLabelTreeCollapsed, "Expand node"));
+
+        Assert.Equal("Expand node", cut.Find("ix-tree-item").GetAttribute("aria-label-tree-collapsed"));
+        Assert.Equal("Collapse tree item", cut.Find("ix-tree-item").GetAttribute("aria-label-tree-expanded"));
     }
 }

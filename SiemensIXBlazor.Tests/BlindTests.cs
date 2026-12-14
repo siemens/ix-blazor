@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace SiemensIXBlazor.Tests
 {
-    public class BlindTests: TestContextBase
+    public class BlindTests : TestContextBase
     {
         [Fact]
         public void ComponentRendersWithoutCrashing()
@@ -23,7 +23,7 @@ namespace SiemensIXBlazor.Tests
             var cut = Render<Blind>((Action<Bunit.ComponentParameterCollectionBuilder<Blind>>)(_ => { }));
 
             // Assert
-            cut.MarkupMatches("<ix-blind id='' variant='filled'></ix-blind>");
+            cut.MarkupMatches("<ix-blind outline=\"true\" id='' variant='base'></ix-blind>");
         }
 
         [Fact]
@@ -60,10 +60,10 @@ namespace SiemensIXBlazor.Tests
         public void VariantPropertyIsSetCorrectly()
         {
             // Arrange
-            var cut = Render<Blind>(parameters => parameters.Add(p => p.Variant, BlindVariant.filled));
+            var cut = Render<Blind>(parameters => parameters.Add(p => p.Variant, BlindVariant.@base));
 
             // Assert
-            Assert.Equal(BlindVariant.filled, cut.Instance.Variant);
+            Assert.Equal(BlindVariant.@base, cut.Instance.Variant);
         }
 
         [Fact]
@@ -105,6 +105,33 @@ namespace SiemensIXBlazor.Tests
 
             // Assert
             Assert.True(eventTriggered);
+        }
+
+        [Fact]
+        public void OutlineDefaultsToTrueAndSupportsExplicitFalse()
+        {
+            var cut = Render<Blind>();
+            Assert.Equal("true", cut.Find("ix-blind").GetAttribute("outline"));
+            cut.Render(p => p.Add(x => x.Outline, false));
+            Assert.Equal("false", cut.Find("ix-blind").GetAttribute("outline"));
+            cut.Render(p => p.Add(x => x.Outline, true));
+            Assert.Equal("true", cut.Find("ix-blind").GetAttribute("outline"));
+        }
+
+        [Theory]
+        [InlineData(SiemensIXBlazor.Enums.Blind.BlindVariant.@base, "base")]
+        [InlineData(SiemensIXBlazor.Enums.Blind.BlindVariant.danger, "danger")]
+        [InlineData(SiemensIXBlazor.Enums.Blind.BlindVariant.warning, "warning")]
+        [InlineData(SiemensIXBlazor.Enums.Blind.BlindVariant.caution, "caution")]
+        [InlineData(SiemensIXBlazor.Enums.Blind.BlindVariant.information, "information")]
+        [InlineData(SiemensIXBlazor.Enums.Blind.BlindVariant.accent, "accent")]
+        [InlineData(SiemensIXBlazor.Enums.Blind.BlindVariant.critical, "critical")]
+        [InlineData(SiemensIXBlazor.Enums.Blind.BlindVariant.success, "success")]
+        [InlineData(SiemensIXBlazor.Enums.Blind.BlindVariant.neutral, "neutral")]
+        public void RendersV6Status(SiemensIXBlazor.Enums.Blind.BlindVariant variant, string expected)
+        {
+            var cut = Render<Blind>(p => p.Add(x => x.Variant, variant));
+            Assert.Equal(expected, cut.Find("ix-blind").GetAttribute("variant"));
         }
     }
 }

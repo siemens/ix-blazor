@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -8,7 +8,9 @@
 //  -----------------------------------------------------------------------
 
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using SiemensIXBlazor.Interops;
+using System.Runtime.ExceptionServices;
 
 namespace SiemensIXBlazor.Components
 {
@@ -16,7 +18,10 @@ namespace SiemensIXBlazor.Components
     {
         private readonly HashSet<IAsyncDisposable> interops = [];
         private readonly object interopLock = new();
+        private readonly CancellationTokenSource disposalSource = new();
         private bool disposed;
+
+        protected CancellationToken DisposalToken => disposalSource.Token;
 
         [Parameter(CaptureUnmatchedValues = true)]
         public IReadOnlyDictionary<string, object>? UserAttributes { get; set; }
@@ -28,6 +33,11 @@ namespace SiemensIXBlazor.Components
         protected void RegisterDisposable(IAsyncDisposable disposable)
         {
             ArgumentNullException.ThrowIfNull(disposable);
+
+            if (disposable is BaseInterop interop)
+            {
+                interop.BindOwner(disposalSource.Token);
+            }
 
             lock (interopLock)
             {
@@ -42,6 +52,7 @@ namespace SiemensIXBlazor.Components
         }
 
         void IInteropOwner.RegisterDisposable(IAsyncDisposable disposable) => RegisterDisposable(disposable);
+        CancellationToken IInteropOwner.DisposalToken => disposalSource.Token;
 
         public virtual async ValueTask DisposeAsync()
         {
@@ -58,26 +69,56 @@ namespace SiemensIXBlazor.Components
                 interops.Clear();
             }
 
+            disposalSource.Cancel();
+
+            List<Exception> disposalFailures = [];
             foreach (var resource in resources)
             {
-                await DisposeResourceAsync(resource);
+                try
+                {
+                    await DisposeResourceAsync(resource);
+                }
+                catch (JSDisconnectedException)
+                {
+                }
+                catch (Exception exception)
+                {
+                    disposalFailures.Add(exception);
+                }
             }
+
+            ThrowDisposalFailures(disposalFailures);
         }
 
         private static async Task DisposeLateResourceAsync(IAsyncDisposable resource)
         {
-            await DisposeResourceAsync(resource);
+            try
+            {
+                await DisposeResourceAsync(resource);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (Exception exception)
+            {
+                Console.Error.WriteLine($"Failed to dispose late component interop: {exception}");
+            }
         }
 
         private static async Task DisposeResourceAsync(IAsyncDisposable resource)
         {
-            try
+            await resource.DisposeAsync();
+        }
+
+        private static void ThrowDisposalFailures(List<Exception> failures)
+        {
+            if (failures.Count == 1)
             {
-                await resource.DisposeAsync();
+                ExceptionDispatchInfo.Capture(failures[0]).Throw();
             }
-            catch (Exception exception)
+            else if (failures.Count > 1)
             {
-                Console.Error.WriteLine($"Failed to dispose component interop: {exception.Message}");
+                throw new AggregateException("Failed to dispose component interop resources.", failures);
             }
         }
     }

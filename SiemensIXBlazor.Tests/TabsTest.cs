@@ -66,6 +66,10 @@ namespace SiemensIXBlazor.Tests
             await cut.Instance.TabClosed(stringValue.RootElement.Clone());
 
             Assert.Equal("tab-4", closedKey);
+
+            using var nullValue = JsonDocument.Parse("null");
+            await cut.Instance.TabClosed(nullValue.RootElement.Clone());
+            Assert.Null(closedKey);
         }
     }
 }

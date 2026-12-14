@@ -21,11 +21,18 @@ public partial class DateDropdown
     private BaseInterop? _interop;
     private string? _dateRangeOptionsJson;
 
+    [Parameter] public bool RequireConfirmation { get; set; }
+    [Parameter] public string I18nConfirm { get; set; } = "Confirm";
+    [Parameter] public string I18nCancel { get; set; } = "Cancel";
+    [Parameter] public string? DisplayFormat { get; set; }
+
+    [Parameter] public EventCallback<DateDropdownResponse> DateSelectEvent { get; set; }
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
     [Parameter] public string DateRangeId { get; set; } = "custom";
     [Parameter] public DateDropdownOption[] DateRangeOptions { get; set; } = [];
     [Parameter] public string Format { get; set; } = "yyyy/LL/dd";
     [Parameter] public string From { get; set; } = string.Empty;
+    [Obsolete("Use I18nConfirm instead.")]
     [Parameter] public string I18nDone { get; set; } = "Done";
     [Parameter] public string I18nNoRange { get; set; } = "No range set";
     [Parameter] public string MaxDate { get; set; } = string.Empty;
@@ -54,7 +61,8 @@ public partial class DateDropdown
 
         if (firstRender)
         {
-            await _interop.AddEventListener(this, Id, "dateRangeChange", nameof(DateRangeChange));
+            await _interop.AddEventListener(this, Id, "dateSelect", nameof(DateSelect), includeDetail: true, options: new NativeEventOptions { HostOnly = true });
+            await _interop.AddEventListener(this, Id, "dateRangeChange", nameof(DateRangeChange), true, new NativeEventOptions { HostOnly = true });
         }
     }
 
@@ -83,4 +91,13 @@ public partial class DateDropdown
     {
         PropertyNameCaseInsensitive = true
     };
+    [JSInvokable]
+    public async Task DateSelect(JsonElement data)
+    {
+        var response = data.Deserialize<DateDropdownResponse>(JsonOptions);
+        if (response != null)
+        {
+            await DateSelectEvent.InvokeAsync(response);
+        }
+    }
 }

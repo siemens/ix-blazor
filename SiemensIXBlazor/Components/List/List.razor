@@ -1,0 +1,23 @@
+@* -----------------------------------------------------------------------
+// SPDX-FileCopyrightText: 2026 Siemens AG
+//
+// SPDX-License-Identifier: MIT
+//
+// This source code is licensed under the MIT license found in the
+// LICENSE file in the root directory of this source tree.
+//  -----------------------------------------------------------------------
+*@
+@namespace SiemensIXBlazor.Components
+@using Microsoft.AspNetCore.Components
+@inherits IXBaseComponent
+
+<ix-list @attributes="UserAttributes" id="@Id" class="@Class" style="@Style"
+         divider="@(Divider ? "true" : null)" item-gap="@(ItemGap.ToString())"
+         variant="@(Variant?.ToString())" active="@BooleanAttribute(Active)" disabled="@BooleanAttribute(Disabled)"
+         checkbox="@BooleanAttribute(Checkbox)" action-on-hover="@BooleanAttribute(ActionOnHover)"
+         action-slot-alignment="@(ActionSlotAlignment?.ToString())" draggable="@(Draggable ? "true" : null)"
+         drag-behavior="@(DragBehavior.ToString())" i18n-list-item="@I18nListItem"
+         i18n-reorder-lifted="@I18nReorderLifted" i18n-reorder-position="@I18nReorderPosition"
+         i18n-reorder-dropped="@I18nReorderDropped" i18n-reorder-cancelled="@I18nReorderCancelled">
+    <CascadingValue Value="@Defaults">@ChildContent</CascadingValue>
+</ix-list>

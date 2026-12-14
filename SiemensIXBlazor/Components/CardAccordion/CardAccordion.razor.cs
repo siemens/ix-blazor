@@ -21,7 +21,10 @@ namespace SiemensIXBlazor.Components
         public bool Collapse { get; set; } = false;
 
         [Parameter]
-        public CardAccordionVariant Variant { get; set; } = CardAccordionVariant.outline;
+        public bool Outline { get; set; } = true;
+        [Parameter]
+        [Obsolete("Set the status variant on the parent Card instead.")]
+        public CardAccordionVariant Variant { get; set; } = CardAccordionVariant.@base;
 
         [Parameter]
         public RenderFragment? ChildContent { get; set; }

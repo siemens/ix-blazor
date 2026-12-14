@@ -29,8 +29,7 @@ public class DateDropdownTest : TestContextBase
             .Add(p => p.To, "2026/01/31")
             .Add(p => p.SingleSelection, true)
             .Add(p => p.ShowWeekNumbers, true)
-            .Add(p => p.Variant, ButtonVariant.secondary)
-            .Add(p => p.I18nDone, "Apply"));
+            .Add(p => p.Variant, ButtonVariant.secondary));
 
         var element = cut.Find("ix-date-dropdown");
         Assert.Equal("last-week", element.GetAttribute("date-range-id"));
@@ -38,6 +37,7 @@ public class DateDropdownTest : TestContextBase
         Assert.Equal("2026/01/01", element.GetAttribute("from"));
         Assert.Equal("2026/01/31", element.GetAttribute("to"));
         Assert.Equal("secondary", element.GetAttribute("variant"));
+        Assert.Null(element.GetAttribute("i18n-done"));
         Assert.Contains("single-selection", cut.Markup);
         Assert.Contains("show-week-numbers", cut.Markup);
         Assert.DoesNotContain(" range=", cut.Markup);

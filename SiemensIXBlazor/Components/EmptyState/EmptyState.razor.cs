@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,8 +14,8 @@ using SiemensIXBlazor.Interops;
 
 namespace SiemensIXBlazor.Components
 {
-	public partial class EmptyState
-	{
+    public partial class EmptyState
+    {
         [Parameter, EditorRequired]
         public string Id { get; set; }
         [Parameter]
@@ -24,7 +24,7 @@ namespace SiemensIXBlazor.Components
         /// Optional empty state action
         /// </summary>
         [Parameter]
-		public string? Action { get; set; }
+        public string? Action { get; set; }
         /// <summary>
         /// Empty state header
         /// </summary>
@@ -41,10 +41,10 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public string Layout { get; set; } = "large";
         /// <summary>
-        /// Optional empty state sub header
+        /// Optional empty state description
         /// </summary>
         [Parameter]
-        public string? SubHeader { get; set; }
+        public string? Description { get; set; }
         /// <summary>
         /// Empty state action click event
         /// </summary>

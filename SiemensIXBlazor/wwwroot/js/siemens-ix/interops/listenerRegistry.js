@@ -12,10 +12,10 @@ export function createListenerRegistry(prefix) {
   let nextId = 0;
 
   return {
-    add(element, eventName, listener) {
+    add(element, eventName, listener, dispose) {
       const listenerId = `${prefix}-${++nextId}`;
       element.addEventListener(eventName, listener);
-      listeners.set(listenerId, { element, eventName, listener });
+      listeners.set(listenerId, { element, eventName, listener, dispose });
       return listenerId;
     },
 
@@ -25,8 +25,12 @@ export function createListenerRegistry(prefix) {
         return;
       }
 
-      registration.element.removeEventListener(registration.eventName, registration.listener);
       listeners.delete(listenerId);
+      try {
+        registration.element.removeEventListener(registration.eventName, registration.listener);
+      } finally {
+        registration.dispose?.();
+      }
     },
   };
 }

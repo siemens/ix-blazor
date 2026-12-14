@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -17,12 +17,19 @@ namespace SiemensIXBlazor.Components.MenuSettings
 {
     public partial class MenuSettings
     {
+        private string? _activeTabKey;
+
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
         [Parameter, EditorRequired]
         public string Id { get; set; } = string.Empty;
         [Parameter]
-        public string? ActiveTabKey { get; set; }
+        [Obsolete("Only used for legacy MenuSettingsItem integrations. Use TabItem.Selected for current tab state.")]
+        public string? ActiveTabKey
+        {
+            get => _activeTabKey;
+            set => _activeTabKey = value;
+        }
         [Parameter]
         public string AriaLabelCloseButton { get; set; } = "Close Settings";
         [Parameter]

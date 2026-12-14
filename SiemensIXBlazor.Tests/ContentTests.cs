@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -11,7 +11,7 @@ using SiemensIXBlazor.Components;
 
 namespace SiemensIXBlazor.Tests
 {
-    public class ContentTests: TestContextBase
+    public class ContentTests : TestContextBase
     {
         [Fact]
         public void ContentRendersChildContent()

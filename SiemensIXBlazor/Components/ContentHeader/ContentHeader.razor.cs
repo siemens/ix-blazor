@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -22,6 +22,12 @@ namespace SiemensIXBlazor.Components
         public RenderFragment? ChildContent { get; set; }
         [Parameter]
         public RenderFragment? HeaderContent { get; set; }
+        [Parameter]
+        public RenderFragment? SecondaryActionsContent { get; set; }
+        [Parameter]
+        public ContentHeaderTextOverflow TextOverflow { get; set; } = ContentHeaderTextOverflow.wrap;
+        [Parameter]
+        public string AriaLabelMoreActions { get; set; } = "More actions";
         [Parameter]
         public bool HasBackButton { get; set; } = false;
         [Parameter]

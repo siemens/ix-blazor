@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -23,13 +23,13 @@ public class FlipTileTest : TestContextBase
         var cut = Render<FlipTile>(parameters => parameters
             .Add(p => p.Id, "ix-flip")
             .Add(p => p.ChildContent, (RenderFragment)(builder => builder.AddMarkupContent(0, "Test content")))
-            .Add(p => p.Variant, FlipTileVariant.primary)
+            .Add(p => p.Variant, FlipTileVariant.accent)
             .Add(p => p.Height, 20)
             .Add(p => p.Width, 25)
             .Add(p => p.Index, 5));
 
         // Assert
-        cut.MarkupMatches("<ix-flip-tile id=\"ix-flip\" variant=\"primary\" height=\"20\" width=\"25\" index=\"5\" >Test content</ix-flip-tile>");
+        cut.MarkupMatches("<ix-flip-tile id=\"ix-flip\" variant=\"accent\" height=\"20\" width=\"25\" index=\"5\" >Test content</ix-flip-tile>");
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public class FlipTileTest : TestContextBase
         var cut = Render<FlipTile>(parameters => parameters
             .Add(p => p.Id, "ix-flip")
             .Add(p => p.ChildContent, (RenderFragment)(builder => builder.AddMarkupContent(0, "Test content")))
-            .Add(p => p.Variant, FlipTileVariant.alarm)
+            .Add(p => p.Variant, FlipTileVariant.danger)
             .Add(p => p.ToggleEvent, EventCallback.Factory.Create<int>(this, () => isToggleEventOccured = true))
             .Add(p => p.Height, 20)
             .Add(p => p.Width, 25));
@@ -82,7 +82,7 @@ public class FlipTileTest : TestContextBase
 
         // Assert
         Assert.Equal(FlipTileVariant.filled, cut.Instance.Variant);
-        cut.MarkupMatches("<ix-flip-tile id=\"ix-flip\" variant=\"filled\" height=\"15.125\" width=\"16\" index=\"0\" >Test content</ix-flip-tile>");
+        cut.MarkupMatches("<ix-flip-tile id=\"ix-flip\" variant=\"filled\" height=\"242\" width=\"256\" index=\"0\" >Test content</ix-flip-tile>");
     }
 
     [Fact]
@@ -93,8 +93,8 @@ public class FlipTileTest : TestContextBase
             .Add(p => p.Id, "ix-flip"));
 
         // Assert
-        Assert.Equal(15.125, cut.Instance.Height);
-        Assert.Equal(16, cut.Instance.Width);
+        Assert.Equal(242, cut.Instance.Height);
+        Assert.Equal(256, cut.Instance.Width);
     }
 
     [Fact]
@@ -190,12 +190,16 @@ public class FlipTileTest : TestContextBase
     }
 
     [Theory]
-    [InlineData(FlipTileVariant.alarm, "alarm")]
+    [InlineData(FlipTileVariant.danger, "danger")]
     [InlineData(FlipTileVariant.filled, "filled")]
-    [InlineData(FlipTileVariant.info, "info")]
+    [InlineData(FlipTileVariant.information, "information")]
     [InlineData(FlipTileVariant.outline, "outline")]
-    [InlineData(FlipTileVariant.primary, "primary")]
+    [InlineData(FlipTileVariant.accent, "accent")]
     [InlineData(FlipTileVariant.warning, "warning")]
+    [InlineData(FlipTileVariant.caution, "caution")]
+    [InlineData(FlipTileVariant.critical, "critical")]
+    [InlineData(FlipTileVariant.success, "success")]
+    [InlineData(FlipTileVariant.neutral, "neutral")]
     public void AllVariantsRenderCorrectly(FlipTileVariant variant, string expectedVariant)
     {
         // Arrange & Act
@@ -206,7 +210,7 @@ public class FlipTileTest : TestContextBase
 
         // Assert
         Assert.Equal(variant, cut.Instance.Variant);
-        cut.MarkupMatches($"<ix-flip-tile id=\"ix-flip\" variant=\"{expectedVariant}\" height=\"15.125\" width=\"16\" index=\"0\" >Test content</ix-flip-tile>");
+        cut.MarkupMatches($"<ix-flip-tile id=\"ix-flip\" variant=\"{expectedVariant}\" height=\"242\" width=\"256\" index=\"0\" >Test content</ix-flip-tile>");
     }
 
     [Fact]

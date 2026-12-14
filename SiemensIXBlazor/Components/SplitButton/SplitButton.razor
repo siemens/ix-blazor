@@ -28,7 +28,7 @@
 				 icon="@Icon"
 				 style="@Style"
 				 class="@Class"
-				 close-behavior="@(EnumParser<CloseBehavior>.EnumToString(CloseBehavior))"
+				 close-behavior="@(CloseBehavior is CloseBehavior.True or CloseBehavior.False ? null : EnumParser<CloseBehavior>.EnumToString(CloseBehavior))"
 				 variant="@(EnumParser<ButtonVariant>.EnumToString(Variant, replaceUnderscores: true))">
 	@ChildContent
 </ix-split-button>

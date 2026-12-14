@@ -73,4 +73,18 @@ public class RadioTests : TestContextBase
         Assert.Equal("selected", cut.Instance.Value);
         Assert.True(blurred);
     }
+
+    [Fact]
+    public void RadioRendersChildContentAndHostAttributes()
+    {
+        var cut = Render<Radio>(p => p.Add(x => x.Id, "radio").Add(x => x.Label, "Option")
+            .Add(x => x.Class, "custom").Add(x => x.Style, "color: inherit")
+            .Add(x => x.UserAttributes, new Dictionary<string, object> { ["aria-label"] = "Option" })
+            .Add(x => x.ChildContent, builder => builder.AddContent(0, "Radio label")));
+
+        var radio = cut.Find("ix-radio");
+        Assert.Contains("Radio label", radio.TextContent);
+        Assert.Equal("custom", radio.GetAttribute("class"));
+        Assert.Equal("Option", radio.GetAttribute("aria-label"));
+    }
 }

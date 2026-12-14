@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -18,7 +18,8 @@ namespace SiemensIXBlazor.Tests.Dropdown
         public void DropdownHeaderRendersWithoutCrashing()
         {
             // Arrange
-            var cut = Render<DropdownHeader>(parameters => {
+            var cut = Render<DropdownHeader>(parameters =>
+            {
                 parameters.Add(p => p.Label, "testLabel");
             });
 

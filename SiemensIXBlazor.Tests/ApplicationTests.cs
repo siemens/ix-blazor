@@ -23,7 +23,8 @@ namespace SiemensIXBlazor.Tests
         public void ApplicationRendersWithoutCrashing()
         {
             // Arrange
-            var cut = Render<Application>(parameters => {
+            var cut = Render<Application>(parameters =>
+            {
                 parameters.Add(p => p.Id, "testId");
                 parameters.Add(p => p.ForceBreakpoint, Enums.ForceBreakpoint.lg);
                 parameters.Add(p => p.Theme, "testTheme");
@@ -31,7 +32,7 @@ namespace SiemensIXBlazor.Tests
             });
 
             // Assert
-            cut.MarkupMatches("<ix-application id='testId' force-breakpoint='lg' theme='testTheme' color-schema='dark'></ix-application>");
+            cut.MarkupMatches("<ix-application id='testId' force-breakpoint='lg' theme='testTheme' color-schema='dark' i18n-skip-to-main='Skip to main content' i18n-skip-to-footer='Skip to footer'></ix-application>");
         }
 
         [Fact]
@@ -174,6 +175,21 @@ namespace SiemensIXBlazor.Tests
             // Assert
             Assert.Equal(config, cut.Instance.AppSwitchConfig);
         }
-        
+
+
+        [Fact]
+        public void RendersSkipLinkOptions()
+        {
+            var cut = Render<SiemensIXBlazor.Components.Application>(p => p
+                .Add(c => c.Id, "application").Add(c => c.DisableSkipLinks, true)
+                .Add(c => c.I18nSkipToMain, "Main").Add(c => c.I18nSkipToFooter, "Footer")
+                .Add(c => c.SkipLinkMainTarget, "main-target"));
+            var element = cut.Find("ix-application");
+            Assert.Equal("true", element.GetAttribute("disable-skip-links"));
+            Assert.Equal("Main", element.GetAttribute("i18n-skip-to-main"));
+            Assert.Equal("Footer", element.GetAttribute("i18n-skip-to-footer"));
+            Assert.Equal("main-target", element.GetAttribute("skip-link-main-target"));
+        }
+
     }
 }

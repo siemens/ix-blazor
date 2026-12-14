@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -26,6 +26,12 @@ namespace SiemensIXBlazor.Components.Pagination
         [Parameter]
         public string? AriaLabelPageSelection { get; set; } = "Page selection input";
         [Parameter]
+        public string AriaLabelJumpBackward { get; set; } = "Jump backward to {page}";
+        [Parameter]
+        public string AriaLabelJumpForward { get; set; } = "Jump forward to {page}";
+        [Parameter]
+        public string I18nPagination { get; set; } = "Pagination";
+        [Parameter]
         public int? Count { get; set; }
         [Parameter]
         public string I18nItems { get; set; } = "Items";
@@ -45,8 +51,11 @@ namespace SiemensIXBlazor.Components.Pagination
         public EventCallback<int> ItemCountChangedEvent { get; set; }
         [Parameter]
         public EventCallback<int> PageSelectedEvent { get; set; }
+        [Parameter]
+        public EventCallback<int> SelectedPageChanged { get; set; }
 
         private BaseInterop? _interop;
+        private int[]? _lastItemCountOptions;
 
         protected async override Task OnAfterRenderAsync(bool firstRender)
         {
@@ -55,8 +64,18 @@ namespace SiemensIXBlazor.Components.Pagination
                 _interop ??= new(JSRuntime);
 
                 await _interop.AddEventListener(this, Id, "itemCountChanged", "ItemCountChanged");
-                await _interop.AddEventListener(this, Id, "pageSelected", "PageSelected");
+                await _interop.AddEventListener(this, Id, "pageSelected", nameof(PageSelected), true,
+                    new NativeEventOptions { HostOnly = true, IgnoreCanceled = true });
             }
+
+            var options = ItemCountOptions?.ToArray();
+            if (options is null && _lastItemCountOptions is null)
+                return;
+            if (options is not null && _lastItemCountOptions is not null && options.SequenceEqual(_lastItemCountOptions))
+                return;
+
+            await _interop!.SetElementProperty(Id, "itemCountOptions", options ?? new[] { 10, 15, 20, 40, 100 });
+            _lastItemCountOptions = options;
         }
 
         [JSInvokable]
@@ -68,6 +87,8 @@ namespace SiemensIXBlazor.Components.Pagination
         [JSInvokable]
         public async Task PageSelected(int page)
         {
+            SelectedPage = page;
+            await SelectedPageChanged.InvokeAsync(page);
             await PageSelectedEvent.InvokeAsync(page);
         }
     }

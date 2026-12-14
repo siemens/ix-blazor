@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -15,4 +15,6 @@ public partial class Content
 {
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
 }

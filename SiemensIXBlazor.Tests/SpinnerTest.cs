@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -21,14 +21,34 @@ namespace SiemensIXBlazor.Tests
         {
             // Arrange
             var cut = Render<Spinner>(parameters => parameters
-                .Add(p => p.Size, "large")
+                .Add(p => p.Size, "xxl")
                 .Add(p => p.Variant, SpinnerVariant.primary)
                 .Add(p => p.Style, "color: red;")
                 .Add(p => p.Class, "test-class")
             );
 
             // Assert
-            cut.MarkupMatches("<ix-spinner size=\"large\" variant=\"primary\" style=\"color: red;\" class=\"test-class\"></ix-spinner>");
+            cut.MarkupMatches("<ix-spinner size=\"xxl\" variant=\"primary\" style=\"color: red;\" class=\"test-class\"></ix-spinner>");
+        }
+
+        [Theory]
+        [InlineData("xxs")]
+        [InlineData("xs")]
+        [InlineData("sm")]
+        [InlineData("md")]
+        [InlineData("xxl")]
+        public void RendersSupportedSize(string size)
+        {
+            var cut = Render<Spinner>(parameters => parameters.Add(p => p.Size, size));
+            Assert.Equal(size, cut.Find("ix-spinner").GetAttribute("size"));
+        }
+
+        [Fact]
+        public void DefaultSizeMatchesOfficialValue()
+        {
+            var cut = Render<Spinner>();
+            Assert.Equal("md", cut.Instance.Size);
+            Assert.Equal("md", cut.Find("ix-spinner").GetAttribute("size"));
         }
 
         [Fact]

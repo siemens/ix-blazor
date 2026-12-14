@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -28,7 +28,7 @@ namespace SiemensIXBlazor.Tests
                 parameters.Add(p => p.Icon, "testIcon");
                 parameters.Add(p => p.TooltipText, "tooltipText");
                 parameters.Add(p => p.Outline, true);
-                parameters.Add(p => p.Variant, PillVariant.primary);
+                parameters.Add(p => p.Variant, PillVariant.accent);
                 parameters.Add(p => p.ChildContent, builder =>
                 {
                     builder.OpenElement(0, "div");
@@ -38,7 +38,7 @@ namespace SiemensIXBlazor.Tests
             });
 
             // Assert
-            cut.MarkupMatches("<ix-pill align-left=\"true\" background=\"red\" pill-color=\"white\" icon=\"testIcon\" outline=\"true\" variant=\"primary\" tooltip-text='tooltipText'><div>Test child content</div></ix-pill>");
+            cut.MarkupMatches("<ix-pill align-left=\"true\" background=\"red\" pill-color=\"white\" icon=\"testIcon\" outline=\"true\" variant=\"accent\" tooltip-text='tooltipText'><div>Test child content</div></ix-pill>");
         }
 
         [Fact]
@@ -48,7 +48,7 @@ namespace SiemensIXBlazor.Tests
             var cut = Render<Pill>((Action<Bunit.ComponentParameterCollectionBuilder<Pill>>)(_ => { }));
 
             // Assert
-            cut.MarkupMatches("<ix-pill variant=\"primary\"></ix-pill>");
+            cut.MarkupMatches("<ix-pill variant=\"accent\"></ix-pill>");
         }
 
         [Fact]
@@ -104,6 +104,29 @@ namespace SiemensIXBlazor.Tests
                 .Add(p => p.TooltipText, false));
 
             Assert.False(cut.Find("ix-pill").HasAttribute("tooltip-text"));
+        }
+
+        [Fact]
+        public void RendersV6DefaultStatus()
+        {
+            var cut = Render<Pill>();
+            Assert.Equal("accent", cut.Find("ix-pill").GetAttribute("variant"));
+        }
+
+        [Theory]
+        [InlineData(SiemensIXBlazor.Enums.Pill.PillVariant.danger, "danger")]
+        [InlineData(SiemensIXBlazor.Enums.Pill.PillVariant.warning, "warning")]
+        [InlineData(SiemensIXBlazor.Enums.Pill.PillVariant.caution, "caution")]
+        [InlineData(SiemensIXBlazor.Enums.Pill.PillVariant.information, "information")]
+        [InlineData(SiemensIXBlazor.Enums.Pill.PillVariant.accent, "accent")]
+        [InlineData(SiemensIXBlazor.Enums.Pill.PillVariant.critical, "critical")]
+        [InlineData(SiemensIXBlazor.Enums.Pill.PillVariant.success, "success")]
+        [InlineData(SiemensIXBlazor.Enums.Pill.PillVariant.neutral, "neutral")]
+        [InlineData(SiemensIXBlazor.Enums.Pill.PillVariant.custom, "custom")]
+        public void RendersV6Status(SiemensIXBlazor.Enums.Pill.PillVariant value, string expected)
+        {
+            var cut = Render<Pill>(p => p.Add(x => x.Variant, value));
+            Assert.Equal(expected, cut.Find("ix-pill").GetAttribute("variant"));
         }
     }
 }

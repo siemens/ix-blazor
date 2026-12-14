@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -17,6 +17,10 @@ namespace SiemensIXBlazor.Components.Slider
         private Lazy<Task<IJSObjectReference>>? _moduleTask;
         private DotNetObjectReference<Slider>? _dotNetReference;
         private string? _listenerId;
+        private double[]? _lastMarker;
+        private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
+        private bool _disposed;
+
 
         [Parameter, EditorRequired]
         public string Id { get; set; } = string.Empty;
@@ -61,37 +65,71 @@ namespace SiemensIXBlazor.Components.Slider
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            if (firstRender)
+            await _lifecycleGate.WaitAsync();
+            try
             {
-                _moduleTask = new(() => JSRuntime.InvokeAsync<IJSObjectReference>(
-                    "import", "./_content/Siemens.IX.Blazor/js/siemens-ix/interops/sliderInterop.js").AsTask());
-
-                var module = await _moduleTask.Value;
-
-                _dotNetReference = DotNetObjectReference.Create(this);
-                _listenerId = await module.InvokeAsync<string?>(
-                    "listenEvent",
-                    _dotNetReference,
-                    Id,
-                    "valueChange",
-                    "ValueChanged"
-                );
-
-                if (Marker is { Length: > 0 })
+                if (_disposed)
                 {
-                    await module.InvokeAsync<object>("setMarker", Id, Marker);
+                    return;
                 }
+                if (firstRender)
+                {
+                    _moduleTask = new(() => JSRuntime.InvokeAsync<IJSObjectReference>(
+                        "import", "./_content/Siemens.IX.Blazor/js/siemens-ix/interops/sliderInterop.js").AsTask());
+
+                    var module = await _moduleTask.Value;
+
+                    if (_disposed)
+                    {
+                        return;
+                    }
+
+                    _dotNetReference = DotNetObjectReference.Create(this);
+                    _listenerId = await module.InvokeAsync<string?>(
+                        "listenEvent",
+                        _dotNetReference,
+                        Id,
+                        "valueChange",
+                        "ValueChanged"
+                    );
+
+                    if (_disposed)
+                    {
+                        return;
+                    }
+                }
+                if (Marker is null ? _lastMarker is not null : _lastMarker is null || !Marker.SequenceEqual(_lastMarker))
+                {
+                    var module = await _moduleTask!.Value;
+                    await module.InvokeAsync<object>("setMarker", Id, Marker);
+                    _lastMarker = Marker?.ToArray();
+                }
+            }
+            finally
+            {
+                _lifecycleGate.Release();
             }
         }
 
         [JSInvokable]
         public async Task ValueChanged(double value)
         {
+            if (_disposed)
+            {
+                return;
+            }
+            Value = value;
             await ValueChangeEvent.InvokeAsync(value);
         }
 
         public override async ValueTask DisposeAsync()
         {
+            if (_disposed)
+            {
+                return;
+            }
+            _disposed = true;
+            await _lifecycleGate.WaitAsync();
             try
             {
                 if (_moduleTask?.IsValueCreated == true)
@@ -126,7 +164,9 @@ namespace SiemensIXBlazor.Components.Slider
             {
                 _dotNetReference?.Dispose();
                 _dotNetReference = null;
+                _lifecycleGate.Release();
             }
+            await base.DisposeAsync();
         }
     }
 }

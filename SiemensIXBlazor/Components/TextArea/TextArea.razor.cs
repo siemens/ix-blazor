@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -93,17 +93,36 @@ namespace SiemensIXBlazor.Components.TextArea
         public EventCallback<string> ValueChangeEvent { get; set; }
 
         [Parameter]
+        public EventCallback<string> ValueChanged { get; set; }
+
+        [Parameter]
         public EventCallback<string> IxChangeEvent { get; set; }
+
+        public async Task ClearAsync()
+        {
+            _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
+            await _interop.InvokeElementMethodAsync(Id, "clear");
+        }
+
+        public async Task<ValidityState> GetValidityStateAsync()
+        {
+            _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
+            return await _interop.InvokeMethod<ValidityState>(Id, "getValidityState");
+        }
 
         public async Task FocusInputAsync()
         {
             _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
             await _interop.InvokeVoidMethod(Id, "focusInput");
         }
 
         public async Task<IJSObjectReference?> GetNativeInputElementAsync()
         {
             _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
             return await _interop.InvokeElementMethodAsync<IJSObjectReference>(Id, "getNativeInputElement");
         }
 
@@ -125,6 +144,7 @@ namespace SiemensIXBlazor.Components.TextArea
             string newValue = valueState.GetString() ?? "";
             Value = newValue;
             await ValueChangeEvent.InvokeAsync(newValue);
+            await ValueChanged.InvokeAsync(newValue);
             await InvokeAsync(StateHasChanged);
         }
 

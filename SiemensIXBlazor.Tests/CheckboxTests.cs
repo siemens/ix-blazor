@@ -120,4 +120,13 @@ public class CheckboxTests : TestContextBase
         Assert.Equal("on", cut.Instance.Value);
         Assert.Equal("on", callbackValue);
     }
+
+    [Fact]
+    public void CheckboxRendersChildContent()
+    {
+        var cut = Render<Checkbox>(p => p.Add(x => x.Id, "checkbox")
+            .Add(x => x.ChildContent, builder => builder.AddContent(0, "Checkbox label")));
+
+        Assert.Contains("Checkbox label", cut.Find("ix-checkbox").TextContent);
+    }
 }

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -11,8 +11,13 @@ namespace SiemensIXBlazor.Enums.KPI
 {
     public enum KpiState
     {
-        Alarm,
-        Neutral,
-        Warning
+        Danger,
+        Warning,
+        Caution,
+        Information,
+        Accent,
+        Critical,
+        Success,
+        Neutral
     }
 }

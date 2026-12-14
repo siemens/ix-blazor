@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,6 +14,9 @@ namespace SiemensIXBlazor.Components
 {
     public partial class IconButton
     {
+        [CascadingParameter(Name = "IXContentHeaderActionSlot")]
+        private string? ContentHeaderActionSlot { get; set; }
+
         [Parameter]
         public string? IconColor { get; set; }
         [Parameter]
@@ -25,7 +28,7 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public bool Oval { get; set; } = false;
         [Parameter]
-        public IconButtonSize Size { get; set; } = IconButtonSize._24;
+        public IconButtonSize Size { get; set; } = IconButtonSize._20;
         [Parameter]
         public ButtonType Type { get; set; } = ButtonType.Button;
         [Parameter]

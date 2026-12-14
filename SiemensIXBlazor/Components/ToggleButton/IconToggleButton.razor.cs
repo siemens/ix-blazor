@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -31,7 +31,7 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public bool Pressed { get; set; } = false;
         [Parameter]
-        public IconButtonSize Size { get; set; } = IconButtonSize._24;
+        public IconButtonSize Size { get; set; } = IconButtonSize._20;
         [Parameter]
         public ButtonVariant Variant { get; set; } = ButtonVariant.subtle_primary;
         [Parameter]

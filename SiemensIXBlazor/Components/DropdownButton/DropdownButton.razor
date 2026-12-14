@@ -22,6 +22,7 @@
                     placement="@(Placement.HasValue ? EnumParser<DropdownButtonPlacement>.EnumToString(Placement.Value, replaceUnderscores: true) : null)"
                     icon="@Icon" 
                     close-behavior="@(CloseBehavior is bool ? null : CloseBehaviorAttribute)"
+ navigation-mode="@(SiemensIXBlazor.Helpers.EnumParser<SiemensIXBlazor.Enums.Dropdown.DropdownNavigationMode>.EnumToString(NavigationMode, replaceUnderscores: true))"
                     disabled="@(Disabled ? "true" : null)"
                     enable-top-layer="@(EnableTopLayer ? "true" : null)"
                     focus-checked-item="@(FocusCheckedItem ? "true" : null)"

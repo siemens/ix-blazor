@@ -93,7 +93,7 @@ public class ModalServiceTest : TestContextBase
 
         var instance = await service.OpenAsync<string>(config);
         host.Render();
-        var allowed = await host.Instance.BeforeDismiss(JsonDocument.Parse("\"blocked\"").RootElement);
+        var allowed = await host.Instance.BeforeDismiss(GetRequiredId(host.Find("ix-modal")), JsonDocument.Parse("\"blocked\"").RootElement);
 
         Assert.False(allowed);
         Assert.True(wasCalled);
@@ -113,7 +113,7 @@ public class ModalServiceTest : TestContextBase
             Content = builder => builder.AddContent(0, "Close content"),
         });
         host.Render();
-        await host.Instance.DialogClose(JsonDocument.Parse("\"saved\"").RootElement);
+        await host.Instance.DialogClose(GetRequiredId(host.Find("ix-modal")), JsonDocument.Parse("\"saved\"").RootElement);
 
         Assert.Equal("saved", await closed.Closed);
         host.Render();
@@ -123,7 +123,7 @@ public class ModalServiceTest : TestContextBase
             Content = builder => builder.AddContent(0, "Dismiss content"),
         });
         host.Render();
-        await host.Instance.DialogDismiss(JsonDocument.Parse("42").RootElement);
+        await host.Instance.DialogDismiss(GetRequiredId(host.Find("ix-modal")), JsonDocument.Parse("42").RootElement);
 
         Assert.Equal(42, await dismissed.Dismissed);
     }
@@ -133,11 +133,21 @@ public class ModalServiceTest : TestContextBase
     {
         var jsRuntime = new Mock<IJSRuntime>();
         Services.AddSingleton<IJSRuntime>(jsRuntime.Object);
+        var ready = new TaskCompletionSource<Microsoft.JSInterop.Infrastructure.IJSVoidResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        jsRuntime.Setup(x => x.InvokeAsync<Microsoft.JSInterop.Infrastructure.IJSVoidResult>(
+            "siemensIXInterop.modal.show", It.IsAny<object[]>()))
+            .Returns(new ValueTask<Microsoft.JSInterop.Infrastructure.IJSVoidResult>(ready.Task));
         var service = new ModalService(jsRuntime.Object);
+        Services.AddSingleton(service);
+        _ = Render<ModalHost>();
         var instance = await service.OpenAsync<string>(new ModalConfig());
 
-        await instance.CloseAsync("close-reason");
-        await instance.DismissAsync("dismiss-reason");
+        var close = instance.CloseAsync("close-reason");
+        var dismiss = instance.DismissAsync("dismiss-reason");
+        Assert.False(close.IsCompleted);
+        Assert.False(dismiss.IsCompleted);
+        ready.SetResult(default!);
+        await Task.WhenAll(close, dismiss).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.Contains(jsRuntime.Invocations, invocation =>
             invocation.Method.Name == nameof(IJSRuntime.InvokeAsync) &&
@@ -150,20 +160,33 @@ public class ModalServiceTest : TestContextBase
     }
 
     [Fact]
-    public async Task ModalService_RejectsOpeningASecondModalAndRejectsStaleInstances()
+    public async Task ModalService_SupportsIndependentInstancesAndRejectsStaleHandles()
     {
-        Services.AddSingleton<ModalService>(services =>
-            new ModalService(services.GetRequiredService<IJSRuntime>()));
+        Services.AddSingleton<ModalService>(services => new ModalService(services.GetRequiredService<IJSRuntime>()));
         var service = Services.GetRequiredService<ModalService>();
-        var host = Render<ModalHost>((Action<Bunit.ComponentParameterCollectionBuilder<ModalHost>>)(_ => { }));
-        var first = await service.OpenAsync<string>(new ModalConfig());
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.OpenAsync<string>(new ModalConfig()));
-
+        var host = Render<ModalHost>();
+        var first = await service.OpenAsync<string>(new ModalConfig { Content = b => b.AddContent(0, "First"), BeforeDismiss = _ => Task.FromResult(false) });
+        var second = await service.OpenAsync<int>(new ModalConfig { Content = b => b.AddContent(0, "Second") });
         host.Render();
-        await host.Instance.DialogDismiss(null);
-
+        var elements = host.FindAll("ix-modal");
+        Assert.Equal(2, elements.Count);
+        var firstId = GetRequiredId(elements[0]);
+        var secondId = GetRequiredId(elements[1]);
+        Assert.NotEqual(firstId, secondId);
+        Assert.False(await host.Instance.BeforeDismiss(firstId, null));
+        Assert.True(await host.Instance.BeforeDismiss(secondId, null));
+        await host.Instance.DialogClose(secondId, JsonDocument.Parse("42").RootElement);
+        Assert.Equal(42, await second.Closed);
+        Assert.False(first.Closed.IsCompleted);
+        host.Render();
+        Assert.Equal(firstId, GetRequiredId(host.Find("ix-modal")));
+        await host.Instance.DialogClose(secondId, null);
+        Assert.False(first.Closed.IsCompleted);
+        await host.Instance.DialogDismiss(firstId, JsonDocument.Parse("\"dismissed\"").RootElement);
+        Assert.Equal("dismissed", await first.Dismissed);
         await Assert.ThrowsAsync<InvalidOperationException>(() => first.CloseAsync("stale"));
     }
+
+    private static string GetRequiredId(AngleSharp.Dom.IElement element) =>
+        element.Id ?? throw new InvalidOperationException("The rendered modal must have an ID.");
 }

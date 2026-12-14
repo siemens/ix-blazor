@@ -46,20 +46,38 @@ public partial class Popover : IAsyncDisposable
     [Parameter]
     public EventCallback<bool> ShowChangedEvent { get; set; }
 
+    [Parameter]
+    public bool PreventShowChangeDefault { get; set; }
+
     private BaseInterop _interop = null!;
+    private object? _lastTrigger;
+    private bool? _lastPreventShowChangeDefault;
+    private string? _showChangeListener;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             _interop = new(JSRuntime);
-            await _interop.AddEventListener(this, Id, "showChange", "ShowChange");
-            await _interop.AddEventListener(this, Id, "showChanged", "ShowChanged");
+            RegisterDisposable(_interop);
+            await _interop.AddEventListener(this, Id, "showChanged", "ShowChanged", true, new NativeEventOptions { HostOnly = true });
         }
 
-        if (Trigger is not null and not string)
+        if (_lastPreventShowChangeDefault != PreventShowChangeDefault)
         {
-            await _interop.SetElementProperty(Id, "trigger", Trigger);
+            if (_showChangeListener is not null)
+                await _interop.RemoveEventListenerAsync(_showChangeListener);
+            _showChangeListener = await _interop.RegisterEventListenerAsync(this, Id, "showChange", "ShowChange", true,
+                new NativeEventOptions { HostOnly = true, PreventDefault = PreventShowChangeDefault });
+            _lastPreventShowChangeDefault = PreventShowChangeDefault;
+        }
+        if (!Equals(_lastTrigger, Trigger))
+        {
+            if (Trigger is null)
+                await _interop.ClearElementProperty(Id, "trigger");
+            else
+                await _interop.SetElementProperty(Id, "trigger", Trigger);
+            _lastTrigger = Trigger;
         }
     }
 

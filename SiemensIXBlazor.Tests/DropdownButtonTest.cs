@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -122,4 +122,13 @@ public class DropdownButtonTest : TestContextBase
         Assert.Throws<ArgumentException>(() => Render<DropdownButton>(parameters =>
             parameters.Add(p => p.CloseBehavior, new object())));
     }
+
+    [Fact]
+    public void SupportsRovingNavigation()
+    {
+        var cut = Render<DropdownButton>(p => p.Add(c => c.NavigationMode,
+            SiemensIXBlazor.Enums.Dropdown.DropdownNavigationMode.roving_tabindex));
+        Assert.Equal("roving-tabindex", cut.Find("ix-dropdown-button").GetAttribute("navigation-mode"));
+    }
+
 }

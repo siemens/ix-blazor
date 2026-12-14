@@ -11,33 +11,63 @@ using Microsoft.JSInterop;
 
 namespace SiemensIXBlazor.Interops;
 
-internal sealed class DropdownInterop(IJSRuntime jsRuntime, string elementId) : IAsyncDisposable
+internal sealed class DropdownInterop(IJSRuntime jsRuntime, string elementId, CancellationToken disposalToken) : IAsyncDisposable
 {
     private readonly Lazy<Task<IJSObjectReference>> moduleTask = new(() => jsRuntime.InvokeAsync<IJSObjectReference>(
         "import", "./_content/Siemens.IX.Blazor/js/siemens-ix/interops/dropdownInterop.js").AsTask());
     private DotNetObjectReference<object>? dotNetReference;
+    private readonly SemaphoreSlim lifecycleGate = new(1, 1);
 
-    public async Task AttachEventAsync(object caller, string elementId, string eventName, string callbackName)
+    public async Task AttachEventAsync(object caller, string elementId, string eventName, string callbackName, bool preventDefault = false)
     {
-        dotNetReference ??= DotNetObjectReference.Create(caller);
-        var module = await moduleTask.Value;
-        await module.InvokeVoidAsync("attachEvent", dotNetReference, elementId, eventName, callbackName);
+        await lifecycleGate.WaitAsync();
+        try
+        {
+            disposalToken.ThrowIfCancellationRequested();
+            dotNetReference ??= DotNetObjectReference.Create(caller);
+            var module = await moduleTask.Value;
+            disposalToken.ThrowIfCancellationRequested();
+            await module.InvokeVoidAsync("attachEvent", dotNetReference, elementId, eventName, callbackName, preventDefault);
+            disposalToken.ThrowIfCancellationRequested();
+        }
+        finally
+        {
+            lifecycleGate.Release();
+        }
     }
 
-    public async Task SetPropertyAsync(string elementId, string propertyName, object propertyValue)
-    {
-        var module = await moduleTask.Value;
-        await module.InvokeVoidAsync("setProperty", elementId, propertyName, propertyValue);
-    }
+    public Task SetPropertyAsync(string elementId, string propertyName, object propertyValue) =>
+        InvokeAsync(module => module.InvokeVoidAsync("setProperty", elementId, propertyName, propertyValue).AsTask());
 
-    public async Task UpdatePositionAsync(string elementId)
+    public Task SetReferenceAsync(string elementId, string propertyName, object? value) =>
+        InvokeAsync(module => module.InvokeVoidAsync("setReference", elementId, propertyName, value).AsTask());
+
+    public Task ShowAtAsync(string elementId, double x, double y) =>
+        InvokeAsync(module => module.InvokeVoidAsync("showAt", elementId, x, y).AsTask());
+
+    public Task UpdatePositionAsync(string elementId) =>
+        InvokeAsync(module => module.InvokeVoidAsync("updatePosition", elementId).AsTask());
+
+    private async Task InvokeAsync(Func<IJSObjectReference, Task> action)
     {
-        var module = await moduleTask.Value;
-        await module.InvokeVoidAsync("updatePosition", elementId);
+        await lifecycleGate.WaitAsync();
+        try
+        {
+            disposalToken.ThrowIfCancellationRequested();
+            var module = await moduleTask.Value;
+            disposalToken.ThrowIfCancellationRequested();
+            await action(module);
+            disposalToken.ThrowIfCancellationRequested();
+        }
+        finally
+        {
+            lifecycleGate.Release();
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
+        await lifecycleGate.WaitAsync();
         try
         {
             if (moduleTask.IsValueCreated)
@@ -54,6 +84,7 @@ internal sealed class DropdownInterop(IJSRuntime jsRuntime, string elementId) : 
         {
             dotNetReference?.Dispose();
             dotNetReference = null;
+            lifecycleGate.Release();
         }
     }
 }

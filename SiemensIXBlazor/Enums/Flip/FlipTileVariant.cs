@@ -11,11 +11,15 @@ namespace SiemensIXBlazor.Enums.Flip
 {
     public enum FlipTileVariant
     {
-        alarm,
-        filled,
-        info,
         outline,
-        primary,
-        warning
+        filled,
+        danger,
+        warning,
+        caution,
+        information,
+        accent,
+        critical,
+        success,
+        neutral
     }
 }

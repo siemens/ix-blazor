@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,10 +14,6 @@ namespace SiemensIXBlazor.Components
 {
     public partial class KPI
     {
-        [Parameter]
-        public string? AriaLabelAlarmIcon { get; set; }
-        [Parameter]
-        public string? AriaLabelWarningIcon { get; set; }   
         [Parameter]
         public string? Label { get; set; }
         [Parameter]

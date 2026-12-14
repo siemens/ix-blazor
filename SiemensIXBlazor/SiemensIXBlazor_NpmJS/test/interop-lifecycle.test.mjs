@@ -55,7 +55,9 @@ test("checkbox interop assigns parsed values and tolerates missing elements", ()
   assert.equal(element.checked, true);
   assert.equal(element.indeterminate, true);
   assert.equal(element.value, "selected");
-  assert.doesNotThrow(() => checkboxInterop.setChecked("missing-checkbox", "false"));
+  assert.doesNotThrow(() =>
+    checkboxInterop.setChecked("missing-checkbox", "false"),
+  );
 });
 
 test("menu interop forwards optional and required arguments", async () => {
@@ -64,7 +66,8 @@ test("menu interop forwards optional and required arguments", async () => {
   element.id = "menu-element";
   const calls = [];
   element.toggleMenu = (...args) => calls.push(["toggleMenu", ...args]);
-  element.toggleMapExpand = (...args) => calls.push(["toggleMapExpand", ...args]);
+  element.toggleMapExpand = (...args) =>
+    calls.push(["toggleMapExpand", ...args]);
   element.toggleSettings = (...args) => calls.push(["toggleSettings", ...args]);
   element.toggleAbout = (...args) => calls.push(["toggleAbout", ...args]);
   window.document.body.appendChild(element);
@@ -86,7 +89,7 @@ test("menu interop forwards optional and required arguments", async () => {
   ]);
   await assert.rejects(
     () => menuInterop.toggleMenu("missing-menu"),
-    /Element with ID missing-menu not found/
+    /Element with ID missing-menu not found/,
   );
 });
 
@@ -110,10 +113,12 @@ test("file upload interop serializes files and supports programmatic selection",
     caller,
     element.id,
     "filesChanged",
-    "FilesChanged"
+    "FilesChanged",
   );
   const file = new window.File(["hello"], "hello.txt", { type: "text/plain" });
-  element.dispatchEvent(new window.CustomEvent("filesChanged", { detail: [file] }));
+  element.dispatchEvent(
+    new window.CustomEvent("filesChanged", { detail: [file] }),
+  );
   await new Promise((resolve) => setTimeout(resolve, 50));
 
   fileUploadInterop.setFilesToUpload(element.id, [file]);
@@ -121,12 +126,19 @@ test("file upload interop serializes files and supports programmatic selection",
 
   assert.equal(listenerId, "file-upload-listener-1");
   assert.deepEqual(assignedFiles, [file]);
-  assert.deepEqual(calls, [["FilesChanged", [{
-    name: "hello.txt",
-    size: 5,
-    type: "text/plain",
-    data: "aGVsbG8=",
-  }]]]);
+  assert.deepEqual(calls, [
+    [
+      "FilesChanged",
+      [
+        {
+          name: "hello.txt",
+          size: 5,
+          type: "text/plain",
+          data: "aGVsbG8=",
+        },
+      ],
+    ],
+  ]);
 });
 
 test("file upload interop handles missing elements and empty selections", async () => {
@@ -141,14 +153,16 @@ test("file upload interop handles missing elements and empty selections", async 
         caller,
         "missing-upload",
         "filesChanged",
-        "FilesChanged"
+        "FilesChanged",
       ),
-      undefined
+      undefined,
     );
-    assert.doesNotThrow(() => fileUploadInterop.removeFileUploadEventHandler(null));
+    assert.doesNotThrow(() =>
+      fileUploadInterop.removeFileUploadEventHandler(null),
+    );
     assert.throws(
       () => fileUploadInterop.setFilesToUpload("missing-upload", []),
-      /Upload element with id missing-upload not found/
+      /Upload element with id missing-upload not found/,
     );
 
     const element = window.document.createElement("ix-upload");
@@ -159,13 +173,16 @@ test("file upload interop handles missing elements and empty selections", async 
       { invokeMethodAsync: (...args) => calls.push(args) },
       element.id,
       "filesChanged",
-      "FilesChanged"
+      "FilesChanged",
     );
-    element.dispatchEvent(new window.CustomEvent("filesChanged", { detail: [] }));
+    element.dispatchEvent(
+      new window.CustomEvent("filesChanged", { detail: [] }),
+    );
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     assert.ok(listenerId);
-    assert.deepEqual(calls, []);
+    assert.deepEqual(calls, [["FilesChanged", []]]);
+    fileUploadInterop.removeFileUploadEventHandler(listenerId);
   } finally {
     console.error = originalConsoleError;
   }
@@ -179,7 +196,7 @@ test("file upload interop rejects a missing setFilesToUpload method", () => {
 
   assert.throws(
     () => fileUploadInterop.setFilesToUpload(element.id, []),
-    /Upload element with id unsupported-upload not found/
+    /Upload element with id unsupported-upload not found/,
   );
 });
 
@@ -194,7 +211,7 @@ test("file upload interop does not invoke Blazor when FileReader fails", async (
     caller,
     element.id,
     "filesChanged",
-    "FilesChanged"
+    "FilesChanged",
   );
   const originalFileReader = globalThis.FileReader;
   const originalConsoleError = console.error;
@@ -206,8 +223,12 @@ test("file upload interop does not invoke Blazor when FileReader fails", async (
 
   try {
     console.error = () => {};
-    const file = new window.File(["content"], "failed.txt", { type: "text/plain" });
-    element.dispatchEvent(new window.CustomEvent("filesChanged", { detail: [file] }));
+    const file = new window.File(["content"], "failed.txt", {
+      type: "text/plain",
+    });
+    element.dispatchEvent(
+      new window.CustomEvent("filesChanged", { detail: [file] }),
+    );
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.deepEqual(calls, []);
   } finally {
@@ -223,7 +244,7 @@ test("element lookup distinguishes optional and required element access", () => 
   assert.equal(elementUtils.getElement("missing-element"), null);
   assert.throws(
     () => elementUtils.getElementOrThrow("missing-element"),
-    /Element with ID missing-element not found/
+    /Element with ID missing-element not found/,
   );
 });
 
@@ -240,10 +261,19 @@ test("base interop registers and removes only its listener", () => {
     },
   };
 
-  const listenerId = baseInterop.listenEvent(caller, element.id, "change", "Changed");
-  element.dispatchEvent(new window.CustomEvent("change", { detail: { value: 1 } }));
+  const listenerId = baseInterop.listenEvent(
+    caller,
+    element.id,
+    "change",
+    "Changed",
+  );
+  element.dispatchEvent(
+    new window.CustomEvent("change", { detail: { value: 1 } }),
+  );
   baseInterop.removeEventListener(listenerId);
-  element.dispatchEvent(new window.CustomEvent("change", { detail: { value: 2 } }));
+  element.dispatchEvent(
+    new window.CustomEvent("change", { detail: { value: 2 } }),
+  );
 
   assert.equal(listenerId, "base-listener-1");
   assert.deepEqual(calls, [["Changed", { value: 1 }]]);
@@ -270,7 +300,9 @@ test("dropdown interop replaces, updates, and detaches listeners", async () => {
   element.dispatchEvent(new window.CustomEvent("showChange", { detail: true }));
   await dropdownInterop.updatePosition(element.id);
   dropdownInterop.detachEvents(element.id);
-  element.dispatchEvent(new window.CustomEvent("showChange", { detail: false }));
+  element.dispatchEvent(
+    new window.CustomEvent("showChange", { detail: false }),
+  );
 
   assert.deepEqual(calls, [["ShowChanged", true]]);
   assert.equal(positionUpdates, 1);
@@ -279,15 +311,21 @@ test("dropdown interop replaces, updates, and detaches listeners", async () => {
 test("dropdown interop rejects missing elements", async () => {
   await assert.rejects(
     () => dropdownInterop.updatePosition("missing-dropdown"),
-    /Element with ID missing-dropdown not found/
+    /Element with ID missing-dropdown not found/,
   );
   assert.throws(
-    () => dropdownInterop.attachEvent({}, "missing-dropdown", "showChange", "ShowChanged"),
-    /Element with ID missing-dropdown not found/
+    () =>
+      dropdownInterop.attachEvent(
+        {},
+        "missing-dropdown",
+        "showChange",
+        "ShowChanged",
+      ),
+    /Element with ID missing-dropdown not found/,
   );
 });
 
-test("slider interop sets markers and removes value listeners", () => {
+test("slider interop sets markers and removes value listeners", async () => {
   const window = useDocument();
   const element = window.document.createElement("div");
   element.id = "slider-element";
@@ -301,8 +339,14 @@ test("slider interop sets markers and removes value listeners", () => {
   };
 
   sliderInterop.setMarker(element.id, [0, 50, 100]);
-  const listenerId = sliderInterop.listenEvent(caller, element.id, "valueChange", "ValueChanged");
+  const listenerId = sliderInterop.listenEvent(
+    caller,
+    element.id,
+    "valueChange",
+    "ValueChanged",
+  );
   element.dispatchEvent(new window.CustomEvent("valueChange", { detail: 50 }));
+  await new Promise((resolve) => setTimeout(resolve, 10));
   sliderInterop.removeEventListener(listenerId);
   element.dispatchEvent(new window.CustomEvent("valueChange", { detail: 75 }));
 
@@ -328,9 +372,17 @@ test("tree interop projects removed node ids and cleans up", () => {
   };
 
   const listenerId = treeInterop.listenNodeRemoved(caller, element.id);
-  element.dispatchEvent(new window.CustomEvent("nodeRemoved", { detail: [first, second, {}] }));
+  element.dispatchEvent(
+    new window.CustomEvent("nodeRemoved", { detail: [{}] }),
+  );
+  element.dispatchEvent(new window.CustomEvent("nodeRemoved", { detail: [] }));
+  element.dispatchEvent(
+    new window.CustomEvent("nodeRemoved", { detail: [first, second, {}] }),
+  );
   treeInterop.removeNodeRemovedListener(listenerId);
-  element.dispatchEvent(new window.CustomEvent("nodeRemoved", { detail: [first] }));
+  element.dispatchEvent(
+    new window.CustomEvent("nodeRemoved", { detail: [first] }),
+  );
 
   assert.deepEqual(calls, [["NodeRemoved", { nodeIds: ["first", "second"] }]]);
 });
@@ -353,7 +405,9 @@ test("category filter interop replaces listeners and prevents clear by default",
   element.dispatchEvent(clearEvent);
   await new Promise((resolve) => setTimeout(resolve, 0));
   categoryFilterInterop.initialize(caller, element.id);
-  element.dispatchEvent(new window.CustomEvent("categoryChanged", { detail: "new" }));
+  element.dispatchEvent(
+    new window.CustomEvent("categoryChanged", { detail: "new" }),
+  );
 
   assert.equal(clearEvent.defaultPrevented, true);
   assert.deepEqual(calls, [["FilterCleared"], ["CategoryChanged", "new"]]);
@@ -368,8 +422,12 @@ test("toast close listeners remain isolated between instances", () => {
   second.id = "toast-second";
   window.document.body.append(first, second);
   const calls = [];
-  const firstCaller = { invokeMethodAsync: (...args) => calls.push(["first", ...args]) };
-  const secondCaller = { invokeMethodAsync: (...args) => calls.push(["second", ...args]) };
+  const firstCaller = {
+    invokeMethodAsync: (...args) => calls.push(["first", ...args]),
+  };
+  const secondCaller = {
+    invokeMethodAsync: (...args) => calls.push(["second", ...args]),
+  };
 
   toastInterop.listenCloseToast(firstCaller, first.id);
   toastInterop.listenCloseToast(secondCaller, second.id);

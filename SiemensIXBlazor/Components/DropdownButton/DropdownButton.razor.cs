@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using SiemensIXBlazor.Enums.Button;
 using SiemensIXBlazor.Enums.DropdownButton;
+using SiemensIXBlazor.Enums.Dropdown;
+using SiemensIXBlazor.Objects.Dropdown;
 using SiemensIXBlazor.Helpers;
 using SiemensIXBlazor.Interops;
 
@@ -51,20 +53,32 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public EventCallback<bool> ShowChangedEvent { get; set; }
 
+        [Parameter]
+        public DropdownNavigationMode NavigationMode { get; set; } = DropdownNavigationMode.active_descendant;
+        [Parameter]
+        public bool PreventShowChangeDefault { get; set; }
+        private object? _lastCloseBehavior;
+        private bool? _lastPreventShowChangeDefault;
         private DropdownInterop? _interop;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             if (firstRender)
             {
-                _interop = new(JSRuntime, ElementId);
-                await _interop.AttachEventAsync(this, ElementId, "showChange", nameof(ShowChange));
+                _interop = new(JSRuntime, ElementId, DisposalToken);
+                RegisterDisposable(_interop);
                 await _interop.AttachEventAsync(this, ElementId, "showChanged", nameof(ShowChanged));
             }
 
-            if (CloseBehavior is bool)
+            if (_lastPreventShowChangeDefault != PreventShowChangeDefault)
             {
-                await _interop!.SetPropertyAsync(ElementId, "closeBehavior", CloseBehavior);
+                await _interop!.AttachEventAsync(this, ElementId, "showChange", nameof(ShowChange), PreventShowChangeDefault);
+                _lastPreventShowChangeDefault = PreventShowChangeDefault;
+            }
+            if (!Equals(_lastCloseBehavior, CloseBehavior))
+            {
+                await _interop!.SetPropertyAsync(ElementId, "closeBehavior", CloseBehavior is bool ? CloseBehavior : CloseBehaviorAttribute);
+                _lastCloseBehavior = CloseBehavior;
             }
         }
 
@@ -82,10 +96,7 @@ namespace SiemensIXBlazor.Components
 
         public override async ValueTask DisposeAsync()
         {
-            if (_interop is not null)
-            {
-                await _interop.DisposeAsync();
-            }
+            await base.DisposeAsync();
         }
 
         private string CloseBehaviorAttribute => CloseBehavior switch

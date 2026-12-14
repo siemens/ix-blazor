@@ -11,6 +11,6 @@
 @using SiemensIXBlazor.Components;
 @inherits IXBaseComponent
 
-<ix-menu-category @attributes="UserAttributes" class="@Class" style="@Style" label="@Label" icon="@Icon" notifications="@Notifications" tooltip-text="@TooltipText">
+<ix-menu-category @attributes="UserAttributes" class="@Class" style="@Style" label="@Label" icon="@Icon" notifications="@Notifications" tooltip-text="@TooltipText" disable-tooltip="@(DisableTooltip ? "true" : null)">
     @ChildContent
 </ix-menu-category>

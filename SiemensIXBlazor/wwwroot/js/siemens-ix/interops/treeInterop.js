@@ -28,6 +28,8 @@ export function listenNodeRemoved(caller, id) {
           .filter((nodeId) => typeof nodeId === 'string' && nodeId.length > 0)
       : [];
 
+    if (nodeIds.length === 0) return;
+
     caller.invokeMethodAsync('NodeRemoved', { nodeIds });
   };
 
@@ -38,38 +40,51 @@ export function removeNodeRemovedListener(listenerId) {
   nodeRemovedListeners.remove(listenerId);
 }
 
+function defaultRenderer(_, item, __, context, update) {
+  const treeItem = createElement('ix-tree-item', {});
+  let icon;
+  const apply = (node, currentContext) => {
+    const itemContext = currentContext[node.id] ?? { isExpanded: false, isSelected: false };
+    treeItem.text = node.data?.name;
+    treeItem.hasChildren = node.hasChildren;
+    treeItem.context = itemContext;
+    treeItem.disabled = Boolean(node.disabled || itemContext?.isDisabled);
+    const name = node.data?.icon;
+    if (name) {
+      if (!icon) {
+        icon = createElement('ix-icon', {});
+        icon.style.marginRight = '0.5rem';
+        treeItem.appendChild(icon);
+      }
+      icon.name = name;
+    } else if (icon) {
+      icon.remove();
+      icon = undefined;
+    }
+  };
+  apply(item, context);
+  update(apply);
+  return treeItem;
+}
+
+export async function setTreeRenderer(id, modulePath, exportName = 'renderItem') {
+  const element = getElementOrThrow(id);
+  let renderer = defaultRenderer;
+  if (modulePath) {
+    const module = await import(new URL(modulePath, document.baseURI).href);
+    renderer = module[exportName];
+    if (typeof renderer !== 'function') {
+      throw new TypeError(`Tree renderer export ${exportName} is not a function.`);
+    }
+  }
+  element.renderItem = renderer;
+  await element.refreshTree?.({ force: true });
+}
+
 export function setTreeModel(id, treeModel) {
   const element = getElementOrThrow(id);
-  const model = JSON.parse(treeModel);
-
-  element.renderItem = (_, item, __, context, update) => {
-    const { icon: iconName, name: itemName } = item.data || {};
-    const children = [];
-
-    if (iconName) {
-      children.push(createElement('ix-icon', {
-        name: iconName,
-        style: 'margin-right: 0.5rem',
-      }));
-    }
-
-    const itemContext = context[item.id];
-    const treeItem = createElement('ix-tree-item', {
-      text: itemName,
-      hasChildren: item.hasChildren,
-      context: itemContext,
-      disabled: Boolean(item.disabled || itemContext?.isDisabled),
-    }, children);
-
-    update((updatedItem) => {
-      treeItem.text = updatedItem.data?.name;
-      treeItem.disabled = Boolean(updatedItem.disabled);
-    });
-
-    return treeItem;
-  };
-
-  element.model = model;
+  element.renderItem ??= defaultRenderer;
+  element.model = JSON.parse(treeModel);
 }
 
 export function setTreeContext(id, treeContext) {

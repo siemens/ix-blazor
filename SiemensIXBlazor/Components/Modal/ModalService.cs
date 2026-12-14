@@ -22,6 +22,7 @@ internal sealed class ModalRequest
 
     public ModalConfig Config { get; }
     internal IModalInstance Instance { get; }
+    internal TaskCompletionSource Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 }
 
 /// <summary>
@@ -31,7 +32,7 @@ internal sealed class ModalRequest
 public sealed class ModalService
 {
     private readonly IJSRuntime _jsRuntime;
-    private ModalRequest? _current;
+    private readonly Dictionary<string, ModalRequest> _requests = new();
 
     public ModalService(IJSRuntime jsRuntime)
     {
@@ -39,20 +40,36 @@ public sealed class ModalService
     }
 
     public event Action? Changed;
+    private Action? _hostChanged;
 
-    internal ModalRequest? Current => _current;
+    internal void AttachHost(Action changed)
+    {
+        if (_hostChanged is not null)
+            throw new InvalidOperationException("Only one ModalHost may use a ModalService instance.");
+        _hostChanged = changed;
+        Changed += changed;
+    }
+
+    internal void DetachHost(Action changed)
+    {
+        if (_hostChanged != changed)
+        {
+            return;
+        }
+        Changed -= changed;
+        _hostChanged = null;
+    }
+
+    internal ModalRequest[] Requests => _requests.Values.ToArray();
 
     public Task<ModalInstance<TReason>> OpenAsync<TReason>(ModalConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-
-        if (_current is not null)
-        {
-            throw new InvalidOperationException("Only one modal can be open per ModalHost.");
-        }
+        if (_hostChanged is null)
+            throw new InvalidOperationException("Render a ModalHost before opening a modal.");
 
         var instance = new ModalInstance<TReason>(this, $"ix-modal-{Guid.NewGuid():N}");
-        _current = new ModalRequest(config, instance);
+        _requests.Add(instance.Id, new ModalRequest(config, instance));
         Changed?.Invoke();
         return Task.FromResult(instance);
     }
@@ -61,73 +78,72 @@ public sealed class ModalService
 
     internal async Task CloseAsync<TReason>(ModalInstance<TReason> instance, TReason reason)
     {
-        EnsureCurrent(instance);
+        await WaitUntilReadyAsync(instance);
         await _jsRuntime.InvokeVoidAsync("siemensIXInterop.modal.close", instance.Id, reason);
     }
 
     internal async Task DismissAsync<TReason>(ModalInstance<TReason> instance, TReason? reason)
     {
-        EnsureCurrent(instance);
+        await WaitUntilReadyAsync(instance);
         await _jsRuntime.InvokeVoidAsync("siemensIXInterop.modal.dismiss", instance.Id, reason);
     }
 
     internal Task<bool> BeforeDismissAsync(string id, JsonElement? reason)
     {
-        if (_current is null || !string.Equals(id, _current.Instance.Id, StringComparison.Ordinal))
-        {
-            return Task.FromResult(true);
-        }
+        if (!_requests.TryGetValue(id, out var request))
+            return Task.FromResult(false);
 
-        return _current?.Config.BeforeDismiss?.Invoke(reason) ?? Task.FromResult(true);
+        return request.Config.BeforeDismiss?.Invoke(reason) ?? Task.FromResult(true);
     }
 
-    internal void HandleClose(string id, JsonElement? reason)
+    internal void HandleClose(string id, JsonElement? reason) => Complete(id, true, reason);
+
+    internal void HandleDismiss(string id, JsonElement? reason) => Complete(id, false, reason);
+
+    private async Task WaitUntilReadyAsync<TReason>(ModalInstance<TReason> instance)
     {
-        if (!TryGetCurrent(id, out var instance))
-        {
-            return;
-        }
-
-        InvokeCompletion(instance, close: true, reason);
-        _current = null;
-        Changed?.Invoke();
-    }
-
-    internal void HandleDismiss(string id, JsonElement? reason)
-    {
-        if (!TryGetCurrent(id, out var instance))
-        {
-            return;
-        }
-
-        InvokeCompletion(instance, close: false, reason);
-        _current = null;
-        Changed?.Invoke();
-    }
-
-    private void EnsureCurrent<TReason>(ModalInstance<TReason> instance)
-    {
-        if (_current?.Instance != instance)
-        {
+        if (!_requests.TryGetValue(instance.Id, out var request) || request.Instance != instance)
             throw new InvalidOperationException("The modal instance is no longer active.");
+        await request.Ready.Task;
+        if (!_requests.TryGetValue(instance.Id, out var current) || current != request)
+            throw new InvalidOperationException("The modal instance is no longer active.");
+    }
+
+    internal void MarkReady(string id)
+    {
+        if (_requests.TryGetValue(id, out var request))
+        {
+            request.Ready.TrySetResult();
         }
     }
 
-    private bool TryGetCurrent(string id, out IModalInstance instance)
+    private void Complete(string id, bool close, JsonElement? reason)
     {
-        instance = _current?.Instance!;
-        return _current is not null && string.Equals(id, instance.Id, StringComparison.Ordinal);
+        if (!_requests.Remove(id, out var request))
+        {
+            return;
+        }
+        request.Ready.TrySetCanceled();
+        try
+        {
+            if (close)
+            {
+                request.Instance.CompleteClose(reason);
+            }
+            else
+            {
+                request.Instance.CompleteDismiss(reason);
+            }
+        }
+        finally { Changed?.Invoke(); }
     }
 
-    private static void InvokeCompletion(IModalInstance instance, bool close, JsonElement? reason)
+    internal void Abandon(string id)
     {
-        if (close)
+        if (_requests.Remove(id, out var request))
         {
-            instance.CompleteClose(reason);
-        }
-        else
-        {
-            instance.CompleteDismiss(reason);
+            request.Ready.TrySetCanceled();
+            request.Instance.Cancel();
         }
     }
 }

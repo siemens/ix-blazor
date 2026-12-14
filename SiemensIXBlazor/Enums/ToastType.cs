@@ -13,15 +13,20 @@ namespace SiemensIXBlazor.Enums
 {
     public enum ToastType
     {
-        [EnumMember(Value = "info")]
-        Info,
-
-        [EnumMember(Value = "success")]
-        Success,
-
+        [EnumMember(Value = "base")]
+        Base,
+        [EnumMember(Value = "danger")]
+        Danger,
         [EnumMember(Value = "warning")]
         Warning,
-
+        [EnumMember(Value = "caution")]
+        Caution,
+        [EnumMember(Value = "information")]
+        Information,
+        [EnumMember(Value = "critical")]
+        Critical,
+        [EnumMember(Value = "success")]
+        Success,
         [EnumMember(Value = "error")]
         Error
     }

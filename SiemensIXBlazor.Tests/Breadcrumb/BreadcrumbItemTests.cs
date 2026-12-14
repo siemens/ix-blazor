@@ -47,5 +47,12 @@ namespace SiemensIXBlazor.Tests
                                     rel='testRel'>
                 </ix-breadcrumb-item>");
         }
+        [Fact]
+        public void RendersDefaultLabelSlot()
+        {
+            var cut = Render<BreadcrumbItem>(p => p.Add(x => x.BreadcrumbKey, "key")
+                .Add(x => x.ChildContent, builder => builder.AddMarkupContent(0, "<strong>Custom label</strong>")));
+            Assert.Equal("Custom label", cut.Find("ix-breadcrumb-item > strong").TextContent);
+        }
     }
 }

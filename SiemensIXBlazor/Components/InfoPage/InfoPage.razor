@@ -1,0 +1,22 @@
+@* -----------------------------------------------------------------------
+// SPDX-FileCopyrightText: 2026 Siemens AG
+//
+// SPDX-License-Identifier: MIT
+//
+// This source code is licensed under the MIT license found in the
+// LICENSE file in the root directory of this source tree.
+//  -----------------------------------------------------------------------
+*@
+@namespace SiemensIXBlazor.Components
+@inherits IXBaseComponent
+
+<ix-info-page @attributes="UserAttributes" title-text="@TitleText" description="@Description" icon="@Icon" icon-color="@IconColor" class="@Class" style="@Style">
+    @if (ImageContent is not null)
+    {
+        <div slot="image">@ImageContent</div>
+    }
+    @if (ActionsContent is not null)
+    {
+        <div slot="actions">@ActionsContent</div>
+    }
+</ix-info-page>

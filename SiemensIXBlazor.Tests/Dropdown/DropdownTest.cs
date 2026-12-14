@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -9,12 +9,49 @@
 
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Microsoft.JSInterop.Infrastructure;
+using Moq;
 using SiemensIXBlazor.Enums.DropdownButton;
 
 namespace SiemensIXBlazor.Tests.Dropdown;
 
 public class DropdownTest : TestContextBase
 {
+    [Fact]
+    public async Task DisposalWaitsForPendingEventAttachment()
+    {
+        var runtime = new Mock<IJSRuntime>();
+        var module = new Mock<IJSObjectReference>();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var disposed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = new TaskCompletionSource<IJSVoidResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        runtime.Setup(js => js.InvokeAsync<IJSObjectReference>("import", It.IsAny<object[]?>())).ReturnsAsync(module.Object);
+        module.Setup(js => js.InvokeAsync<IJSVoidResult>("attachEvent", It.IsAny<object[]?>())).Returns(() =>
+        {
+            started.TrySetResult();
+            return new ValueTask<IJSVoidResult>(pending.Task);
+        });
+        Services.AddSingleton<IJSRuntime>(runtime.Object);
+        var cut = Render<Components.Dropdown>(p => p.Add(c => c.Id, "dropdown-race"));
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var disposal = cut.InvokeAsync(async () =>
+        {
+            var result = cut.Instance.DisposeAsync();
+            disposed.TrySetResult();
+            await result;
+        });
+        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        pending.SetResult(default!);
+        await disposal.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Single(module.Invocations, call => call.Method.Name == nameof(IJSObjectReference.InvokeAsync) &&
+            (string)call.Arguments[0] == "attachEvent");
+        Assert.Contains(module.Invocations, call => call.Method.Name == nameof(IJSObjectReference.InvokeAsync) &&
+            (string)call.Arguments[0] == "detachEvents");
+        Assert.False(Renderer.UnhandledException.IsCompleted);
+    }
+
     [Fact]
     public void ComponentRendersWithCorrectProperties()
     {
@@ -38,7 +75,7 @@ public class DropdownTest : TestContextBase
 
         // Assert
         cut.MarkupMatches(
-            "<ix-dropdown id=\"testId\" trigger=\"testTrigger\" anchor=\"testAnchor\" close-behavior=\"both\" header=\"testHeader\" placement=\"bottom-start\" positioning-strategy=\"fixed\" suppress-trigger-visibility-check='true' disable-focus-handling='true' disable-focus-trap='true' enable-top-layer='true' focus-checked-item='true'>Test content</ix-dropdown>");
+            "<ix-dropdown id=\"testId\" trigger=\"testTrigger\" anchor=\"testAnchor\" close-behavior=\"both\" navigation-mode=\"active-descendant\" header=\"testHeader\" placement=\"bottom-start\" positioning-strategy=\"fixed\" suppress-trigger-visibility-check='true' disable-focus-handling='true' disable-focus-trap='true' enable-top-layer='true' focus-checked-item='true'>Test content</ix-dropdown>");
     }
 
     [Fact]
@@ -101,4 +138,16 @@ public class DropdownTest : TestContextBase
         Assert.Equal(show, cut.Instance.Show);
         Assert.Equal(show ? "true" : null, cut.Find("ix-dropdown").GetAttribute("show"));
     }
+
+    [Fact]
+    public async Task SupportsRovingNavigationAndPointAnchoring()
+    {
+        var cut = Render<Components.Dropdown>(p => p
+            .Add(c => c.Id, "dropdown")
+            .Add(c => c.NavigationMode, SiemensIXBlazor.Enums.Dropdown.DropdownNavigationMode.roving_tabindex)
+            .Add(c => c.AnchorPosition, new SiemensIXBlazor.Objects.Dropdown.DropdownAnchorPosition(10, 20)));
+        Assert.Equal("roving-tabindex", cut.Find("ix-dropdown").GetAttribute("navigation-mode"));
+        await cut.Instance.ShowAtAsync(30, 40);
+    }
+
 }

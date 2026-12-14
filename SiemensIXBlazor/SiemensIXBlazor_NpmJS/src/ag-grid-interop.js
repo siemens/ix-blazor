@@ -10,18 +10,14 @@
 import * as agGrid from "ag-grid-community";
 import { getIxTheme } from "@siemens/ix-aggrid";
 
-const {
-  AllCommunityModule,
-  ModuleRegistry,
-  createGrid,
-} = agGrid;
+const { AllCommunityModule, ModuleRegistry, createGrid } = agGrid;
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 const communityModuleNames = Object.freeze(
   (AllCommunityModule.dependsOn ?? [])
     .map((module) => module.moduleName)
-    .sort()
+    .sort(),
 );
 const excludedEventProperties = new Set([
   "api",
@@ -39,7 +35,9 @@ const excludedEventProperties = new Set([
 function resolveModuleUrl(moduleUrl) {
   const resolved = new URL(moduleUrl, document.baseURI);
   if (resolved.protocol !== "http:" && resolved.protocol !== "https:") {
-    throw new Error(`Unsupported AG Grid extension module protocol '${resolved.protocol}'.`);
+    throw new Error(
+      `Unsupported AG Grid extension module protocol '${resolved.protocol}'.`,
+    );
   }
   return resolved.href;
 }
@@ -77,7 +75,8 @@ function toSerializable(value, seen = new WeakSet(), depth = 0) {
 function createInfiniteDataSource(dotNetReference, instanceId) {
   return {
     getRows: async (params) => {
-      const requestId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+      const requestId =
+        globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
       try {
         const block = await dotNetReference.invokeMethodAsync(
           "GetInfiniteRowsAsync",
@@ -87,13 +86,13 @@ function createInfiniteDataSource(dotNetReference, instanceId) {
             endRow: params.endRow,
             sortModel: params.sortModel ?? [],
             filterModel: params.filterModel ?? {},
-          }
+          },
         );
         params.successCallback(block.rows ?? [], block.rowCount ?? undefined);
       } catch (error) {
         console.error(
           `[SiemensIXBlazor.AGGrid:${instanceId}] Infinite datasource request failed.`,
-          error
+          error,
         );
         params.failCallback();
       }
@@ -141,7 +140,9 @@ function projectCellPosition(position) {
  */
 function createCellRendererComponent({ create, refresh, destroy } = {}) {
   if (typeof create !== "function") {
-    throw new TypeError("createCellRendererComponent requires a create function.");
+    throw new TypeError(
+      "createCellRendererComponent requires a create function.",
+    );
   }
 
   return class AgGridCellRenderer {
@@ -158,7 +159,9 @@ function createCellRendererComponent({ create, refresh, destroy } = {}) {
         typeof globalThis.HTMLElement === "undefined" ||
         !(gui instanceof globalThis.HTMLElement)
       ) {
-        throw new TypeError("A cell renderer create function must return an HTMLElement.");
+        throw new TypeError(
+          "A cell renderer create function must return an HTMLElement.",
+        );
       }
       this.params = params;
       this.gui = gui;
@@ -227,7 +230,10 @@ class AgGridController {
         try {
           let payload;
           if (typeof this.extensionModule?.projectAgGridEvent === "function") {
-            payload = await this.extensionModule.projectAgGridEvent(eventName, event);
+            payload = await this.extensionModule.projectAgGridEvent(
+              eventName,
+              event,
+            );
           }
           payload ??= toSerializable(event);
           if (event?.column?.getColId && payload && !payload.columnId) {
@@ -236,13 +242,13 @@ class AgGridController {
           await this.dotNetReference.invokeMethodAsync(
             "DispatchEventAsync",
             eventName,
-            payload ?? {}
+            payload ?? {},
           );
         } catch (error) {
           if (!this.destroyed) {
             console.error(
               `[SiemensIXBlazor.AGGrid:${this.instanceId}] Failed to dispatch '${eventName}'.`,
-              error
+              error,
             );
           }
         }
@@ -297,6 +303,31 @@ class AgGridController {
     return this.api.getRenderedNodes().map(projectRowNode);
   }
 
+  getAllRowNodes() {
+    this.ensureActive();
+    const nodes = [];
+    this.api.forEachNode((node) => nodes.push(projectRowNode(node)));
+    return nodes;
+  }
+
+  getCellValue(rowIndex, columnKey, options = {}) {
+    this.ensureActive();
+    const rowNode = this.api.getDisplayedRowAtIndex(rowIndex);
+    const column = this.api.getColumn(columnKey);
+    if (!rowNode || !column) return null;
+    return toSerializable(
+      this.api.getCellValue({ rowNode, colKey: column, ...options }),
+    );
+  }
+
+  setDisplayedRowSelected(rowIndex, selected, clearSelection) {
+    this.ensureActive();
+    const rowNode = this.api.getDisplayedRowAtIndex(rowIndex);
+    if (!rowNode) return false;
+    rowNode.setSelected(Boolean(selected), Boolean(clearSelection));
+    return true;
+  }
+
   getAllDisplayedColumnIds() {
     this.ensureActive();
     return this.api.getAllDisplayedColumns().map((column) => column.getColId());
@@ -319,7 +350,12 @@ class AgGridController {
     this.ensureActive();
     const node = this.api.getRowNode(id);
     if (!node) return false;
-    this.api.setRowNodeExpanded(node, Boolean(expanded), expandParents ?? undefined, forceSync ?? undefined);
+    this.api.setRowNodeExpanded(
+      node,
+      Boolean(expanded),
+      expandParents ?? undefined,
+      forceSync ?? undefined,
+    );
     return true;
   }
 
@@ -331,13 +367,15 @@ class AgGridController {
   removeSelectedRows() {
     this.ensureActive();
     return projectTransactionResult(
-      this.api.applyTransaction({ remove: this.api.getSelectedRows() })
+      this.api.applyTransaction({ remove: this.api.getSelectedRows() }),
     );
   }
 
   applyTransaction(transaction) {
     this.ensureActive();
-    return projectTransactionResult(this.api.applyTransaction(transaction ?? {}));
+    return projectTransactionResult(
+      this.api.applyTransaction(transaction ?? {}),
+    );
   }
 
   async invoke(method, args) {
@@ -348,7 +386,7 @@ class AgGridController {
     }
     const result = await target.apply(this.api, args ?? []);
     return toSerializable(
-      method === "applyTransaction" ? projectTransactionResult(result) : result
+      method === "applyTransaction" ? projectTransactionResult(result) : result,
     );
   }
 
@@ -392,13 +430,16 @@ export async function createAgGrid(
   element,
   options,
   dotNetReference,
-  settings
+  settings,
 ) {
   if (!(element instanceof HTMLElement)) {
     throw new Error("AG Grid requires a rendered host element.");
   }
 
-  const instanceId = settings?.instanceId ?? globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`;
+  const instanceId =
+    settings?.instanceId ??
+    globalThis.crypto?.randomUUID?.() ??
+    `${Date.now()}`;
   const ixTheme = getIxTheme(agGrid, {
     stripedRows: settings?.stripedRows === true,
   });
@@ -410,7 +451,7 @@ export async function createAgGrid(
     extensionModule = await import(/* webpackIgnore: true */ moduleUrl);
     if (typeof extensionModule.configureAgGrid !== "function") {
       throw new Error(
-        `AG Grid extension module '${moduleUrl}' must export configureAgGrid.`
+        `AG Grid extension module '${moduleUrl}' must export configureAgGrid.`,
       );
     }
     const extensionOptions = await extensionModule.configureAgGrid({
@@ -424,7 +465,9 @@ export async function createAgGrid(
     });
     if (extensionOptions !== undefined) {
       if (!extensionOptions || typeof extensionOptions !== "object") {
-        throw new Error("configureAgGrid must return an options object or undefined.");
+        throw new Error(
+          "configureAgGrid must return an options object or undefined.",
+        );
       }
       configuredOptions = extensionOptions;
     }
@@ -436,7 +479,7 @@ export async function createAgGrid(
     configuredOptions.rowModelType = "infinite";
     configuredOptions.datasource = createInfiniteDataSource(
       dotNetReference,
-      instanceId
+      instanceId,
     );
     delete configuredOptions.rowData;
   }
@@ -446,7 +489,7 @@ export async function createAgGrid(
     api,
     dotNetReference,
     instanceId,
-    extensionModule
+    extensionModule,
   );
   try {
     controller.addEventSubscriptions(settings?.eventSubscriptions);

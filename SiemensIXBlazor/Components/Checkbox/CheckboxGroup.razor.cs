@@ -3,7 +3,7 @@ using SiemensIXBlazor.Enums.Checkbox;
 
 namespace SiemensIXBlazor.Components.Checkbox
 {
-    public partial class CheckboxGroup 
+    public partial class CheckboxGroup
     {
         [Parameter, EditorRequired]
         public string Id { get; set; } = string.Empty;

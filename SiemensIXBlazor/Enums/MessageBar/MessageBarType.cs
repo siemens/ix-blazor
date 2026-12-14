@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -11,12 +11,14 @@ namespace SiemensIXBlazor.Enums.MessageBar
 {
     public enum MessageBarType
     {
-        Alarm,
-        Critical,
+        Danger,
         Warning,
+        Caution,
+        Information,
+        Accent,
+        Critical,
         Success,
-        Info,
         Neutral,
-        Primary
+        Error
     }
 }

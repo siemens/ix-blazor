@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -11,27 +11,30 @@ namespace SiemensIXBlazor.Enums.Typography;
 
 public enum TypographyFormat
 {
-	H1,
-	H2,
-	H3,
-	H4,
-	H5,
-	H6,
-	Body,
-	Body_Xs,
-	Body_Sm,
-	Body_Lg,
-	Code,
-	Code_Sm,
-	Code_Lg,
-	Display,
-	Display_Xs,
-	Display_Sm,
-	Display_Lg,
-	Display_Xl,
-	Display_Xxl,
-	Label,
-	Label_Xs,
-	Label_Sm,
-	Label_Lg
+    Body,
+    Body_Sbold,
+    Body_Paragraph,
+    Body_Paragraph_Sbold,
+    Body_Sm,
+    Body_Sm_Sbold,
+    Body_Lg,
+    Body_Lg_Sbold,
+    Display,
+    Display_Sbold,
+    Display_Lg,
+    Display_Lg_Sbold,
+    Display_Xl,
+    Display_Xl_Sbold,
+    Display_Xxl,
+    Display_Xxl_Sbold,
+    H1,
+    H2,
+    H3,
+    H4,
+    H5,
+    H5_Bold,
+    H6,
+    Code,
+    Code_Sm,
+    Code_Lg
 }

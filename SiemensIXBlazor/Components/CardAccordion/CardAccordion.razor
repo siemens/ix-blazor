@@ -9,8 +9,6 @@
 *@
 
 @namespace SiemensIXBlazor.Components
-@using SiemensIXBlazor.Enums.CardAccordion
-@using SiemensIXBlazor.Helpers
 @inherits IXBaseComponent
 
 <ix-card-accordion @attributes="UserAttributes"
@@ -19,6 +17,6 @@
                    slot="card-accordion"
                    aria-label-expand-button="@AriaLabelExpandButton"
                    collapse="@(Collapse ? "true" : null)"
-                   variant="@(EnumParser<CardAccordionVariant>.EnumToString(Variant))">
+                   outline="@(Outline ? "true" : "false")">
     @ChildContent
 </ix-card-accordion>

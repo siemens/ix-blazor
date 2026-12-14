@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -18,6 +18,8 @@ namespace SiemensIXBlazor.Components.CategoryFilter
     public partial class CategoryFilter : IAsyncDisposable
     {
         private Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
+        private bool _disposed;
         private DotNetObjectReference<CategoryFilter>? _objectReference;
         private string? _initializedId;
         private string? _categoriesSnapshot;
@@ -109,6 +111,22 @@ namespace SiemensIXBlazor.Components.CategoryFilter
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
+            await _lifecycleGate.WaitAsync();
+            try
+            {
+                if (!_disposed)
+                {
+                    await ApplyAfterRenderAsync(firstRender);
+                }
+            }
+            finally
+            {
+                _lifecycleGate.Release();
+            }
+        }
+
+        private async Task ApplyAfterRenderAsync(bool firstRender)
+        {
             if (firstRender)
             {
                 moduleTask = new(() => JSRuntime.InvokeAsync<IJSObjectReference>(
@@ -117,6 +135,10 @@ namespace SiemensIXBlazor.Components.CategoryFilter
             }
 
             var module = await GetModuleAsync();
+            if (_disposed)
+            {
+                return;
+            }
             if (!string.Equals(_initializedId, Id, StringComparison.Ordinal))
             {
                 if (_initializedId is not null)
@@ -126,6 +148,10 @@ namespace SiemensIXBlazor.Components.CategoryFilter
 
                 await module.InvokeVoidAsync("initialize", _objectReference, Id);
                 _initializedId = Id;
+                if (_disposed)
+                {
+                    return;
+                }
                 _categoriesChanged = true;
                 _filterStateChanged = true;
                 _nonSelectableCategoriesChanged = true;
@@ -139,12 +165,14 @@ namespace SiemensIXBlazor.Components.CategoryFilter
         [JSInvokable]
         public async Task CategoryChanged(string? category)
         {
+            if (_disposed) return;
             await CategoryChangedEvent.InvokeAsync(category);
         }
 
         [JSInvokable]
         public async Task FilterChanged(JsonElement filterState)
         {
+            if (_disposed) return;
             FilterState state = JsonSerializer.Deserialize<FilterState>(filterState.GetRawText()) ?? new();
             await FilterChangedEvent.InvokeAsync(state);
         }
@@ -152,6 +180,7 @@ namespace SiemensIXBlazor.Components.CategoryFilter
         [JSInvokable]
         public async Task<bool> FilterCleared()
         {
+            if (_disposed) return true;
             var eventArgs = new FilterClearedEventArgs();
             await FilterClearedEvent.InvokeAsync(eventArgs);
             return eventArgs.Cancel;
@@ -160,6 +189,7 @@ namespace SiemensIXBlazor.Components.CategoryFilter
         [JSInvokable]
         public async Task InputChanged(JsonElement inputState)
         {
+            if (_disposed) return;
             InputState state = JsonSerializer.Deserialize<InputState>(inputState.GetRawText()) ?? new();
             await InputChangedEvent.InvokeAsync(state);
         }
@@ -198,27 +228,27 @@ namespace SiemensIXBlazor.Components.CategoryFilter
             _suggestionsChanged = false;
             _staticOperatorChanged = false;
 
-            if (categoriesChanged)
+            if (!_disposed && categoriesChanged)
             {
                 await module.InvokeVoidAsync("setCategories", Id, Categories);
             }
 
-            if (filterStateChanged)
+            if (!_disposed && filterStateChanged)
             {
                 await module.InvokeVoidAsync("setFilterState", Id, FilterState);
             }
 
-            if (nonSelectableCategoriesChanged)
+            if (!_disposed && nonSelectableCategoriesChanged)
             {
                 await module.InvokeVoidAsync("setNonSelectableCategories", Id, NonSelectableCategories);
             }
 
-            if (suggestionsChanged)
+            if (!_disposed && suggestionsChanged)
             {
                 await module.InvokeVoidAsync("setSuggestions", Id, Suggestions);
             }
 
-            if (staticOperatorChanged)
+            if (!_disposed && staticOperatorChanged)
             {
                 await module.InvokeVoidAsync(
                     "setStaticOperator",
@@ -229,6 +259,12 @@ namespace SiemensIXBlazor.Components.CategoryFilter
 
         public override async ValueTask DisposeAsync()
         {
+            if (_disposed)
+            {
+                return;
+            }
+            _disposed = true;
+            await _lifecycleGate.WaitAsync();
             try
             {
                 if (moduleTask is not null && moduleTask.IsValueCreated)
@@ -249,7 +285,9 @@ namespace SiemensIXBlazor.Components.CategoryFilter
                 _objectReference?.Dispose();
                 _objectReference = null;
                 GC.SuppressFinalize(this);
+                _lifecycleGate.Release();
             }
+            await base.DisposeAsync();
         }
 
     }

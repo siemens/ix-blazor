@@ -48,7 +48,11 @@
                hide-header="@(HideHeader ? "true" : null)"
                text-alignment="@(EnumParser<InputTextAlignment>.EnumToString(TextAlignment))"
                enable-top-layer="@(EnableTopLayer ? "true" : null)"
-               aria-label-time-toggle-button="@AriaLabelTimeToggleButton">
+               aria-label-time-toggle-button="@AriaLabelTimeToggleButton"
+               locale="@Locale"
+               i18n-am="@I18nAm"
+               i18n-pm="@I18nPm"
+               i18n-cancel="@I18nCancel">
     @if (StartSlot != null)
     {
         <div slot="start">@StartSlot</div>

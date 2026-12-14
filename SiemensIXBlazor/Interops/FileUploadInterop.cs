@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -8,6 +8,7 @@
 //  -----------------------------------------------------------------------
 
 using Microsoft.JSInterop;
+using System.Runtime.ExceptionServices;
 
 namespace SiemensIXBlazor.Interops
 {
@@ -15,7 +16,9 @@ namespace SiemensIXBlazor.Interops
     {
         private readonly Lazy<Task<IJSObjectReference>> moduleTask;
         private readonly List<(IDisposable Reference, string ListenerId)> listeners = [];
-        private readonly object listenerLock = new();
+        private readonly SemaphoreSlim registrationGate = new(1, 1);
+        private readonly object lifecycleLock = new();
+        private Task? disposalTask;
         private bool disposed;
 
         public FileUploadInterop(IJSRuntime jsRuntime)
@@ -26,127 +29,148 @@ namespace SiemensIXBlazor.Interops
 
         public async Task AddEventListener(object classObject, string id, string eventName, string callbackFunctionName)
         {
-            lock (listenerLock)
-            {
-                ObjectDisposedException.ThrowIf(disposed, this);
-            }
-
-            var module = await moduleTask.Value;
-            var objectReference = DotNetObjectReference.Create(classObject);
+            await registrationGate.WaitAsync();
             try
             {
-                var listenerId = await module.InvokeAsync<string?>(
-                    "fileUploadEventHandler", objectReference, id, eventName, callbackFunctionName);
-                if (listenerId is null)
+                var module = await GetModuleAsync();
+                var objectReference = DotNetObjectReference.Create(classObject);
+                try
                 {
-                    objectReference.Dispose();
-                    return;
-                }
-
-                var disposeImmediately = false;
-                lock (listenerLock)
-                {
-                    if (disposed)
-                    {
-                        disposeImmediately = true;
-                    }
-                    else
-                    {
-                        listeners.Add((objectReference, listenerId));
-                    }
-                }
-
-                if (disposeImmediately)
-                {
-                    try
-                    {
-                        await module.InvokeVoidAsync("removeFileUploadEventHandler", listenerId);
-                    }
-                    finally
+                    var listenerId = await module.InvokeAsync<string?>(
+                        "fileUploadEventHandler", objectReference, id, eventName, callbackFunctionName);
+                    if (listenerId is null)
                     {
                         objectReference.Dispose();
+                        return;
                     }
 
-                    return;
+                    listeners.Add((objectReference, listenerId));
+                }
+                catch
+                {
+                    objectReference.Dispose();
+                    throw;
                 }
             }
-            catch
+            finally
             {
-                objectReference.Dispose();
-                throw;
+                registrationGate.Release();
             }
         }
 
         public async Task SetFilesToUpload(string id, object files)
         {
-            var module = await moduleTask.Value;
-            await module.InvokeVoidAsync("setFilesToUpload", id, files);
+            await registrationGate.WaitAsync();
+            try
+            {
+                var module = await GetModuleAsync();
+                await module.InvokeVoidAsync("setFilesToUpload", id, files);
+            }
+            finally
+            {
+                registrationGate.Release();
+            }
         }
 
-        public async ValueTask DisposeAsync()
+        private Task<IJSObjectReference> GetModuleAsync()
         {
-            List<(IDisposable Reference, string ListenerId)> listenersToDispose;
-            lock (listenerLock)
+            lock (lifecycleLock)
             {
-                if (disposed)
+                ObjectDisposedException.ThrowIf(disposed, this);
+                return moduleTask.Value;
+            }
+        }
+
+        public ValueTask DisposeAsync()
+        {
+            lock (lifecycleLock)
+            {
+                disposed = true;
+                disposalTask ??= DisposeCoreAsync();
+                return new ValueTask(disposalTask);
+            }
+        }
+
+        private async Task DisposeCoreAsync()
+        {
+            await registrationGate.WaitAsync();
+            try
+            {
+                if (!moduleTask.IsValueCreated)
                 {
                     return;
                 }
 
-                disposed = true;
-                listenersToDispose = [.. listeners];
-                listeners.Clear();
-            }
-
-            if (!moduleTask.IsValueCreated)
-            {
-                foreach (var (reference, _) in listenersToDispose)
-                {
-                    reference.Dispose();
-                }
-
-                return;
-            }
-
-            IJSObjectReference? module = null;
-            try
-            {
-                module = await moduleTask.Value;
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Failed to load file upload interop module for disposal: {ex.Message}");
-            }
-
-            foreach ((IDisposable reference, string listenerId) in listenersToDispose)
-            {
+                IJSObjectReference? module = null;
+                List<Exception> disposalFailures = [];
                 try
                 {
-                    if (module is not null)
+                    module = await moduleTask.Value;
+                }
+                catch (JSDisconnectedException)
+                {
+                }
+                catch (Exception exception)
+                {
+                    disposalFailures.Add(exception);
+                }
+
+                foreach ((IDisposable reference, string listenerId) in listeners)
+                {
+                    try
                     {
-                        await module.InvokeVoidAsync("removeFileUploadEventHandler", listenerId);
+                        if (module is not null)
+                        {
+                            await module.InvokeVoidAsync("removeFileUploadEventHandler", listenerId);
+                        }
+                    }
+                    catch (JSDisconnectedException)
+                    {
+                    }
+                    catch (Exception exception)
+                    {
+                        disposalFailures.Add(exception);
+                    }
+                    finally
+                    {
+                        reference.Dispose();
                     }
                 }
-                catch (Exception ex)
-                {
-                    Console.Error.WriteLine($"Failed to remove file upload event listener: {ex.Message}");
-                }
-                finally
-                {
-                    reference.Dispose();
-                }
-            }
 
-            if (module is not null)
+                listeners.Clear();
+
+                if (module is not null)
+                {
+                    try
+                    {
+                        await module.DisposeAsync();
+                    }
+                    catch (JSDisconnectedException)
+                    {
+                    }
+                    catch (Exception exception)
+                    {
+                        disposalFailures.Add(exception);
+                    }
+                }
+
+                ThrowDisposalFailures(disposalFailures);
+            }
+            finally
             {
-                try
-                {
-                    await module.DisposeAsync();
-                }
-                catch (Exception ex)
-                {
-                    Console.Error.WriteLine($"Failed to dispose module: {ex.Message}");
-                }
+                registrationGate.Release();
+            }
+        }
+
+        private static void ThrowDisposalFailures(List<Exception> failures)
+        {
+            if (failures.Count == 1)
+            {
+                ExceptionDispatchInfo.Capture(failures[0]).Throw();
+            }
+            else if (failures.Count > 1)
+            {
+                throw new AggregateException("Failed to dispose file upload interop resources.", failures);
             }
         }
     }

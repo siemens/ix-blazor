@@ -1,58 +1,48 @@
-// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Siemens AG
-//
 // SPDX-License-Identifier: MIT
-//
-// This source code is licensed under the MIT license found in the
-// LICENSE file in the root directory of this source tree.
-//  -----------------------------------------------------------------------
 
-import { getElementOrThrow } from "./elementUtils.js";
+import { getElementOrThrow, getReadyElementOrThrow } from "./elementUtils.js";
+import { createEventForwarder } from "./eventUtils.js";
 
 const listeners = new Map();
 
-export function attachEvent(dotNetReference, elementId, eventName, callbackName) {
+export function attachEvent(dotNetReference, elementId, eventName, callbackName, preventDefault = false) {
   const element = getElementOrThrow(elementId);
-  const key = `${elementId}:${eventName}`;
-
   detachEvent(elementId, eventName);
-
-  const handler = (event) => {
-    dotNetReference.invokeMethodAsync(callbackName, event.detail);
-  };
-
-  element.addEventListener(eventName, handler);
-  listeners.set(key, { element, handler, eventName });
+  const forwarder = createEventForwarder(dotNetReference, element, callbackName, true,
+    { hostOnly: true, preventDefault });
+  element.addEventListener(eventName, forwarder.listener);
+  let entries = listeners.get(elementId);
+  if (!entries) listeners.set(elementId, entries = new Map());
+  entries.set(eventName, { element, forwarder });
 }
 
 export function detachEvent(elementId, eventName) {
-  const key = `${elementId}:${eventName}`;
-  const listener = listeners.get(key);
-
-  if (listener) {
-    listener.element.removeEventListener(eventName, listener.handler);
-    listeners.delete(key);
-  }
+  const entries = listeners.get(elementId);
+  const entry = entries?.get(eventName);
+  if (!entry) return;
+  entry.forwarder.dispose();
+  entry.element.removeEventListener(eventName, entry.forwarder.listener);
+  entries.delete(eventName);
+  if (!entries.size) listeners.delete(elementId);
 }
 
 export function detachEvents(elementId) {
-  const prefix = `${elementId}:`;
-
-  for (const [key, listener] of listeners) {
-    if (!key.startsWith(prefix)) {
-      continue;
-    }
-
-    listener.element.removeEventListener(listener.eventName, listener.handler);
-    listeners.delete(key);
-  }
+  for (const name of listeners.get(elementId)?.keys() ?? []) detachEvent(elementId, name);
 }
 
-export function setProperty(elementId, propertyName, propertyValue) {
-  getElementOrThrow(elementId)[propertyName] = propertyValue;
+export async function setProperty(elementId, propertyName, value) {
+  (await getReadyElementOrThrow(elementId))[propertyName] = value;
+}
+
+export async function setReference(elementId, propertyName, value) {
+  await setProperty(elementId, propertyName, value ?? undefined);
 }
 
 export async function updatePosition(elementId) {
-  const element = getElementOrThrow(elementId);
-  await element.updatePosition();
+  await (await getReadyElementOrThrow(elementId)).updatePosition();
+}
+
+export async function showAt(elementId, x, y) {
+  await (await getReadyElementOrThrow(elementId)).showAt(x, y);
 }

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -13,8 +13,8 @@ using SiemensIXBlazor.Enums.ActionCard;
 
 namespace SiemensIXBlazor.Components
 {
-	public partial class ActionCard
-	{
+    public partial class ActionCard
+    {
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
 
@@ -22,7 +22,7 @@ namespace SiemensIXBlazor.Components
         public string? AriaLabelCard { get; set; }
 
         [Parameter]
-        public string? AriaLabelIcon { get; set; }  
+        public string? AriaLabelIcon { get; set; }
         /// <summary>
         /// Card heading
         /// </summary>
@@ -39,19 +39,21 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public bool Selected { get; set; } = false;
         /// <summary>
-        /// If true, disables hover and active styles and changes cursor to default
+        /// Whether the card surface is clickable.
         /// </summary>
         [Parameter]
-        public bool Passive { get; set; } = false;
+        public bool Clickable { get; set; } = true;
         /// <summary>
         /// Card subheading
         /// </summary>
         [Parameter]
         public string? SubHeading { get; set; }
         /// <summary>
-        /// Card variant
+        /// Whether the card uses outline chrome.
         /// </summary>
         [Parameter]
-        public ActionCardVariant Variant { get; set; } = ActionCardVariant.outline;
+        public bool Outline { get; set; } = true;
+        [Parameter]
+        public ActionCardVariant Variant { get; set; } = ActionCardVariant.@base;
     }
 }

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -91,5 +91,23 @@ public class GroupTest : TestContextBase
 
         var dropdown = cut.Find("ix-dropdown[slot='dropdown']");
         Assert.Equal("Group actions", dropdown.TextContent);
+    }
+    [Fact]
+    public void DropdownWrapperReceivesNativeSlotAndAccessibilityLabels()
+    {
+        var cut = Render<Components.Group>(p => p
+            .Add(x => x.Id, "group")
+            .Add(x => x.AriaLabelExpand, "Expand group")
+            .Add(x => x.AriaLabelSelect, "Select group")
+            .Add(x => x.DropdownContent, builder =>
+            {
+                builder.OpenComponent<Components.Dropdown>(0);
+                builder.AddAttribute(1, nameof(Components.Dropdown.Id), "actions");
+                builder.CloseComponent();
+            }));
+        var group = cut.Find("ix-group");
+        Assert.Equal("Expand group", group.GetAttribute("aria-label-expand"));
+        Assert.Equal("Select group", group.GetAttribute("aria-label-select"));
+        Assert.NotNull(cut.Find("ix-group > ix-dropdown[slot='dropdown']"));
     }
 }

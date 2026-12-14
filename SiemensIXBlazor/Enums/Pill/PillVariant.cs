@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -11,13 +11,14 @@ namespace SiemensIXBlazor.Enums.Pill
 {
     public enum PillVariant
     {
-        alarm,
+        danger,
+        warning,
+        caution,
+        information,
+        accent,
         critical,
-        custom,
-        info,
-        neutral,
-        primary,
         success,
-        warning
+        neutral,
+        custom
     }
 }

@@ -12,11 +12,13 @@
 @inherits IXBaseComponent
 
 <ix-dropdown
+slot="@GroupDropdownSlot"
 @attributes="UserAttributes"
 id="@Id" 
 trigger="@(Trigger as string)"
 anchor="@(Anchor as string)"
 close-behavior="@(CloseBehavior is bool ? null : CloseBehaviorAttribute)"
+ navigation-mode="@(SiemensIXBlazor.Helpers.EnumParser<SiemensIXBlazor.Enums.Dropdown.DropdownNavigationMode>.EnumToString(NavigationMode, replaceUnderscores: true))"
 header="@Header"
 placement="@Placement"
 positioning-strategy="@PositioningStrategy"
@@ -29,5 +31,7 @@ suppress-automatic-placement="@(SuppressAutomaticPlacement ? "true" : null)"
 show="@(Show ? "true" : null)"
 style="@Style"
 class="@Class">
-    @ChildContent
+    <CascadingValue Name="IXGroupDropdownSlot" TValue="string" Value="@((string?)null)">
+        @ChildContent
+    </CascadingValue>
 </ix-dropdown>

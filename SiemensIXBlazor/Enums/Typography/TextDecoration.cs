@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -11,7 +11,7 @@ namespace SiemensIXBlazor.Enums.Typography;
 
 public enum TextDecoration
 {
-	None,
-	Underline,
-	Line_Through
+    None,
+    Underline,
+    Line_Through
 }

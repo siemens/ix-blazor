@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -26,5 +26,7 @@ namespace SiemensIXBlazor.Components
         public BreadcrumbTarget Target { get; set; } = BreadcrumbTarget._self;
         [Parameter]
         public string? Rel { get; set; }
+        [Parameter]
+        public RenderFragment? ChildContent { get; set; }
     }
 }

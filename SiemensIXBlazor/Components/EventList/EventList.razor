@@ -15,7 +15,7 @@
                animated="@(Animated ? "true" : null)"
                chevron="@(Chevron ? "true" : null)"
                compact="@(Compact ? "true" : null)"
-               item-height="@ItemHeight"
+               item-height="@(System.Convert.ToString(ItemHeight, System.Globalization.CultureInfo.InvariantCulture))"
                style="@Style"
                class="@Class">
     @if (ChildContent != null)

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,6 +14,7 @@ using SiemensIXBlazor.Objects;
 
 namespace SiemensIXBlazor.Components.MenuSettings
 {
+    [Obsolete("Deprecated since iX 5.0. Use TabItem instead.")]
     public partial class MenuSettingsItem
     {
         [Parameter]

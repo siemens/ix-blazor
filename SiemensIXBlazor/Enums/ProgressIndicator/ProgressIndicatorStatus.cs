@@ -11,9 +11,9 @@ namespace SiemensIXBlazor.Enums.ProgressIndicator
 {
     public enum ProgressIndicatorStatus
     {
-        @default,
+        @base,
         error,
-        info,
+        information,
         paused,
         success,
         warning

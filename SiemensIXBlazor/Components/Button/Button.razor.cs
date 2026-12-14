@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,6 +14,9 @@ namespace SiemensIXBlazor.Components
 {
     public partial class Button
     {
+        [CascadingParameter(Name = "IXContentHeaderActionSlot")]
+        private string? ContentHeaderActionSlot { get; set; }
+
         [Parameter]
         public string Id { get; set; } = string.Empty;
         [Parameter]

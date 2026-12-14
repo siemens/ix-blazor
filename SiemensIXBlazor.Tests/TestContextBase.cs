@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -27,6 +27,9 @@ public class TestContextBase : BunitContext
         // Mock of module import for JSRuntime
         jsRuntimeMock.Setup(x => x.InvokeAsync<IJSObjectReference>("import", It.IsAny<object[]>()))
             .Returns(new ValueTask<IJSObjectReference>(jsObjectReferenceMock.Object));
+        var listenerId = 0;
+        jsObjectReferenceMock.Setup(x => x.InvokeAsync<string>("listenEvent", It.IsAny<object[]?>()))
+            .Returns(() => ValueTask.FromResult($"test-listener-{Interlocked.Increment(ref listenerId)}"));
         Services.AddSingleton(jsRuntimeMock.Object);
     }
 }

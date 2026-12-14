@@ -8,69 +8,70 @@
 //  -----------------------------------------------------------------------
 
 import { createListenerRegistry } from "./listenerRegistry.js";
-import { getElementOrThrow } from "./elementUtils.js";
+import { getElementOrThrow, getReadyElementOrThrow } from "./elementUtils.js";
+import { createEventForwarder, projectValidityState } from "./eventUtils.js";
 
 const eventListeners = createListenerRegistry("base-listener");
 
-export function listenEvent(caller, elementId, eventName, functionName, includeDetail = true) {
+export function listenEvent(caller, elementId, eventName, functionName, includeDetail = true, options = {}) {
   const element = getElementOrThrow(elementId);
-
-  const listener = (e) => {
-    if (includeDetail) {
-      caller.invokeMethodAsync(functionName, e.detail);
-    } else {
-      caller.invokeMethodAsync(functionName);
-    }
-  };
-  return eventListeners.add(element, eventName, listener);
+  const forwarder = createEventForwarder(caller, element, functionName, includeDetail, options);
+  return eventListeners.add(element, eventName, forwarder.listener, forwarder.dispose);
 }
 
 export function removeEventListener(listenerId) {
   eventListeners.remove(listenerId);
 }
 
-export function setElementProperty(elementId, propertyName, propertyValue) {
-  const element = getElementOrThrow(elementId);
-
+export async function setElementProperty(elementId, propertyName, propertyValue) {
+  const element = await getReadyElementOrThrow(elementId);
   element[propertyName] = propertyValue;
 }
 
-export function invokeElementMethod(elementId, methodName) {
-  const element = getElementOrThrow(elementId);
+async function tooltipReady(element) {
+  if (element?.localName !== "ix-tooltip") throw new Error("Expected an ix-tooltip element");
+  if (!element.isConnected) return false;
+  if (typeof element.componentOnReady === "function") await element.componentOnReady();
+  return element.isConnected;
+}
 
+export async function setTooltipTarget(element, target) {
+  if (!await tooltipReady(element)) return;
+  element.for = target;
+  const body = element.ownerDocument.body;
+  const marker = element.ownerDocument.createComment("ix-blazor tooltip target updated");
+  body.appendChild(marker);
+  marker.remove();
+}
+
+export async function setTooltipHideDelay(element, delay) {
+  if (!await tooltipReady(element)) return;
+  element.hideDelay = delay ?? undefined;
+}
+
+export async function clearElementProperty(elementId, propertyName) {
+  const element = await getReadyElementOrThrow(elementId);
+  element[propertyName] = undefined;
+}
+
+export async function invokeElementMethod(elementId, methodName, ...args) {
+  const element = await getReadyElementOrThrow(elementId);
   if (typeof element[methodName] !== "function") {
     throw new Error(`Method ${methodName} not found on element ${elementId}`);
   }
 
-  return element[methodName]();
-}
-
-export async function invokeMethod(elementId, methodName) {
-  const element = getElementOrThrow(elementId);
-
-  const result = await element[methodName]();
-
-  if (methodName === 'getValidityState' && result) {
-    return {
-      badInput: result.badInput,
-      customError: result.customError,
-      patternMismatch: result.patternMismatch,
-      rangeOverflow: result.rangeOverflow,
-      rangeUnderflow: result.rangeUnderflow,
-      stepMismatch: result.stepMismatch,
-      tooLong: result.tooLong,
-      tooShort: result.tooShort,
-      typeMismatch: result.typeMismatch,
-      valid: result.valid,
-      valueMissing: result.valueMissing,
-    };
+  const result = await element[methodName](...args);
+  if (methodName === "getValidityState" && result != null) {
+    return projectValidityState(result);
   }
 
   return result;
 }
 
-export async function invokeVoidMethod(elementId, methodName) {
-  const element = getElementOrThrow(elementId);
+export async function invokeMethod(elementId, methodName, ...args) {
+  return await invokeElementMethod(elementId, methodName, ...args);
+}
 
-  await element[methodName]();
+export async function invokeVoidMethod(elementId, methodName, ...args) {
+  await invokeElementMethod(elementId, methodName, ...args);
 }

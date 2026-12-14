@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -12,36 +12,43 @@ using SiemensIXBlazor.Enums.KeyValue;
 
 namespace SiemensIXBlazor.Components
 {
-	public partial class KeyValue
-	{
+    public partial class KeyValue
+    {
         /// <summary>
         /// Optional custom value content rendered through the official custom-value slot.
         /// </summary>
         [Parameter]
         public RenderFragment? CustomValue { get; set; }
+
+        /// <summary>
+        /// Hide the divider of this key value item. The containing list may also hide it.
+        /// </summary>
+        [Parameter]
+        public bool HideDivider { get; set; } = false;
+
         /// <summary>
         /// Optional key value icon
         /// </summary>
         [Parameter]
-		public string? Icon { get; set; }
+        public string? Icon { get; set; }
 
         [Parameter]
-        public string? AriaLabelIcon { get; set; }  
+        public string? AriaLabelIcon { get; set; }
 
         /// <summary>
         /// Key value label
         /// </summary>
         [Parameter, EditorRequired]
-		public string Label { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
         /// <summary>
         /// Optional key value label position - 'top' or 'left'
         /// </summary>
         [Parameter]
-		public KeyValueLabelPosition LabelPosition { get; set; } = KeyValueLabelPosition.top;
+        public KeyValueLabelPosition LabelPosition { get; set; } = KeyValueLabelPosition.top;
         /// <summary>
         /// Optional key value text value
         /// </summary>
 		[Parameter]
-		public string? Value { get; set; }
-	}
+        public string? Value { get; set; }
+    }
 }

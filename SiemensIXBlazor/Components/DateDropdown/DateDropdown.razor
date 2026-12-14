@@ -22,7 +22,6 @@
                   date-range-id="@DateRangeId"
                   format="@Format"
                   from="@From"
-                  i18n-done="@I18nDone"
                   i18n-no-range="@I18nNoRange"
                   max-date="@MaxDate"
                   min-date="@MinDate"
@@ -34,5 +33,9 @@
                   enable-top-layer="@(EnableTopLayer ? "true" : null)"
                   show-week-numbers="@(ShowWeekNumbers ? "true" : null)"
                   loading="@(Loading ? "true" : null)"
-                  variant="@(EnumParser<ButtonVariant>.EnumToString(Variant, replaceUnderscores: true))">
+                  variant="@(EnumParser<ButtonVariant>.EnumToString(Variant, replaceUnderscores: true))"
+                  require-confirmation="@(RequireConfirmation ? "true" : null)"
+                  i18n-confirm="@I18nConfirm"
+                  i18n-cancel="@I18nCancel"
+                  display-format="@DisplayFormat">
 </ix-date-dropdown>

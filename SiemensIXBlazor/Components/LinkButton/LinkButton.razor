@@ -14,6 +14,8 @@
 @inherits IXBaseComponent
 
 <ix-link-button @attributes="UserAttributes" class="@Class" style="@Style" url="@Url" disabled="@(Disabled ? "true" : null)"
-    target="@(EnumParser<LinkButtonTarget>.EnumToString(Target))">
+    target="@(EnumParser<LinkButtonTarget>.EnumToString(Target))"
+    icon="@(EnumParser<LinkButtonIcon>.EnumToString(Icon))"
+    icon-position="@(EnumParser<LinkButtonIconPosition>.EnumToString(IconPosition))">
     @ChildContent
 </ix-link-button>

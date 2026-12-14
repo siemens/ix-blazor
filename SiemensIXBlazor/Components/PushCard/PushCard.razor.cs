@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -48,14 +48,16 @@ namespace SiemensIXBlazor.Components
         [Parameter]
         public bool Expanded { get; set; } = false;
         /// <summary>
-        /// If true, disables hover and active styles and changes cursor to default
+        /// Whether the card surface is clickable.
         /// </summary>
         [Parameter]
-        public bool Passive { get; set; } = false;
+        public bool Clickable { get; set; } = false;
         /// <summary>
-        /// Card variant
+        /// Whether the card uses outline chrome.
         /// </summary>
         [Parameter]
-        public PushCardVariant Variant { get; set; } = PushCardVariant.outline;
+        public bool Outline { get; set; } = true;
+        [Parameter]
+        public PushCardVariant Variant { get; set; } = PushCardVariant.@base;
     }
 }

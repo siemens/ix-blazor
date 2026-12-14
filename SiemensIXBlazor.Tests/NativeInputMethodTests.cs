@@ -7,6 +7,7 @@
 // LICENSE file in the root directory of this source tree.
 // -----------------------------------------------------------------------
 
+using Bunit;
 using SiemensIXBlazor.Components;
 using SiemensIXBlazor.Components.DateInput;
 using SiemensIXBlazor.Components.Input;
@@ -40,5 +41,21 @@ public class NativeInputMethodTests : TestContextBase
         await numberInput.Instance.FocusInputAsync();
         await textarea.Instance.FocusInputAsync();
         await select.Instance.FocusInputAsync();
+    }
+
+    [Fact]
+    public async Task TextInputsExposeClearAndValidityMethods()
+    {
+        var input = Render<Input>(p => p.Add(x => x.Id, "input"));
+        var number = Render<NumberInput>(p => p.Add(x => x.Id, "number").Add(x => x.Value, null)
+            .Add(x => x.ShowStepperButtons, false));
+        var text = Render<TextArea>(p => p.Add(x => x.Id, "text"));
+        await input.Instance.ClearAsync();
+        await number.Instance.ClearAsync();
+        await text.Instance.ClearAsync();
+        _ = await number.Instance.GetValidityStateAsync();
+        _ = await text.Instance.GetValidityStateAsync();
+        Assert.Null(number.Find("ix-number-input").GetAttribute("show-stepper-buttons"));
+        Assert.Null(number.Find("ix-number-input").GetAttribute("value"));
     }
 }

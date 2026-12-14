@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -19,6 +19,20 @@ namespace SiemensIXBlazor.Components.NumberInput
     public partial class NumberInput
     {
         private BaseInterop? _interop;
+        private double? _lastValue = 0;
+        private bool _valueSynchronized;
+        private bool _initialValueCaptured;
+        private string? _initialValueAttribute;
+
+        protected override void OnParametersSet()
+        {
+            if (_initialValueCaptured)
+            {
+                return;
+            }
+            _initialValueAttribute = Value?.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+            _initialValueCaptured = true;
+        }
 
         [Parameter, EditorRequired]
         public string Id { get; set; } = string.Empty;
@@ -105,17 +119,36 @@ namespace SiemensIXBlazor.Components.NumberInput
         public EventCallback<double?> ValueChangeEvent { get; set; }
 
         [Parameter]
+        public EventCallback<double?> ValueChanged { get; set; }
+
+        [Parameter]
         public EventCallback<double?> IxChangeEvent { get; set; }
+
+        public async Task ClearAsync()
+        {
+            _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
+            await _interop.InvokeElementMethodAsync(Id, "clear");
+        }
+
+        public async Task<ValidityState> GetValidityStateAsync()
+        {
+            _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
+            return await _interop.InvokeMethod<ValidityState>(Id, "getValidityState");
+        }
 
         public async Task FocusInputAsync()
         {
             _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
             await _interop.InvokeVoidMethod(Id, "focusInput");
         }
 
         public async Task<IJSObjectReference?> GetNativeInputElementAsync()
         {
             _interop ??= new(JSRuntime);
+            RegisterDisposable(_interop);
             return await _interop.InvokeElementMethodAsync<IJSObjectReference>(Id, "getNativeInputElement");
         }
 
@@ -128,6 +161,15 @@ namespace SiemensIXBlazor.Components.NumberInput
                 await _interop.AddEventListener(this, Id, "validityStateChange", "ValidityStateChange");
                 await _interop.AddEventListener(this, Id, "valueChange", "ValueChange");
                 await _interop.AddEventListener(this, Id, "ixChange", "IxChange");
+            }
+            if (!_valueSynchronized || _lastValue != Value)
+            {
+                if (Value.HasValue)
+                    await _interop!.SetElementProperty(Id, "value", Value.Value);
+                else
+                    await _interop!.ClearElementProperty(Id, "value");
+                _lastValue = Value;
+                _valueSynchronized = true;
             }
         }
 
@@ -150,12 +192,14 @@ namespace SiemensIXBlazor.Components.NumberInput
             {
                 JsonValueKind.Null or JsonValueKind.Undefined => null,
                 JsonValueKind.Number => valueState.GetDouble(),
-                JsonValueKind.String when double.TryParse(valueState.GetString(), out var value) => value,
+                JsonValueKind.String when double.TryParse(valueState.GetString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) => value,
                 _ => null
             };
 
             Value = newValue;
+            _lastValue = newValue;
             await ValueChangeEvent.InvokeAsync(newValue);
+            await ValueChanged.InvokeAsync(newValue);
             await InvokeAsync(StateHasChanged);
         }
 
@@ -166,7 +210,7 @@ namespace SiemensIXBlazor.Components.NumberInput
             {
                 JsonValueKind.Null or JsonValueKind.Undefined => null,
                 JsonValueKind.Number => valueState.GetDouble(),
-                JsonValueKind.String when double.TryParse(valueState.GetString(), out var value) => value,
+                JsonValueKind.String when double.TryParse(valueState.GetString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) => value,
                 _ => null
             };
 

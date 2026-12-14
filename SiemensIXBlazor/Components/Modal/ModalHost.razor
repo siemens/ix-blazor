@@ -17,9 +17,9 @@ LICENSE file in the root directory of this source tree.
 @implements IAsyncDisposable
 @namespace SiemensIXBlazor.Components.Modal
 
-@if (ModalService.Current is { } request)
+@foreach (var request in ModalService.Requests)
 {
-    <ix-modal id="@GetId(request)"
+    <ix-modal @key="request.Instance.Id" id="@request.Instance.Id"
               aria-labelledby="@request.Config.AriaLabelledby"
               aria-describedby="@request.Config.AriaDescribedby"
               size="@SizeToString(request.Config.Size)"
@@ -34,76 +34,124 @@ LICENSE file in the root directory of this source tree.
 
 @code {
     private DotNetObjectReference<ModalHost>? _dotNetReference;
-    private string? _attachedId;
+    private readonly HashSet<string> _attachedIds = new(StringComparer.Ordinal);
+    private bool _disposed;
 
-    protected override void OnInitialized()
-    {
-        ModalService.Changed += OnModalChanged;
-    }
+    protected override void OnInitialized() => ModalService.AttachHost(OnModalChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var request = ModalService.Current;
-        if (request is not null && _attachedId != GetId(request))
+        if (_disposed)
         {
-            _dotNetReference ??= DotNetObjectReference.Create(this);
-            _attachedId = GetId(request);
-            await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.attach", _attachedId, _dotNetReference);
-            await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.show", _attachedId);
+            return;
         }
-        else if (request is null && _attachedId is not null)
+        var requests = ModalService.Requests;
+        var active = requests.Select(request => request.Instance.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var id in _attachedIds.Where(id => !active.Contains(id)).ToArray())
         {
-            await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.detach", _attachedId);
-            _attachedId = null;
-            _dotNetReference?.Dispose();
-            _dotNetReference = null;
+            await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.detach", id);
+            _attachedIds.Remove(id);
+        }
+        foreach (var request in requests)
+        {
+            var id = request.Instance.Id;
+            if (_disposed || !ModalService.Requests.Any(item => item.Instance.Id == id) || !_attachedIds.Add(id))
+            {
+                continue;
+            }
+            _dotNetReference ??= DotNetObjectReference.Create(this);
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.attach", id, _dotNetReference);
+                if (_disposed || !ModalService.Requests.Any(item => item.Instance.Id == id))
+                {
+                    await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.detach", id);
+                    _attachedIds.Remove(id);
+                    continue;
+                }
+                await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.show", id);
+                ModalService.MarkReady(id);
+            }
+            catch
+            {
+                _attachedIds.Remove(id);
+                try { await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.detach", id); }
+                catch (JSException) { }
+                finally
+                {
+                    ModalService.Abandon(id);
+                    if (!_disposed)
+                    {
+                        StateHasChanged();
+                    }
+                }
+                throw;
+            }
         }
     }
 
     [Inject]
-    private Microsoft.JSInterop.IJSRuntime JSRuntime { get; set; } = default!;
+    private IJSRuntime JSRuntime { get; set; } = default!;
 
-    [Microsoft.JSInterop.JSInvokable]
-    public Task<bool> BeforeDismiss(JsonElement? reason) =>
-        ModalService.BeforeDismissAsync(_attachedId ?? string.Empty, reason);
+    [JSInvokable]
+    public Task<bool> BeforeDismiss(string id, JsonElement? reason) =>
+        _disposed ? Task.FromResult(false) : ModalService.BeforeDismissAsync(id, reason);
 
-    [Microsoft.JSInterop.JSInvokable]
-    public Task DialogClose(JsonElement? reason)
+    [JSInvokable]
+    public Task DialogClose(string id, JsonElement? reason)
     {
-        ModalService.HandleClose(_attachedId ?? string.Empty, reason);
+        if (!_disposed)
+        {
+            ModalService.HandleClose(id, reason);
+        }
         return Task.CompletedTask;
     }
 
-    [Microsoft.JSInterop.JSInvokable]
-    public Task DialogDismiss(JsonElement? reason)
+    [JSInvokable]
+    public Task DialogDismiss(string id, JsonElement? reason)
     {
-        ModalService.HandleDismiss(_attachedId ?? string.Empty, reason);
+        if (!_disposed)
+        {
+            ModalService.HandleDismiss(id, reason);
+        }
         return Task.CompletedTask;
     }
 
-    private static string GetId(ModalRequest request) => request.Instance.Id;
     private static string SizeToString(ModalSize size) =>
         EnumParser<ModalSize>.EnumToString(size, replaceUnderscores: true);
 
-    private void OnModalChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnModalChanged()
+    {
+        if (!_disposed)
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
 
     public async ValueTask DisposeAsync()
     {
-        ModalService.Changed -= OnModalChanged;
-
+        if (_disposed)
+        {
+            return;
+        }
+        _disposed = true;
+        var requestIds = ModalService.Requests.Select(request => request.Instance.Id).ToArray();
+        ModalService.DetachHost(OnModalChanged);
         try
         {
-            if (_attachedId is not null)
+            foreach (var id in _attachedIds.ToArray())
             {
-                await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.detach", _attachedId);
+                try { await JSRuntime.InvokeVoidAsync("siemensIXInterop.modal.detach", id); }
+                catch (JSDisconnectedException) { }
             }
-        }
-        catch (JSDisconnectedException)
-        {
         }
         finally
         {
-            _attachedId = null;
+            foreach (var id in requestIds)
+            {
+                ModalService.Abandon(id);
+            }
+            _attachedIds.Clear();
             _dotNetReference?.Dispose();
             _dotNetReference = null;
         }

@@ -60,7 +60,7 @@ public partial class Badge
     public BadgeType Type { get; set; } = BadgeType.Counter;
 
     [Parameter]
-    public BadgeVariant Variant { get; set; } = BadgeVariant.Primary;
+    public BadgeVariant Variant { get; set; } = BadgeVariant.Accent;
 
     private string? TooltipTextAttribute => TooltipText switch
     {
@@ -85,17 +85,5 @@ public partial class Badge
         _ => throw new ArgumentOutOfRangeException(),
     };
 
-    private string VariantAttribute => Variant switch
-    {
-        BadgeVariant.Alarm => "alarm",
-        BadgeVariant.Critical => "critical",
-        BadgeVariant.Custom => "custom",
-        BadgeVariant.Error => "error",
-        BadgeVariant.Info => "info",
-        BadgeVariant.Neutral => "neutral",
-        BadgeVariant.Primary => "primary",
-        BadgeVariant.Success => "success",
-        BadgeVariant.Warning => "warning",
-        _ => throw new ArgumentOutOfRangeException(),
-    };
+    private string VariantAttribute => SiemensIXBlazor.Helpers.EnumParser<BadgeVariant>.EnumToString(Variant);
 }

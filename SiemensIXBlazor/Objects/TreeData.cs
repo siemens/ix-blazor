@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -17,5 +17,8 @@ namespace SiemensIXBlazor.Objects
         public string? Name { get; set; }
         [JsonProperty("icon")]
         public string? Icon { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, Newtonsoft.Json.Linq.JToken>? AdditionalData { get; set; }
     }
 }

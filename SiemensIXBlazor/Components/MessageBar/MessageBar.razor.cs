@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -24,7 +24,7 @@ namespace SiemensIXBlazor.Components
         public bool Persistent { get; set; } = false;
 
         [Parameter]
-        public MessageBarType Type { get; set; } = MessageBarType.Info;
+        public MessageBarType Type { get; set; } = MessageBarType.Information;
         [Parameter]
         public EventCallback ClosedChangeEvent { get; set; }
         [Parameter]
@@ -38,8 +38,8 @@ namespace SiemensIXBlazor.Components
             {
                 _interop ??= new(JSRuntime);
 
-                await _interop.AddEventListener(this, Id, "closedChange", "ClosedChange");
-                await _interop.AddEventListener(this, Id, "closeAnimationCompleted", "CloseAnimationCompleted");
+                await _interop.AddEventListener(this, Id, "closedChange", "ClosedChange", false, new NativeEventOptions { HostOnly = true });
+                await _interop.AddEventListener(this, Id, "closeAnimationCompleted", "CloseAnimationCompleted", false, new NativeEventOptions { HostOnly = true });
             }
         }
 

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -15,8 +15,10 @@ using SiemensIXBlazor.Objects;
 
 namespace SiemensIXBlazor.Components.MenuAbout
 {
-	public partial class MenuAbout : IXBaseComponent
+    public partial class MenuAbout : IXBaseComponent
     {
+        private string? _activeTabKey;
+
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
         [Parameter, EditorRequired]
@@ -25,7 +27,12 @@ namespace SiemensIXBlazor.Components.MenuAbout
         /// Active tab. Default value is null.
         /// </summary>
         [Parameter]
-        public string? ActiveTabKey { get; set; }
+        [Obsolete("Only used for legacy MenuAboutItem integrations. Use TabItem.Selected for current tab state.")]
+        public string? ActiveTabKey
+        {
+            get => _activeTabKey;
+            set => _activeTabKey = value;
+        }
         /// <summary>
         /// Aria label for close button. Default value is: 'Close About'
         /// </summary>
@@ -48,7 +55,7 @@ namespace SiemensIXBlazor.Components.MenuAbout
         public EventCallback<MenuCloseEvent> ClosedEvent { get; set; }
         [Parameter]
         public EventCallback<string> TabChangedEvent { get; set; }
-        
+
         private BaseInterop? _interop;
 
         protected async override Task OnAfterRenderAsync(bool firstRender)

@@ -19,3 +19,14 @@ export function getElementOrThrow(id) {
 
   return element;
 }
+
+export async function getReadyElementOrThrow(id) {
+  const element = getElementOrThrow(id);
+  if (typeof element.componentOnReady === "function") {
+    await element.componentOnReady();
+    if (getElement(id) !== element) {
+      throw new Error(`Element with ID ${id} changed while awaiting readiness`);
+    }
+  }
+  return element;
+}

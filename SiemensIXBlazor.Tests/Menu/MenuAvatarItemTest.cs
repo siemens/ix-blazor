@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -14,7 +14,7 @@ using SiemensIXBlazor.Components.MenuAvatar;
 
 namespace SiemensIXBlazor.Tests.Menu
 {
-	public class MenuAvatarItemTests : TestContextBase
+    public class MenuAvatarItemTests : TestContextBase
     {
         [Fact]
         public void MenuAvatarItemRendersCorrectly()

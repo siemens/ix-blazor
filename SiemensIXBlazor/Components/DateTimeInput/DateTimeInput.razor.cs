@@ -21,6 +21,11 @@ public partial class DateTimeInput
 {
     private BaseInterop? _interop;
 
+    [Parameter] public bool RequireConfirmation { get; set; }
+    [Parameter] public string I18nConfirm { get; set; } = "Confirm";
+    [Parameter] public string I18nCancel { get; set; } = "Cancel";
+    [Parameter] public string? DisplayFormat { get; set; }
+
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
     [Parameter] public string? Name { get; set; }
     [Parameter] public string? Placeholder { get; set; }
@@ -42,7 +47,7 @@ public partial class DateTimeInput
     [Parameter] public string? ValidText { get; set; }
     [Parameter] public bool ShowTextAsTooltip { get; set; }
     [Parameter] public string I18nErrorDateTimeUnparsable { get; set; } = "Date time is not valid";
-    [Parameter] public string I18nDone { get; set; } = "Confirm";
+    [Parameter] public string I18nDone { get; set; } = "Done";
     [Parameter] public string I18nTime { get; set; } = "Time";
     [Parameter] public string AriaLabelPreviousMonthButton { get; set; } = "Previous month";
     [Parameter] public string AriaLabelNextMonthButton { get; set; } = "Next month";
@@ -55,6 +60,7 @@ public partial class DateTimeInput
     [Parameter] public RenderFragment? StartSlot { get; set; }
     [Parameter] public RenderFragment? EndSlot { get; set; }
     [Parameter] public EventCallback<string?> ValueChangeEvent { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public EventCallback<DateTimeInputValidityState> ValidityStateChangeEvent { get; set; }
     [Parameter] public EventCallback<string?> ChangeEvent { get; set; }
     [Parameter] public EventCallback IxFocusEvent { get; set; }
@@ -80,6 +86,7 @@ public partial class DateTimeInput
     {
         Value = ReadNullableString(value);
         await ValueChangeEvent.InvokeAsync(Value);
+        await ValueChanged.InvokeAsync(Value);
         StateHasChanged();
     }
 

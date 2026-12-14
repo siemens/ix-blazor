@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -156,6 +156,77 @@ namespace SiemensIXBlazor.Tests
             Services.AddSingleton<IJSRuntime>(runtime.Object);
 
             Assert.Throws<JSException>(() => Render<Upload>(parameters => parameters.Add(p => p.Id, "upload")));
+        }
+
+        [Fact]
+        public async Task UploadRegistrationCompletingDuringDisposalIsRemovedBeforeModuleDisposal()
+        {
+            var runtime = new Mock<IJSRuntime>();
+            var module = new Mock<IJSObjectReference>();
+            var listenerIdSource = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            runtime
+                .Setup(value => value.InvokeAsync<IJSObjectReference>("import", It.IsAny<object[]?>()))
+                .ReturnsAsync(module.Object);
+            module
+                .Setup(value => value.InvokeAsync<string?>("fileUploadEventHandler", It.IsAny<object[]?>()))
+                .Returns(() => new ValueTask<string?>(listenerIdSource.Task));
+
+            Type interopType = typeof(Upload).Assembly.GetType(
+                "SiemensIXBlazor.Interops.FileUploadInterop", throwOnError: true)!;
+            var interop = Assert.IsAssignableFrom<IAsyncDisposable>(
+                Activator.CreateInstance(interopType, runtime.Object));
+            MethodInfo addEventListener = interopType.GetMethod("AddEventListener")!;
+            var registration = Assert.IsAssignableFrom<Task>(addEventListener.Invoke(interop,
+                [new object(), "upload", "filesChanged", "FileChanged"]));
+            var disposal = interop.DisposeAsync().AsTask();
+            var repeatedDisposal = interop.DisposeAsync().AsTask();
+
+            try
+            {
+                Assert.False(disposal.IsCompleted);
+                Assert.Same(disposal, repeatedDisposal);
+                module.Verify(value => value.DisposeAsync(), Times.Never);
+            }
+            finally
+            {
+                listenerIdSource.TrySetResult("upload-race-listener");
+            }
+
+            await Task.WhenAll(registration, disposal, repeatedDisposal).WaitAsync(TimeSpan.FromSeconds(5));
+
+            var operations = module.Invocations.Select(invocation =>
+                invocation.Method.Name == nameof(IJSObjectReference.DisposeAsync)
+                    ? invocation.Method.Name
+                    : (string)invocation.Arguments[0]).ToArray();
+            Assert.Equal(["fileUploadEventHandler", "removeFileUploadEventHandler", "DisposeAsync"], operations);
+            var reference = Assert.IsType<DotNetObjectReference<object>>(((object[])module.Invocations[0].Arguments[1])[0]);
+            Assert.Throws<ObjectDisposedException>(() => reference.Value);
+            Assert.Equal("upload-race-listener", ((object[])module.Invocations[1].Arguments[1]).Single());
+
+            await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+                Assert.IsAssignableFrom<Task>(addEventListener.Invoke(interop,
+                    [new object(), "upload", "filesChanged", "FileChanged"])));
+            MethodInfo setFiles = interopType.GetMethod("SetFilesToUpload")!;
+            await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+                Assert.IsAssignableFrom<Task>(setFiles.Invoke(interop, ["upload", Array.Empty<object>()])));
+            Assert.Equal(3, module.Invocations.Count);
+        }
+
+        [Fact]
+        public async Task DisposedUploadIgnoresLateFileChangedCallbacks()
+        {
+            var callbackCount = 0;
+            var cut = Render<Upload>(parameters => parameters
+                .Add(p => p.Id, "upload")
+                .Add(p => p.FileChangedEvent, EventCallback.Factory.Create<List<IXFile>>(
+                    this, _ => callbackCount++)));
+
+            await cut.Instance.FileChanged([]);
+            await cut.Instance.DisposeAsync();
+            await cut.Instance.FileChanged([]);
+
+            Assert.Equal(1, callbackCount);
+            await Assert.ThrowsAsync<ObjectDisposedException>(() => cut.Instance.SetFilesToUploadAsync(Array.Empty<object>()));
         }
 
         [Fact]

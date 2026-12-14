@@ -14,13 +14,14 @@ using SiemensIXBlazor.Enums.Button;
 
 namespace SiemensIXBlazor.Tests
 {
-    public class ButtonTests: TestContextBase
+    public class ButtonTests : TestContextBase
     {
         [Fact]
         public void ButtonRendersWithoutCrashing()
         {
             // Arrange
-            var cut = Render<Button>(parameters => {
+            var cut = Render<Button>(parameters =>
+            {
                 parameters.Add(p => p.Id, "testId");
                 parameters.Add(p => p.Variant, ButtonVariant.primary);
                 parameters.Add(p => p.Disabled, true);

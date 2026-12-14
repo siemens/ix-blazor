@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -11,7 +11,7 @@ using System.Text.Json.Serialization;
 
 namespace SiemensIXBlazor.Objects.Pane
 {
-    public  class PaneBorderlessChangedEventResponse
+    public class PaneBorderlessChangedEventResponse
     {
         [JsonPropertyName("slot")]
         public string Slot { get; set; } = string.Empty;

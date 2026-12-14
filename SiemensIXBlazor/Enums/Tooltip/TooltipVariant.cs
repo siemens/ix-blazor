@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -9,11 +9,11 @@
 
 namespace SiemensIXBlazor.Enums.Tooltip
 {
-        public enum TooltipVariant
-        {
-            bottom,
-            left,
-            right,
-            top
-        }
+    public enum TooltipVariant
+    {
+        bottom,
+        left,
+        right,
+        top
+    }
 }

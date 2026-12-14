@@ -61,23 +61,34 @@ namespace SiemensIXBlazor.Components.Modal
         private readonly string ElementId = $"ix-modal-header-{Guid.NewGuid():N}";
         private DotNetObjectReference<ModalHeader>? _dotNetReference;
         private bool _listenerAttached;
+        private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
+        private bool _disposed;
 
         protected override async Task OnAfterRenderAsync(bool _)
         {
-            if (!HideClose && !_listenerAttached)
+            await _lifecycleGate.WaitAsync();
+            try
             {
-                _dotNetReference = DotNetObjectReference.Create(this);
-                await JSRuntime.InvokeVoidAsync(
-                    "siemensIXInterop.modalHeader.attach", ElementId, _dotNetReference);
-                _listenerAttached = true;
+                if (_disposed) return;
+                if (!HideClose && !_listenerAttached)
+                {
+                    _dotNetReference = DotNetObjectReference.Create(this);
+                    await JSRuntime.InvokeVoidAsync(
+                        "siemensIXInterop.modalHeader.attach", ElementId, _dotNetReference);
+                    _listenerAttached = true;
+                }
+                else if (HideClose && _listenerAttached)
+                {
+                    await JSRuntime.InvokeVoidAsync(
+                        "siemensIXInterop.modalHeader.detach", ElementId);
+                    _dotNetReference?.Dispose();
+                    _dotNetReference = null;
+                    _listenerAttached = false;
+                }
             }
-            else if (HideClose && _listenerAttached)
+            finally
             {
-                await JSRuntime.InvokeVoidAsync(
-                    "siemensIXInterop.modalHeader.detach", ElementId);
-                _dotNetReference?.Dispose();
-                _dotNetReference = null;
-                _listenerAttached = false;
+                _lifecycleGate.Release();
             }
         }
 
@@ -87,11 +98,14 @@ namespace SiemensIXBlazor.Components.Modal
         [JSInvokable]
         public Task CloseClick(MouseEventArgs eventArgs)
         {
-            return CloseClickEvent.InvokeAsync(eventArgs);
+            return _disposed ? Task.CompletedTask : CloseClickEvent.InvokeAsync(eventArgs);
         }
 
         public override async ValueTask DisposeAsync()
         {
+            if (_disposed) return;
+            _disposed = true;
+            await _lifecycleGate.WaitAsync();
             try
             {
                 if (_dotNetReference is not null)
@@ -107,7 +121,9 @@ namespace SiemensIXBlazor.Components.Modal
                 _dotNetReference?.Dispose();
                 _dotNetReference = null;
                 _listenerAttached = false;
+                _lifecycleGate.Release();
             }
+            await base.DisposeAsync();
         }
     }
 }

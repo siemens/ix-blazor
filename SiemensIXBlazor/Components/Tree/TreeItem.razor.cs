@@ -25,6 +25,11 @@ public partial class TreeItem
     private bool? _lastDisabled;
 
     [Parameter]
+    public string AriaLabelTreeCollapsed { get; set; } = "Expand tree item";
+    [Parameter]
+    public string AriaLabelTreeExpanded { get; set; } = "Collapse tree item";
+
+    [Parameter]
     public string? Text { get; set; }
 
     [Parameter]
@@ -67,6 +72,7 @@ public partial class TreeItem
 
         var module = await _moduleTask.Value;
         RegisterDisposable(module);
+        DisposalToken.ThrowIfCancellationRequested();
         return module;
     }
 
@@ -78,18 +84,21 @@ public partial class TreeItem
         if (!string.Equals(_lastContext, context, StringComparison.Ordinal))
         {
             await module.InvokeVoidAsync("setTreeItemContext", ElementId, context);
+            DisposalToken.ThrowIfCancellationRequested();
             _lastContext = context;
         }
 
         if (_lastHasChildren != HasChildren)
         {
             await module.InvokeVoidAsync("setTreeItemProperty", ElementId, "hasChildren", HasChildren);
+            DisposalToken.ThrowIfCancellationRequested();
             _lastHasChildren = HasChildren;
         }
 
         if (_lastDisabled != Disabled)
         {
             await module.InvokeVoidAsync("setTreeItemProperty", ElementId, "disabled", Disabled);
+            DisposalToken.ThrowIfCancellationRequested();
             _lastDisabled = Disabled;
         }
     }

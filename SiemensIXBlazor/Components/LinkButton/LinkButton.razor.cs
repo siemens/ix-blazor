@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -20,6 +20,10 @@ namespace SiemensIXBlazor.Components
         public bool Disabled { get; set; } = false;
         [Parameter]
         public LinkButtonTarget Target { get; set; } = LinkButtonTarget._self;
+        [Parameter]
+        public LinkButtonIcon Icon { get; set; } = LinkButtonIcon.None;
+        [Parameter]
+        public LinkButtonIconPosition IconPosition { get; set; } = LinkButtonIconPosition.Start;
         [Parameter]
         public string? Url { get; set; }
     }

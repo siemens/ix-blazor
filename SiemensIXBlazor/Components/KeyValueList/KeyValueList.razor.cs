@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -12,10 +12,17 @@ using Microsoft.AspNetCore.Components;
 
 namespace SiemensIXBlazor.Components
 {
-	public partial class KeyValueList
-	{
+    public partial class KeyValueList
+    {
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
+
+        /// <summary>
+        /// Hide dividers between key value items in this list.
+        /// </summary>
+        [Parameter]
+        public bool HideDividers { get; set; } = false;
+
         /// <summary>
         /// Optional striped key value list style. Default value is null.
         /// </summary>

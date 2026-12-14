@@ -11,13 +11,14 @@ namespace SiemensIXBlazor.Enums.Badge;
 
 public enum BadgeVariant
 {
-    Alarm,
-    Critical,
-    Custom,
-    Error,
-    Info,
-    Neutral,
-    Primary,
-    Success,
+    Danger,
     Warning,
+    Caution,
+    Information,
+    Accent,
+    Critical,
+    Success,
+    Neutral,
+    Custom,
+    Error
 }

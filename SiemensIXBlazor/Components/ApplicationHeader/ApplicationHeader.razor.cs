@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -87,7 +87,7 @@ namespace SiemensIXBlazor.Components
             {
                 _interop = new(JSRuntime);
 
-                await _interop.AddEventListener(this, Id, "openAppSwitch", "OpenAppSwitch", includeDetail: false);
+                await _interop.AddEventListener(this, Id, "openAppSwitch", "OpenAppSwitch", false, new NativeEventOptions { HostOnly = true });
                 await _interop.AddEventListener(this, Id, "menuToggle", "MenuToggle");
             }
         }
@@ -103,5 +103,5 @@ namespace SiemensIXBlazor.Components
         {
             await MenuToggleEvent.InvokeAsync(expanded);
         }
-}
+    }
 }

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -36,17 +36,38 @@ namespace SiemensIXBlazor.Tests
         public void PaneLayoutRendersNamedSlots()
         {
             var cut = Render<PaneLayout>(parameters => parameters
-                .Add(p => p.Left, builder => builder.AddContent(0, "Left content"))
-                .Add(p => p.Top, builder => builder.AddContent(0, "Top content"))
+                .Add(p => p.Left, PaneContent("left", "Left content"))
+                .Add(p => p.Top, PaneContent("top", "Top content"))
                 .Add(p => p.Content, builder => builder.AddContent(0, "Content area"))
-                .Add(p => p.Bottom, builder => builder.AddContent(0, "Bottom content"))
-                .Add(p => p.Right, builder => builder.AddContent(0, "Right content")));
+                .Add(p => p.Bottom, PaneContent("bottom", "Bottom content"))
+                .Add(p => p.Right, PaneContent("right", "Right content")));
 
-            Assert.Equal("Left content", cut.Find("[slot='left']").TextContent.Trim());
-            Assert.Equal("Top content", cut.Find("[slot='top']").TextContent.Trim());
+            Assert.Equal("Left content", cut.Find("ix-pane-layout > ix-pane[slot='left']").TextContent.Trim());
+            Assert.Equal("Top content", cut.Find("ix-pane-layout > ix-pane[slot='top']").TextContent.Trim());
             Assert.Equal("Content area", cut.Find("[slot='content']").TextContent.Trim());
-            Assert.Equal("Bottom content", cut.Find("[slot='bottom']").TextContent.Trim());
-            Assert.Equal("Right content", cut.Find("[slot='right']").TextContent.Trim());
+            Assert.Equal("Bottom content", cut.Find("ix-pane-layout > ix-pane[slot='bottom']").TextContent.Trim());
+            Assert.Equal("Right content", cut.Find("ix-pane-layout > ix-pane[slot='right']").TextContent.Trim());
         }
+        [Fact]
+        public void ExplicitPaneSlotIsPreserved()
+        {
+            var cut = Render<PaneLayout>(parameters => parameters
+                .Add(p => p.Left, builder =>
+                {
+                    builder.OpenComponent<Pane>(0);
+                    builder.AddAttribute(1, nameof(Pane.Id), "explicit-pane");
+                    builder.AddAttribute(2, nameof(Pane.UserAttributes), new Dictionary<string, object> { ["slot"] = "right" });
+                    builder.CloseComponent();
+                }));
+            Assert.NotNull(cut.Find("ix-pane-layout > ix-pane[slot='right']"));
+        }
+
+        private static RenderFragment PaneContent(string id, string content) => builder =>
+        {
+            builder.OpenComponent<Pane>(0);
+            builder.AddAttribute(1, nameof(Pane.Id), id);
+            builder.AddAttribute(2, nameof(Pane.ChildContent), (RenderFragment)(child => child.AddContent(0, content)));
+            builder.CloseComponent();
+        };
     }
 }

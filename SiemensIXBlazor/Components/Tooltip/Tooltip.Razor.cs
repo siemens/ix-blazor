@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -36,16 +36,64 @@ namespace SiemensIXBlazor.Components
         public RenderFragment? ChildContent { get; set; }
 
         private BaseInterop? _interop;
-        private object? _lastObjectFor;
+        private ElementReference _tooltipElement;
+        private object? _anchorSnapshot;
+        private int _anchorVersion;
+        private int _appliedAnchorVersion = -1;
+        private string? _appliedId;
+
+        protected override void OnParametersSet()
+        {
+            object? snapshot = For is System.Collections.IEnumerable items && For is not string
+                ? items.Cast<object?>().ToArray()
+                : For;
+            bool same = snapshot is object?[] current && _anchorSnapshot is object?[] previous
+                ? current.SequenceEqual(previous)
+                : Equals(snapshot, _anchorSnapshot);
+            if (!same)
+            {
+                _anchorSnapshot = snapshot;
+                _anchorVersion++;
+            }
+        }
+        private int? _lastHideDelay;
+        [Parameter]
+        public int ShowDelay { get; set; }
+        [Parameter]
+        public int? HideDelay { get; set; }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            if (For is not null and not string && !Equals(_lastObjectFor, For))
+            var version = _anchorVersion;
+            var id = Id;
+            var anchor = _anchorSnapshot;
+            var delay = HideDelay;
+            var element = _tooltipElement;
+            if (_appliedAnchorVersion != version || _appliedId != id)
+            {
+                if (anchor is not null && anchor is not string)
+                {
+                    _interop ??= new(JSRuntime);
+                    RegisterDisposable(_interop);
+                    await _interop.SetTooltipTargetAsync(element, anchor);
+                }
+                if (_anchorVersion != version || Id != id)
+                {
+                    return;
+                }
+                _appliedAnchorVersion = version;
+                _appliedId = id;
+                _lastHideDelay = delay;
+            }
+            else if (_lastHideDelay != delay)
             {
                 _interop ??= new(JSRuntime);
                 RegisterDisposable(_interop);
-                await _interop.SetElementProperty(Id, "for", For);
-                _lastObjectFor = For;
+                await _interop.SetTooltipHideDelayAsync(element, delay);
+                if (_anchorVersion == version && Id == id)
+                {
+                    _lastHideDelay = delay;
+                }
             }
         }
 

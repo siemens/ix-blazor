@@ -11,5 +11,6 @@ namespace SiemensIXBlazor.Interops;
 
 internal interface IInteropOwner
 {
+    CancellationToken DisposalToken { get; }
     void RegisterDisposable(IAsyncDisposable disposable);
 }

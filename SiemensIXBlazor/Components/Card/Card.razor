@@ -16,8 +16,8 @@
 <ix-card @attributes="UserAttributes"
          class=@Class
          style=@Style
-         variant="@(EnumParser<CardVariant>.EnumToString(Variant))"
+         outline="@(Outline ? "true" : "false")" variant="@(EnumParser<CardVariant>.EnumToString(Variant))"
          selected="@(Selected ? "true" : null)"
-         passive="@(Passive ? "true" : null)">
+         clickable="@(Clickable ? "true" : "false")">
     @ChildContent
 </ix-card>

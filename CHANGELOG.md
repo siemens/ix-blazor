@@ -4,6 +4,40 @@ SPDX-FileCopyrightText: 2024 Siemens AG
 SPDX-License-Identifier: MIT
 -->
 
+## 6.0.0 - 2026-12-14
+
+### Highlights
+
+- The Blazor wrappers now use Siemens iX 6.1.0 and its Community theme.
+- The Blazor package now uses major version 6 to match Siemens iX 6.
+- Public wrappers are available for `InfoPage`, `List`, `ListItem`, `ListItemSeparator` and `Icon`.
+
+### Component and API updates
+
+- Component parameters, defaults, variants, slots and event payloads now follow iX 6 across content, navigation, overlays, forms and date/time controls.
+- The wrappers now support typed list selection and reordering, committed date/time selection events and Theme methods for choosing the color schema.
+- The AG Grid wrapper adds typed Community options and APIs for generated columns, continuous sizing, pagination panels, pinned rows, selection and CSV export.
+- Modal handling supports independent instances and exposes each modal's result.
+
+### Runtime and behavior improvements
+
+- Interop now filters canceled and unrelated events where applicable, supports native element access and cleans up listeners.
+- The bundled iX styles, themes and icon assets have been refreshed for iX 6.
+- ECharts initialization failures are propagated and partially initialized charts are cleaned up.
+- Numeric attributes preserve fractional values with invariant formatting. SplitButton sends its close behavior as a boolean.
+
+### Breaking Changes
+
+- iX 6 changes card interactions and layout, status and typography values, component defaults, ProgressIndicator value handling, theme stylesheets and form/date/time events.
+- AG Grid selection options now use typed values.
+- The unused legacy icon font files are no longer packaged.
+- See [Breaking Changes in 6.0.0](BREAKING_CHANGES/6.0.0.md) for migration details.
+
+### Runtime dependencies
+
+- iX packages: `@siemens/ix` 6.1.0, `@siemens/ix-aggrid` 6.0.1, `@siemens/ix-echarts` 5.0.0 and `@siemens/ix-icons` 4.0.1.
+- Runtime packages: AG Grid Community 36.3.0, ECharts 6.1.0 and Siemens.IX.Blazor 6.0.0.
+
 ## 1.0.0 - 2026-09-22
 
 ### Highlights

@@ -35,6 +35,8 @@ public partial class AGGrid<TData> : IAsyncDisposable
     private string? _columnsSignature;
     private string? _eventsSignature;
     private object? _rowDataReference;
+    private object? _pinnedTopRowDataReference;
+    private object? _pinnedBottomRowDataReference;
     private object? _dataSourceReference;
     private string? _javaScriptModuleReference;
     private bool _stripedRows;
@@ -51,6 +53,12 @@ public partial class AGGrid<TData> : IAsyncDisposable
 
     [Parameter]
     public IReadOnlyList<TData>? RowData { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<TData>? PinnedTopRowData { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<TData>? PinnedBottomRowData { get; set; }
 
     [Parameter, EditorRequired]
     public IReadOnlyList<IAgGridColumnDefinition> ColumnDefinitions { get; set; } = [];
@@ -369,7 +377,7 @@ public partial class AGGrid<TData> : IAsyncDisposable
     {
         ValidateParameters();
         Dictionary<string, object?> options = BuildOptions();
-        if (restoredState is not null && !options.ContainsKey("initialState"))
+        if (restoredState is not null)
         {
             options["initialState"] = restoredState.Value;
         }
@@ -435,6 +443,18 @@ public partial class AGGrid<TData> : IAsyncDisposable
             await Api!.SetRowDataAsync(RowData);
             _rowDataReference = RowData;
         }
+
+        if (!ReferenceEquals(_pinnedTopRowDataReference, PinnedTopRowData))
+        {
+            await Api!.SetPinnedTopRowDataAsync(PinnedTopRowData);
+            _pinnedTopRowDataReference = PinnedTopRowData;
+        }
+
+        if (!ReferenceEquals(_pinnedBottomRowDataReference, PinnedBottomRowData))
+        {
+            await Api!.SetPinnedBottomRowDataAsync(PinnedBottomRowData);
+            _pinnedBottomRowDataReference = PinnedBottomRowData;
+        }
     }
 
     private Dictionary<string, object?> BuildOptions(bool includeRowsAndColumns = true)
@@ -446,6 +466,14 @@ public partial class AGGrid<TData> : IAsyncDisposable
             if (InfiniteDataSource is null)
             {
                 options["rowData"] = RowData ?? [];
+            }
+            if (PinnedTopRowData is not null)
+            {
+                options["pinnedTopRowData"] = PinnedTopRowData;
+            }
+            if (PinnedBottomRowData is not null)
+            {
+                options["pinnedBottomRowData"] = PinnedBottomRowData;
             }
         }
         return options;
@@ -550,6 +578,8 @@ public partial class AGGrid<TData> : IAsyncDisposable
         _columnsSignature = JsonSerializer.Serialize(BuildColumnDefinitions(), SerializerOptions);
         _eventsSignature = string.Join('|', eventNames);
         _rowDataReference = RowData;
+        _pinnedTopRowDataReference = PinnedTopRowData;
+        _pinnedBottomRowDataReference = PinnedBottomRowData;
         _dataSourceReference = InfiniteDataSource;
         _javaScriptModuleReference = JavaScriptModule;
         _stripedRows = Options.StripedRows;
@@ -567,6 +597,8 @@ public partial class AGGrid<TData> : IAsyncDisposable
 
         RejectComponentOwnedOption("columnDefs");
         RejectComponentOwnedOption("rowData");
+        RejectComponentOwnedOption("pinnedTopRowData");
+        RejectComponentOwnedOption("pinnedBottomRowData");
         if (InfiniteDataSource is not null)
         {
             RejectComponentOwnedOption("datasource");

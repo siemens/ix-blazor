@@ -19,11 +19,17 @@ namespace SiemensIXBlazor.Components;
 public partial class DatePicker
 {
     private BaseInterop? _interop;
+    private EventCallback<DatePickerResponse> _dateRangeChangeEvent;
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
     };
 
+    [Parameter] public bool RequireConfirmation { get; set; }
+    [Parameter] public string I18nConfirm { get; set; } = "Confirm";
+    [Parameter] public string I18nCancel { get; set; } = "Cancel";
+
+    [Parameter] public EventCallback DateCancelEvent { get; set; }
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
     [Parameter] public string Format { get; set; } = "yyyy/LL/dd";
     [Parameter] public bool SingleSelection { get; set; }
@@ -42,7 +48,13 @@ public partial class DatePicker
     [Parameter] public bool ShowWeekNumbers { get; set; }
     [Parameter] public bool EnableTopLayer { get; set; }
     [Parameter] public EventCallback<DatePickerResponse> DateChangeEvent { get; set; }
-    [Parameter] public EventCallback<DatePickerResponse> DateRangeChangeEvent { get; set; }
+    [Obsolete("Use DateChangeEvent instead.")]
+    [Parameter]
+    public EventCallback<DatePickerResponse> DateRangeChangeEvent
+    {
+        get => _dateRangeChangeEvent;
+        set => _dateRangeChangeEvent = value;
+    }
     [Parameter] public EventCallback<DatePickerResponse> DateSelectEvent { get; set; }
 
     [Inject] private IJSRuntime JSRuntime { get; set; } = default!;
@@ -55,9 +67,10 @@ public partial class DatePicker
         }
 
         _interop = new BaseInterop(JSRuntime);
-        await _interop.AddEventListener(this, Id, "dateChange", nameof(DateChange));
-        await _interop.AddEventListener(this, Id, "dateRangeChange", nameof(DateRangeChange));
-        await _interop.AddEventListener(this, Id, "dateSelect", nameof(DateSelect));
+        await _interop.AddEventListener(this, Id, "dateCancel", nameof(DateCancel), includeDetail: false, options: new NativeEventOptions { HostOnly = true });
+        await _interop.AddEventListener(this, Id, "dateChange", nameof(DateChange), true, new NativeEventOptions { HostOnly = true });
+        await _interop.AddEventListener(this, Id, "dateRangeChange", nameof(DateRangeChange), true, new NativeEventOptions { HostOnly = true });
+        await _interop.AddEventListener(this, Id, "dateSelect", nameof(DateSelect), true, new NativeEventOptions { HostOnly = true });
     }
 
     public async Task<DatePickerResponse> GetCurrentDate()
@@ -87,7 +100,7 @@ public partial class DatePicker
         var response = data.Deserialize<DatePickerResponse>(JsonOptions);
         if (response != null)
         {
-            await DateRangeChangeEvent.InvokeAsync(response);
+            await _dateRangeChangeEvent.InvokeAsync(response);
         }
     }
 
@@ -100,4 +113,6 @@ public partial class DatePicker
             await DateSelectEvent.InvokeAsync(response);
         }
     }
+    [JSInvokable]
+    public Task DateCancel() => DateCancelEvent.InvokeAsync();
 }

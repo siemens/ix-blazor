@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2024 Siemens AG
 //
 // SPDX-License-Identifier: MIT
@@ -33,12 +33,12 @@ public class MessageBarTests : TestContextBase
             .Add(p => p.Class, "test-class")
             .Add(p => p.Style, "width: 100%")
             .Add(p => p.Persistent, true)
-            .Add(p => p.Type, MessageBarType.Info)
+            .Add(p => p.Type, MessageBarType.Information)
             .Add(p => p.ChildContent, childContent)
         );
 
         // Assert
-        cut.MarkupMatches("<ix-message-bar id=\"testId\" class=\"test-class\" style=\"width: 100%\" persistent=\"true\" type=\"info\">Simple Text</ix-message-bar>");
+        cut.MarkupMatches("<ix-message-bar id=\"testId\" class=\"test-class\" style=\"width: 100%\" persistent=\"true\" type=\"information\">Simple Text</ix-message-bar>");
     }
 
     [Fact]
@@ -73,5 +73,28 @@ public class MessageBarTests : TestContextBase
 
         // Assert
         Assert.True(animationCompleted);
+    }
+
+    [Fact]
+    public void RendersV6DefaultStatus()
+    {
+        var cut = Render<MessageBar>(p => p.Add(x => x.Id, "status-test"));
+        Assert.Equal("information", cut.Find("ix-message-bar").GetAttribute("type"));
+    }
+
+    [Theory]
+    [InlineData(SiemensIXBlazor.Enums.MessageBar.MessageBarType.Danger, "danger")]
+    [InlineData(SiemensIXBlazor.Enums.MessageBar.MessageBarType.Warning, "warning")]
+    [InlineData(SiemensIXBlazor.Enums.MessageBar.MessageBarType.Caution, "caution")]
+    [InlineData(SiemensIXBlazor.Enums.MessageBar.MessageBarType.Information, "information")]
+    [InlineData(SiemensIXBlazor.Enums.MessageBar.MessageBarType.Accent, "accent")]
+    [InlineData(SiemensIXBlazor.Enums.MessageBar.MessageBarType.Critical, "critical")]
+    [InlineData(SiemensIXBlazor.Enums.MessageBar.MessageBarType.Success, "success")]
+    [InlineData(SiemensIXBlazor.Enums.MessageBar.MessageBarType.Neutral, "neutral")]
+    [InlineData(SiemensIXBlazor.Enums.MessageBar.MessageBarType.Error, "error")]
+    public void RendersV6Status(SiemensIXBlazor.Enums.MessageBar.MessageBarType value, string expected)
+    {
+        var cut = Render<MessageBar>(p => p.Add(x => x.Id, "status-test").Add(x => x.Type, value));
+        Assert.Equal(expected, cut.Find("ix-message-bar").GetAttribute("type"));
     }
 }
