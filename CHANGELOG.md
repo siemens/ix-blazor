@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2024 Siemens AG
 SPDX-License-Identifier: MIT
 -->
 
-## 6.0.0 - 2026-12-14
+## 6.0.0
 
 ### Highlights
 
@@ -38,7 +38,7 @@ SPDX-License-Identifier: MIT
 - iX packages: `@siemens/ix` 6.1.0, `@siemens/ix-aggrid` 6.0.1, `@siemens/ix-echarts` 5.0.0 and `@siemens/ix-icons` 4.0.1.
 - Runtime packages: AG Grid Community 36.3.0, ECharts 6.1.0 and Siemens.IX.Blazor 6.0.0.
 
-## 1.0.0 - 2026-09-22
+## 1.0.0
 
 ### Highlights
 
