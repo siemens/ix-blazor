@@ -6,6 +6,7 @@ on:
       - "*"
 
 env:
+  SOLUTION_PATH: "SiemensIXBlazor.sln"
   PROJECT_PATH: "SiemensIXBlazor/SiemensIXBlazor.csproj"
   PACKAGE_OUTPUT_DIRECTORY: ${{ github.workspace }}/output
   NUGET_SOURCE_URL: "https://api.nuget.org/v3/index.json"
@@ -21,33 +22,33 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Setup Dotnet
+      - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore Dependencies
-        run: dotnet restore ${{ env.PROJECT_PATH }}
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
 
-      - name: Make build-npm.sh executable
-        run: chmod +x .github/build-npm.sh
+      - name: Restore Dependencies
+        run: dotnet restore "${{ env.SOLUTION_PATH }}"
 
       - name: Run build-npm.sh
-        run: .github/build-npm.sh
+        run: bash -eo pipefail .github/build-npm.sh
 
-      - name: Build Project
-        run: dotnet build ${{ env.PROJECT_PATH }} --no-restore --configuration Release
+      - name: Build Solution
+        run: dotnet build "${{ env.SOLUTION_PATH }}" --no-restore --configuration Release -p:GeneratePackageOnBuild=false
 
-      - name: Test with the dotnet CLI
-        run: dotnet test --configuration Release
+      - name: Test Solution
+        run: dotnet test "${{ env.SOLUTION_PATH }}" --no-restore --no-build --configuration Release
 
-      - name: "Get Version"
-        id: version
-        uses: battila7/get-version-action@v2
-
-      - name: "Pack Project"
-        run: dotnet pack ${{ env.PROJECT_PATH }} --no-restore --no-build --configuration Release -p:PackageVersion=${{ steps.version.outputs.version-without-v }} --output ${{ env.PACKAGE_OUTPUT_DIRECTORY }}
+      - name: Pack Project
+        run: dotnet pack "${{ env.PROJECT_PATH }}" --no-restore --no-build --configuration Release -p:PackageVersion="$GITHUB_REF_NAME" --output "${{ env.PACKAGE_OUTPUT_DIRECTORY }}"
 
       - name: NuGet Login
         uses: NuGet/login@v1
@@ -55,5 +56,7 @@ jobs:
         with:
           user: ${{ secrets.NUGET_USER }}
 
-      - name: "Push Package"
-        run: dotnet nuget push ${{ env.PACKAGE_OUTPUT_DIRECTORY }}/*.nupkg -k "${{ steps.login.outputs.NUGET_API_KEY }}" -s ${{ env.NUGET_SOURCE_URL }} --skip-duplicate --no-symbols
+      - name: Push Package
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "${{ env.PACKAGE_OUTPUT_DIRECTORY }}/*.nupkg" --api-key "$NUGET_API_KEY" --source "${{ env.NUGET_SOURCE_URL }}" --skip-duplicate --no-symbols
